@@ -29,5 +29,6 @@
   {"date":"2026-11-30","total":43049,"totalOpt":39638,"totalCons":45273,"swim":5289,"bike":20534,"run":16626,"t1":360,"t2":240,"ftp":286,"weightKg":73.9,"swimMethod":"median","longestRunKm":17},
   {"date":"2026-12-01","total":43049,"totalOpt":39638,"totalCons":45273,"swim":5289,"bike":20534,"run":16626,"t1":360,"t2":240,"ftp":286,"weightKg":73.9,"swimMethod":"median","longestRunKm":17},
   {"date":"2026-12-02","total":43049,"totalOpt":39638,"totalCons":45273,"swim":5289,"bike":20534,"run":16626,"t1":360,"t2":240,"ftp":286,"weightKg":73.9,"swimMethod":"median","longestRunKm":17},
-  {"date":"2026-12-03","total":43049,"totalOpt":39638,"totalCons":45273,"swim":5289,"bike":20534,"run":16626,"t1":360,"t2":240,"ftp":286,"weightKg":73.9,"swimMethod":"median","longestRunKm":17}
+  {"date":"2026-12-03","total":43049,"totalOpt":39638,"totalCons":45273,"swim":5289,"bike":20534,"run":16626,"t1":360,"t2":240,"ftp":286,"weightKg":73.9,"swimMethod":"median","longestRunKm":17},
+  {"date":"2026-12-04","total":43049,"totalOpt":39638,"totalCons":45273,"swim":5289,"bike":20534,"run":16626,"t1":360,"t2":240,"ftp":286,"weightKg":73.9,"swimMethod":"median","longestRunKm":17}
 ]
