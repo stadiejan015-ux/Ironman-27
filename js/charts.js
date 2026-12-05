@@ -106,7 +106,10 @@
     const n = Math.max(2, Math.min(6, Math.floor(width / 70)));
     const end = new Date(t1); end.setHours(0, 0, 0, 0);
     if (end.getTime() < t0) return [t1];
-    const stepDays = Math.max(1, Math.ceil((end.getTime() - t0) / DAY / (n - 1) - 1e-6));
+    // Spanne in Kalendertagen nach Ortszeit: über die Zeitumstellung hinweg hat ein Tag 23 oder 25 Stunden,
+    // sonst rundet ceil eine Stunde zu viel auf einen ganzen Tag auf und der erste Tick fällt vor t0
+    const wall = (t) => t - new Date(t).getTimezoneOffset() * 60000;
+    const stepDays = Math.max(1, Math.ceil((wall(end.getTime()) - wall(t0)) / DAY / (n - 1) - 1e-6));
     const out = [];
     for (let i = 0; i < n; i++) {
       const d = new Date(end); d.setDate(d.getDate() - i * stepDays);

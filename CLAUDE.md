@@ -33,7 +33,10 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 
 - `index.html` lädt die Skripte in fester Reihenfolge. **Jede neue JS-Datei muss in die Liste in `index.html`
   und in `CORE` in `sw.js`.** Bei jeder Änderung an Seite, CSS oder JS `CACHE` in `sw.js` hochzählen.
-- `js/data.js`: persönliche Einstellungen (Rennen, Flex-Block, Zonen, Ziele, Schwellen). Von Hand gepflegt.
+- `js/data.js`: persönliche Einstellungen (Rennen, Saison, Reise, Zonen, Ziele, Schwellen). Von Hand gepflegt.
+  Die Saison steht als feste Liste in `season.phases` (Daten einschließlich, lückenlos). `flex` ist die Reise
+  (sichtbar „Reise“, im Code „Flex“); `flex.from`/`until` müssen zur Phase „Reise“ passen, `minimum: null` heißt
+  kein Wochen-Minimum.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
   `phases`, `charts`, `metrics`, `native`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,

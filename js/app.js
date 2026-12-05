@@ -49,6 +49,7 @@
   const inRange = (from, to) => acts.filter((a) => a.date >= from && a.date < to);
   const FLEX = FX ? FX.flexState(FCFG, new Date()) : { active: false };
   const inFlex = (d) => !!(FX && FX.flexState(FCFG, d).active);
+  const FLEX_NAME = FCFG.label || "Reise";   // sichtbarer Name des Flex-Zeitraums
   // Krafteinheiten: Garmin-Titel (Gym-Tracker) vor Strava-Namen, ±10 min zusammengeführt
   // Körpergewicht für Übungen mit Körpergewicht (Klimmzüge): neuerer Wert aus Garmin-Waage und gym.bodyWeight, sonst Strava-Profil
   const GYM = window.Gym, GCFG0 = window.TRAINING.gym || {};
@@ -355,10 +356,10 @@
     $("#todayDate").textContent = fmtDate(now, { weekday: "long", day: "numeric", month: "short" });
     const city = D.race.name.replace(/^Ironman\s+/i, "").replace(/\s*\d{4}$/, "");
     $("#todayLine").textContent = [`Noch ${days} ${days === 1 ? "Tag" : "Tage"} bis ${city}`,
-      FLEX.active ? `Flex bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : ""].filter(Boolean).join(" · ");
+      FLEX.active ? `${FLEX.label} bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : ""].filter(Boolean).join(" · ");
     const note = $("#todayNote");
     note.hidden = !(FLEX.active && FLEX.reentry);
-    if (!note.hidden) note.textContent = `Noch ${FLEX.daysLeft} ${FLEX.daysLeft === 1 ? "Tag" : "Tage"} Flex: Wiedereinstieg vorbereiten. Ausdauer wieder auf 3–4 Einheiten pro Woche steigern, je eine längere lockere Rad- und Laufeinheit einbauen und Gym auf 2–3× reduzieren.`;
+    if (!note.hidden) note.textContent = `Noch ${FLEX.daysLeft} ${FLEX.daysLeft === 1 ? "Tag" : "Tage"} ${FLEX.label}: Wiedereinstieg vorbereiten. Ausdauer wieder auf 3–4 Einheiten pro Woche steigern, je eine längere lockere Rad- und Laufeinheit einbauen und Gym auf 2–3× reduzieren.`;
     const loc = D.race.location && D.race.location !== "tbd" ? D.race.location : "";
     $("#raceCard").innerHTML = `
       <h3 class="race-title">${esc(D.race.name)}</h3>
@@ -383,7 +384,7 @@
     $("#kpiSub").textContent = `${fmtDate(from)} – ${fmtDate(snap)}, verglichen mit den 4 Wochen davor.`;
     const delta = (a, b, unit, d = 0) => {
       const diff = a - b; if (Math.abs(diff) < 0.05) return "± 0 zur Vorperiode";
-      if (FLEX.active && diff < 0) return `<span class="neutral-delta">−${nf(Math.abs(diff), d)} ${unit}, Flex-Phase ohne Soll</span>`;
+      if (FLEX.active && diff < 0) return `<span class="neutral-delta">−${nf(Math.abs(diff), d)} ${unit}, ${esc(FLEX.label)} ohne Soll</span>`;
       return `${diff > 0 ? "▲ +" : "▼ −"}${nf(Math.abs(diff), d)} ${unit} zur Vorperiode`;
     };
     const triCats = ["swim", "bike", "run"];
@@ -412,12 +413,15 @@
   })).join("")}</ul>`;
 
   /* ---------- Phasen (js/phases.js) ---------- */
-  // Montags-Raster wie Kalender und Wochenkarte; mit Flex-Zeitraum: Flex als eigene Phase, danach
-  // Wiedereinstieg, Grundlage 2, Aufbau 1, Aufbau 2 bis zum Peak (Wochen: TRAINING.plan)
+  // Feste Liste aus TRAINING.season.phases (Daten genau so). Ohne Liste wie bisher: Montags-Raster, mit Flex-Zeitraum
+  // Flex als eigene Phase, danach Wiedereinstieg, Grundlage 2, Aufbau 1, Aufbau 2 bis zum Peak (Wochen: TRAINING.plan)
   const planStart = commit;
-  const PH = window.Phases.buildPhases({ race: D.race.date, planStart: D.commitDate, flex: FCFG, plan: window.TRAINING.plan || {} });
+  const PH = window.Phases.buildPhases({ race: D.race.date, planStart: D.commitDate, flex: FCFG, plan: window.TRAINING.plan || {}, season: window.TRAINING.season || null });
   const PHASES = PH.phases;
   function currentPhase(d) { return window.Phases.currentPhase(PHASES, d); }
+  // Stundenziel als Satz; „frei“ (Reise) = kein Ziel
+  const hoursText = (p) => (!p.hours || /^frei$/i.test(p.hours) ? "Ohne Stundenziel" : `Ziel ${p.hours} pro Woche`);
+  const HAS_MIN = !!(FX && FX.hasMinimum ? FX.hasMinimum(FCFG) : FCFG.minimum !== null);
 
   // Zeitstrahl-Layout: Breite proportional zur Dauer, aber jede Phase mindestens TL_MIN px breit
   // (Peak/Taper bleiben lesbar). Ist der Platz zu knapp (Handy), wird der Zeitstrahl breiter und
@@ -480,18 +484,19 @@
     const cp = currentPhase(now);
     $("#phaseWarn").hidden = !PH.warning;
     if (PH.warning) $("#phaseWarn").textContent = PH.warning.text;
-    if (FLEX.active && FX) {
-      const wk = FX.weekMinimum(flexActs, now, FCFG), after = currentPhase(addDays(FLEX.until, 1));
+    const wk = FLEX.active && FX ? FX.weekMinimum(flexActs, now, FCFG) : null;
+    if (wk) {
+      const after = currentPhase(addDays(FLEX.until, 1));
       $("#currentPhase").innerHTML = `<div class="card" style="box-shadow:none;background:var(--surface-2);border:0">
-        <h3 style="margin-bottom:2px">Flex: ${esc(FLEX.label)}</h3>
+        <h3 style="margin-bottom:2px">${esc(FLEX.label)}</h3>
         <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${FLEX.from ? fmtDate(FLEX.from) + " – " : "bis "}${fmtDate(FLEX.until)}<br>noch ${FLEX.daysLeft} Tage${after ? `, danach ${esc(after.name)}` : ""}</div>
         <div class="mini-title" style="margin-top:0">Wochen-Minimum (diese Woche)</div>
         ${minList(wk)}</div>`;
     } else if (cp) {
-      const left = Math.ceil((cp.end - now) / DAY / 7);
+      const left = Math.ceil((cp.end - now) / DAY / 7), next = PHASES[PHASES.indexOf(cp) + 1];
       $("#currentPhase").innerHTML = `<div class="card" style="box-shadow:none;background:var(--surface-2);border:0">
         <h3 style="margin-bottom:2px">${esc(cp.name)}</h3>
-        <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${fmtDate(cp.start)} – ${fmtDate(addDays(cp.end, -1))}, noch ${left} ${left === 1 ? "Woche" : "Wochen"}<br>Ziel ${cp.hours} pro Woche${cp.key === "reentry" ? ", Umfang langsam steigern" : ""}</div>
+        <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${fmtDate(cp.start)} – ${fmtDate(addDays(cp.end, -1))}, noch ${left} ${left === 1 ? "Woche" : "Wochen"}${cp.flex && next ? `, danach ${esc(next.name)}` : ""}<br>${hoursText(cp)}${cp.key === "reentry" ? ", Umfang langsam steigern" : ""}</div>
         <ul style="margin:0;padding-left:18px">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
     } else {
       $("#currentPhase").innerHTML = `<p class="muted">Außerhalb des Plans.</p>`;
@@ -540,14 +545,14 @@
     const summary = { label: "Ø pro Woche", value: hv(nf(mean(weeks.map(total)), 1), "h"), period: range(weeks[0].start, addDays(lastW.start, 6)) };
     const select = (i) => {
       const w = weeks[i];
-      return { label: w.flex ? "Woche, Flex" : "Woche", value: hv(hm(total(w) * 3600), "h"), period: range(w.start, addDays(w.start, 6)),
+      return { label: w.flex ? `Woche, ${FLEX_NAME}` : "Woche", value: hv(hm(total(w) * 3600), "h"), period: range(w.start, addDays(w.start, 6)),
         detail: selRows(keys.filter((k) => w[k] > 0).map((k) => [colors[k], labels[k], `${hm(w[k] * 3600)} h`])) + (w.min ? `<div>Minimum ${w.min.items.filter((it) => it.ok).length}/${w.min.items.length}</div>` : "") };
     };
     mount(el, (W) => {
       const narrow = (W - 50) / weeks.length < 26;   // wenig Platz: ✓ / ○ statt „1/2“
       el.innerHTML = C.barChart({
         width: W, height: C.LARGE, aria, y: { ...ax, fmt: tickFmt(ax, " h") },
-        groups: fIdx.length ? [{ from: fIdx[0], to: fIdx[fIdx.length - 1], label: "Flex" }] : [],
+        groups: fIdx.length ? [{ from: fIdx[0], to: fIdx[fIdx.length - 1], label: FLEX_NAME }] : [],
         bands: weeks.map((w) => ({
           label: dmS(w.start), current: w.start.getTime() === curMon, dim: w.flex,
           stacks: keys.map((k) => ({ v: w[k], color: colors[k] })),
@@ -1043,7 +1048,7 @@
     const rows = cal.weeks.map((w, wi) => {
       const selDay = w.days.find((d) => d.date === calSel);
       return `<div class="cal-row${w.flex ? " flex" : ""}">
-        <div class="cal-label">${fmtDate(parse(w.monday), { day: "2-digit", month: "2-digit" })}${w.flex ? ` <span class="cal-flex">Flex</span>` : ""}</div>
+        <div class="cal-label">${fmtDate(parse(w.monday), { day: "2-digit", month: "2-digit" })}${w.flex ? ` <span class="cal-flex">${esc(FLEX_NAME)}</span>` : ""}</div>
         ${w.days.map((d, di) => cell(d, wi, di)).join("")}
         <div class="cal-sum">${w.count ? `${nf(w.totalSec / 3600, 1)} h<span class="cal-n">${w.count}×</span>` : "–"}</div>
       </div>${selDay ? detail(selDay) : ""}`;
@@ -1090,16 +1095,17 @@
       FLEX.active && GYM ? (() => {
         const now = new Date(), gym4 = GYM.splitCounts(GYM_SESS, ymdLocal(addDays(now, -27)), ymdLocal(now)).total;
         const minGym = (FCFG.minimum || {}).gym || 4;
-        return { key: "strength", cat: "strength", title: "Kraft", text: `Schwerpunkt bis ${dm(FLEX.until)}, mindestens ${minGym}× Gym pro Woche.`,
+        return { key: "strength", cat: "strength", title: "Kraft", text: HAS_MIN ? `Schwerpunkt bis ${dm(FLEX.until)}, mindestens ${minGym}× Gym pro Woche.` : `Schwerpunkt bis ${dm(FLEX.until)}: Gym nach Lust.`,
           value: nf(gym4 / 4, 1), unit: "× pro Woche", cap: "Ø letzte 4 Wochen",
-          detail: `${gym4} Krafteinheiten in den letzten 4 Wochen (Ø ${nf(gym4 / 4, 1)}/Woche). Bis ${dm(FLEX.until)} liegt der Schwerpunkt auf dem Gym – Wochen-Minimum ${minGym}× Gym. Danach neben dem Ausdauertraining auf 1–2 Erhaltungseinheiten pro Woche reduzieren.` };
+          detail: `${gym4} Krafteinheiten in den letzten 4 Wochen (Ø ${nf(gym4 / 4, 1)}/Woche). Bis ${dm(FLEX.until)} liegt der Schwerpunkt auf dem Gym${HAS_MIN ? ` – Wochen-Minimum ${minGym}× Gym` : ", ohne festes Soll"}. Danach neben dem Ausdauertraining auf 1–2 Erhaltungseinheiten pro Woche reduzieren.` };
       })() : { key: "strength", cat: "strength", title: "Kraft", text: "Konsequent dabei. Ab Februar auf Erhaltung reduzieren.",
         value: nf(str / weeks.length, 1), unit: "× pro Woche", cap: `Ø seit ${weeks.length} Wochen`,
         detail: `${str} Krafteinheiten in ${weeks.length} Wochen (Ø ${nf(str / weeks.length, 1)}/Woche). Ideal für Grundlage 1 – ab Februar auf 1–2 Erhaltungseinheiten reduzieren.` },
       FLEX.active
-        ? { key: "volume", cat: "other", icon: "activity", title: FLEX.label, text: `Bis ${dm(FLEX.until)} zählt das Wochen-Minimum statt eines Umfangsziels.`,
+        ? { key: "volume", cat: "other", icon: "activity", title: FLEX.label,
+          text: HAS_MIN ? `Bis ${dm(FLEX.until)} zählt das Wochen-Minimum statt eines Umfangsziels.` : `Bis ${dm(FLEX.until)} kein Umfangsziel: Ausdauer, wenn es passt.`,
           value: nf(tri3, 1), unit: "h pro Woche", cap: "Swim/Bike/Run, letzte 3 Wochen",
-          detail: `Bis ${dm(FLEX.until)} zählt das Wochen-Minimum statt eines Umfangsziels: Schwerpunkt Gym, Ausdauer zur Erhaltung. In den letzten 3 Wochen Ø ${nf(tri3, 1)} h Swim/Bike/Run pro Woche.` }
+          detail: `${HAS_MIN ? `Bis ${dm(FLEX.until)} zählt das Wochen-Minimum statt eines Umfangsziels: Schwerpunkt Gym, Ausdauer zur Erhaltung.` : `Bis ${dm(FLEX.until)} gibt es kein Umfangsziel: Gym nach Lust, Ausdauer, wenn es passt.`} In den letzten 3 Wochen Ø ${nf(tri3, 1)} h Swim/Bike/Run pro Woche.` }
         : { key: "volume", cat: "other", icon: "activity", title: "Umfang", text: tri3 < 5 ? "Zuletzt wenig Ausdauer. Danach wieder Richtung 8–11 h aufbauen." : "Der Ausdauerumfang passt zur Grundlage.",
           value: nf(tri3, 1), unit: "h pro Woche", cap: "Swim/Bike/Run, letzte 3 Wochen",
           detail: `In den letzten 3 Wochen Ø ${nf(tri3, 1)} h Swim/Bike/Run pro Woche. ${tri3 < 5 ? "Kein Problem in der Grundlage – danach wieder Richtung 8–11 h aufbauen." : "Weiter so, Richtwert in der Grundlage 8–11 h."}` },
@@ -1136,7 +1142,7 @@
   // Zeile „Alle anzeigen ›“ am Ende einer gekürzten Liste
   const moreRow = (href, count) => `<li><a class="ios-row more-row" href="#${href}"><span class="row-main"><span class="row-title">Alle anzeigen</span></span>${count != null ? `<span class="row-val">${count}</span>` : ""}${CHEV_R}</a></li>`;
   function activities() {
-    $("#actSub").textContent = `Alle ${acts.length} Aktivitäten seit ${fmtDate(acts[acts.length - 1].date)}.${ignoredCount ? ` ${ignoredCount} Zwift-${ignoredCount === 1 ? "Fahrt" : "Fahrten"} im Flex-Zeitraum ${ignoredCount === 1 ? "zählt" : "zählen"} nicht (anderer Fahrer).` : ""}`;
+    $("#actSub").textContent = `Alle ${acts.length} Aktivitäten seit ${fmtDate(acts[acts.length - 1].date)}.${ignoredCount ? ` ${ignoredCount} Zwift-${ignoredCount === 1 ? "Fahrt" : "Fahrten"} in der Reisezeit ${ignoredCount === 1 ? "zählt" : "zählen"} nicht (anderer Fahrer).` : ""}`;
     $("#actList").innerHTML = acts.slice(0, ACT_LIMIT).map(actRow).join("") + (acts.length > ACT_LIMIT ? moreRow("training-aktivitaeten", acts.length) : "");
   }
   function renderAllActivities(body) {
@@ -1236,6 +1242,7 @@
   }
 
   /* ---------- Tagesvorschlag ---------- */
+  // Nur ohne Saison-Liste (oder ohne scale in der Liste): Faktor je Phase nach Kurzname
   const PHASE_SCALE = { "Einstieg": 0.9, "Grundlage 1": 1, "Wiedereinstieg": 1, "Grundlage 2": 1.15, "Aufbau 1": 1.3, "Aufbau 2": 1.5, "Peak": 1.6, "Taper": 0.6 };
   // Wiedereinstieg nach Flex: wie Grundlage, aber kürzer, keine Intervalle, Zone 2 nach Puls, 3× Schwimmtechnik, Gym 2–3×
   const REENTRY_WEEK = [
@@ -1268,7 +1275,8 @@
 
   function suggestion(now, rd) {
     const phase = currentPhase(now);
-    let scale = PHASE_SCALE[phase?.short] ?? 1;
+    // Faktor aus der Saison-Liste (phase.scale), sonst wie bisher nach Kurzname; höchstens 1,6
+    let scale = Math.min(1.6, phase?.scale ?? PHASE_SCALE[phase?.short] ?? 1);
     let base = WEEK[(now.getDay() + 6) % 7];
     if (phase && phase.key === "reentry") {
       // erste 2–3 Tage nach dem Rückflug nur locker, danach Umfang Woche für Woche steigern (80 %, 90 %, 100 %)
@@ -1399,8 +1407,9 @@
           line: e ? (e.done ? "erledigt" : e.forMinimum ? "fürs Wochen-Minimum" : "optional") : "",
           detail: `${e ? `<p>${esc(e.detail)}</p>` : `<p>${rd && rd.level >= 3 ? "Heute regenerieren." : "Unter „Vor Ort“ auswählen, was du heute nutzen kannst."}</p>`}${sg.notes.length ? `<p class="due-note">${sg.notes.map(esc).join("<br>")}</p>` : ""}` },
       ];
-      main = `<div class="card today-main-card">${ringsBlock(sg.week)}
-        <div class="mini-title">Heute dran</div>
+      // ohne Wochen-Minimum (flex.minimum: null) keine Ringe
+      main = `<div class="card today-main-card">${sg.week ? ringsBlock(sg.week) : ""}
+        <div class="mini-title"${sg.week ? "" : ' style="margin-top:0"'}>Heute dran</div>
         <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}</ul></div>`;
     } else {
       const s = suggestion(now, rd), cp = currentPhase(now);
@@ -1412,7 +1421,7 @@
           detail: `<p>${esc(s.detail)}</p>${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` },
       ];
       if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: `noch ${left} ${left === 1 ? "Woche" : "Wochen"}`,
-        detail: `<p>Ziel ${esc(cp.hours)} pro Woche.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
+        detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
       main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}</ul></div>`;
     }
     // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
@@ -1565,7 +1574,7 @@
   /* ---------- Zuletzt gemacht (Flex.sinceLast) ---------- */
   let sinceSel = null;
   const SINCE_DOT = { good: "good", warn: "ok", bad: "bad", na: "na", info: "na" };
-  const SINCE_STATE = { good: "im grünen Bereich", warn: "bald wieder dran", bad: "lange her", na: "nicht verfügbar", info: "nur Info im Flex-Zeitraum" };
+  const SINCE_STATE = { good: "im grünen Bereich", warn: "bald wieder dran", bad: "lange her", na: "nicht verfügbar", info: "nur Info während der Reise" };
   function renderSince(now) {
     const box = $("#sinceBox");
     if (!box || !FX || !FX.sinceLast) return;

@@ -8,7 +8,7 @@ Geplante Weiterentwicklung in einzelnen Schritten: [`ROADMAP.md`](ROADMAP.md). R
 - **Countdown & aktuelle Phase** bis zum Renntag
 - **Die letzten 4 Wochen** – Umfang je Disziplin im Vergleich zur Vorperiode, FTP, Streak
 - **Wo du gerade stehst** – Highlights wie in Apple Health: je Sport ein kurzer Satz und eine Kennzahl
-- **Saisonplan** – Periodisierung (Grundlage → Aufbau → Peak → Taper) rückwärts vom Renntag
+- **Saisonplan** – feste Phasenliste vom Anmeldetag bis zum Renntag (`season.phases` in `js/data.js`)
 - **Wochenumfang** – gestapelte Stunden Schwimmen/Rad/Laufen (optional inkl. Kraft & Sonstiges, Tabellenansicht)
 - **Disziplinen** – Kennzahlen, Pace-Verlauf und Wochenkilometer
 - **Rennvorbereitung** – längste Einheit vs. Renndistanz und Zielzeiten
@@ -118,9 +118,10 @@ Wiederkehrende Bausteine:
 
 Startbildschirm „Heute“ wie in Apple Fitness:
 
-- **Kopf:** oben die Datumszeile, darunter der große Titel und eine ruhige Zeile, z. B. „Noch 233 Tage bis Frankfurt
-  · Flex bis 10. Januar“.
-- **Haupt-Karte:** Im Flex-Zeitraum zeigt sie das Wochen-Minimum als Ringe, außen Gym, innen Ausdauer. Ein
+- **Kopf:** oben die Datumszeile, darunter der große Titel und eine ruhige Zeile, z. B. „Noch 204 Tage bis Frankfurt
+  · Reise bis 11. Januar“ oder „… · Phase Wiedereinstieg“.
+- **Haupt-Karte:** Während der Reise ohne Wochen-Minimum (`flex.minimum: null`, aktuell so) gibt es keine Ringe,
+  die Karte beginnt direkt mit „Heute dran“. Ist ein Wochen-Minimum eingetragen, zeigt sie es als Ringe, außen Gym, innen Ausdauer. Ein
   Schwimm-Ring kommt nur dazu, wenn Schwimmen im Minimum verlangt ist. Die Ringe sind 160 px groß auf dem iPhone und
   200 px auf dem iPad. Daneben stehen die Werte in
   Ringfarbe, darunter, was tatsächlich noch fehlt.
@@ -294,27 +295,56 @@ steigungsbereinigter Pace (GAP, Minetti-Modell) gewertet. Ob Brustgurt oder Uhr 
 `js/z2.js`): Rad = Ride, VirtualRide, GravelRide, MountainBikeRide, EBikeRide; Lauf = Run, TrailRun, VirtualRun.
 Die Kategorien der ganzen Seite (Kacheln, Wochenumfang, Wochen-Minimum, Kalender) richten sich danach.
 
-## Flex-Modus
+## Reise (Flex-Modus)
 
-Bis zum Datum `flex.until` in `js/data.js` (aktuell 10.01.2027) läuft die Seite im Flex-Modus
-([`js/flex.js`](js/flex.js)): „Heute“ zeigt den nächsten Gym-Split (Rotation Push → Pull → Legs)
-und eine optionale lockere Ausdauereinheit passend zur gewählten Ausstattung vor Ort; statt
-Umfangszielen zählt das Wochen-Minimum (4× Gym, 2× Ausdauer ≥ 20 min; Schwimmen ist keine Pflicht,
-`flex.minimum.swim: 0`).
-**Zwift im Flex-Zeitraum:** Zwift-Fahrten in dieser Zeit fährt jemand anderes über den Account. Deshalb zählen sie
+Bis zum Datum `flex.until` in `js/data.js` (aktuell 11.01.2027, Landung am 12.01.) läuft die Seite im Reise-Modus
+([`js/flex.js`](js/flex.js), im Code weiter „Flex“). Sichtbar heißt er überall „Reise“ (`flex.label`).
+„Heute“ zeigt den nächsten Gym-Split (Rotation Push → Pull → Legs) und eine optionale lockere Ausdauereinheit
+passend zur gewählten Ausstattung vor Ort.
+**Ohne Wochen-Minimum:** `flex.minimum: null` heißt „kein Soll“. Dann gibt es keine Ringe in „Heute“, keine
+Häkchenliste im Tab Plan, kein „Minimum“ im Wochenblatt und im Wochenumfang, kein Highlight „Wochen-Minimum
+erfüllt“ und keine Minimum-Sätze im Tagesvorschlag und in „Wo du gerade stehst“. Die Ausdauer ist immer „optional“.
+Trägt man wieder ein Minimum ein, z. B. `{ gym: 4, endurance: 2, enduranceMinMinutes: 20, swim: 0 }`, kommt
+alles zurück. Fehlt der Schlüssel `minimum` ganz, gilt wie früher das Standard-Minimum.
+**Zwift in der Reisezeit:** Zwift-Fahrten in dieser Zeit fährt jemand anderes über den Account. Deshalb zählen sie
 nirgends: nicht in der Aktivitätenliste, Woche, Minimum, Kalender, Umfängen, Zone 2 und der Garmin-Belastung je Woche.
 Erkannt werden Radfahrten mit „Zwift“ im Namen (auch Strava „VirtualRide“) und Garmin-Belastungen vom Typ
 „virtual_ride“ (dort gibt es keinen Namen). Eigene Indoor-Fahrten ohne „Zwift“ im Namen zählen; Läufe zählen immer.
-Zwift-Fahrten vor dem Flex-Beginn und nach dem Ende zählen normal. Die Liste nennt, wie viele ausgeblendet sind.
+Zwift-Fahrten vor dem Reise-Beginn und nach dem Ende zählen normal. Die Liste nennt, wie viele ausgeblendet sind.
 Schalter: `flex.ignoreVirtualRides`. Garmins eigene Tageswerte (akute Belastung, Trainingsstatus) rechnet Garmin
 selbst und enthalten solche Fahrten, wenn sie in Garmin Connect landen.
 `flex.active: false` schaltet alles zurück. Tests: `node tests/flex.test.js`.
 
-Der **Saisonplan** passt sich an ([`js/phases.js`](js/phases.js)): Phasen beginnen montags (wie das Wochenraster),
-Phasen vor dem Flex-Beginn enden dort, danach folgen Flex, **Wiedereinstieg** (2 Wochen, lockere Einheiten nach Puls,
-3× Schwimmtechnik, Gym 2–3×), Grundlage 2 (6), Aufbau 1 (6) und Aufbau 2 bis zum Peak; Peak und Taper bleiben
-rückwärts vom Renntag. Wochenzahlen: `plan` in `js/data.js`; bleiben für Aufbau 2 weniger als 3 Wochen, warnt der
-Saisonplan. Tests: `node tests/phases.test.js`.
+## Saisonplan
+
+Die Saison steht als **feste Liste** in `js/data.js` unter `season.phases` ([`js/phases.js`](js/phases.js) liest sie).
+Jede Phase hat `from` und `to` (jeweils einschließlich), `name` (optional `short` als Kurzname), `hours`
+(Stundenziel pro Woche, „frei“ = kein Ziel), `scale` (Faktor für die Dauer im Tagesvorschlag, höchstens 1,6;
+`null` = keiner) und `focus` (Fokuspunkte). `travel: true` markiert eine Reise: Sie bekommt auf der Zeitleiste die
+gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster. Der Wiedereinstieg (`key: "reentry"`) steigert
+den Tagesvorschlag weiter selbst (erste 3 Tage locker ankommen, dann 80 %, 90 %, 100 %).
+
+| Phase | Zeitraum | Stunden/Woche |
+|-------|----------|---------------|
+| Einstieg & Sommer | 27.06.–06.09.2026 | 6–10 h |
+| Grundlage 1 | 07.09.–26.10.2026 | 8–11 h |
+| Reise | 27.10.2026–11.01.2027 | frei |
+| Wiedereinstieg | 12.01.–24.01.2027 | 10–12 h |
+| Grundlage | 25.01.–19.02.2027 | 12–15 h |
+| Trainingslager | 20.02.–28.02.2027 | 15–18 h |
+| Aufbau | 01.03.–18.04.2027 | 17,5–25 h |
+| Wettkämpfe | 19.04.–30.04.2027 | ~10 h |
+| Reise (Mai) | 01.05.–31.05.2027 | 6–10 h |
+| Rennspezifisch | 01.06.–13.06.2027 | 14–16 h |
+| Taper & Rennen | 14.06.–27.06.2027 | 6–9 h |
+
+Ist die Liste unsortiert, hat sie eine Lücke, überschneiden sich Phasen, fehlt ein gültiges Datum oder passt
+Anfang/Ende nicht zum Anmelde- bzw. Renntag, zeigt der Tab Plan oben im Saisonplan eine Warnung mit der Stelle.
+`flex.from`/`flex.until` müssen zur Phase „Reise“ passen (ein Test prüft das).
+`season.events` enthält die Termine (Trainingslager, Marathon in Zone 2, Konstanzer Triathlon, Halbmarathon,
+Ironman); angezeigt werden sie in einem späteren Schritt.
+Ohne `season` rechnet die Seite wie früher: Phasen im Montags-Raster rückwärts vom Renntag, um den Flex-Zeitraum
+herum (Wochenzahlen: `plan`). Tests: `node tests/phases.test.js`.
 
 ## Gym-Tracker
 
@@ -348,9 +378,9 @@ Tests: `node tests/gym.test.js`.
 
 ## Zuletzt gemacht
 
-Unter dem Wochen-Minimum in „Heute“: wie lange Schwimmen, Rad, Laufen, Langer Lauf (≥ 75 min),
+In „Heute“ unter „Heute dran“: wie lange Schwimmen, Rad, Laufen, Langer Lauf (≥ 75 min),
 Lange Fahrt (≥ 2,5 h) und Legs her sind, mit Ampel nach den Schwellen in `sinceLast` (`js/data.js`).
-Im Flex-Modus wird eine Sportart ohne passende Ausstattung grau („nicht verfügbar“) statt rot, lange
+Während der Reise wird eine Sportart ohne passende Ausstattung grau („nicht verfügbar“) statt rot, lange
 Einheiten sind dort nur Info. Berechnung: `sinceLast()` in [`js/flex.js`](js/flex.js), dieselbe
 `lastWhere()`-Logik nutzt auch der Leg-Day-Check im Tagesvorschlag. Tests: `node tests/flex.test.js`.
 
@@ -363,7 +393,7 @@ große Werte (Stunden, Einheiten, Belastung). Antippen öffnet das Blatt „Woch
 Rückblick; dort lassen sich mit ← → 8 Wochen durchblättern. Ein „Wochen-Minimum erfüllt“ als Highlight entfällt in
 der kompakten Karte, wenn sie dieselbe Woche zeigt wie die Ringe. Inhalt des Blatts: Highlight (neuer PR > Wochen-Minimum erfüllt >
 längste Einheit), Gym mit Splits und Einträgen, Ausdauer je Sportart, Gesamtstunden gegenüber dem Schnitt der
-4 Wochen davor, Wochen-Minimum (Flex), Garmin-Erholung mit Pfeil zur Vorwoche und höchstens 3 Hinweise.
+4 Wochen davor, Wochen-Minimum (nur wenn `flex.minimum` gesetzt ist), Garmin-Erholung mit Pfeil zur Vorwoche und höchstens 3 Hinweise.
 Wiederverwendet werden Kalender-Raster, Gym-Splits/PRs, Wochen-Minimum und „Zuletzt gemacht“.
 Dazu die **Trainingsbelastung von Garmin**: Summe der Einheiten Mo–So mit Vergleich zur Vorwoche, Balken der
 letzten 8 Wochen (Kraft / Ausdauer / Sonstiges), akut/chronisch mit Garmins Status. Einheiten ohne
@@ -389,13 +419,14 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `commitDate` | Start der Vorbereitung (Anmeldung, ein Jahr vor dem Rennen) |
 | `goals` | Zielzeiten für Schwimmen, T1, Rad, T2, Laufen |
 | `gym` | Hauptübung je Split, Aliase, Progression, 1RM-Ziele, `perPlace` (leer = alles ortsübergreifend) |
-| `flex` | Flex-Zeitraum, Wochen-Minimum, Split-Rotation und -Erkennung |
+| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, Faktor, Fokus) und Termine (`events`) |
+| `flex` | Reise-Zeitraum (`from`, `until`, `label`), Wochen-Minimum (`null` = keins), Zwift-Regel, Split-Rotation und -Erkennung |
 | `sinceLast` | Ampel-Schwellen (Tage) und Mindestdauern für „Zuletzt gemacht“ |
 | `weekly` | Schwellen der Wochen-Hinweise (HRV-Abfall, Schlaf, Belastungsfaktor), Anzahl Hinweise und Wochen |
 | `freshness` | Ab wie vielen Stunden die Datenstand-Warnung gelb/rot wird, Link zu GitHub Actions |
 | `layout` | Welche Abschnitte im Flex- und im Normalzeitraum standardmäßig eingeklappt sind |
-| `plan` | Wochen je Phase nach einem Flex-Zeitraum (Wiedereinstieg, Grundlage 2, Aufbau 1; Aufbau 2 = Rest) |
+| `plan` | Nur ohne `season`: Wochen je Phase nach einem Flex-Zeitraum (Wiedereinstieg, Grundlage 2, Aufbau 1; Aufbau 2 = Rest) |
 | `zones`, `z2` | Eigene HF-Zonen und Parameter der Zone-2-Auswertung |
 | `prediction` | Parameter der Rennprognose (CSS-Tests, IF, CdA, Ironman-Faktor …) |
 
-Die Saisonphasen und ihre Wochenstunden sind in `js/app.js` (`PHASES`) definiert.
+Die Saisonphasen und ihre Wochenstunden stehen in `js/data.js` unter `season.phases` (siehe „Saisonplan“).
