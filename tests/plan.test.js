@@ -38,7 +38,7 @@ test("Wochenziel = Summe der geplanten Einheiten: 25.01. 12 h · 08.03. 17,5 h �
   }
   const t = PL.weekTargets(SEASON, "2027-01-25");
   near(t.strength, 10 / 3, 0.001, "Kraft bleibt");
-  near(t.swim + t.bike + t.run + t.strength + t.other, t.total, 1e-9, "Summe der Disziplinen");
+  near(t.swim + t.bike + t.run + t.strength + t.event, t.total, 1e-9, "Summe der Disziplinen");
 });
 
 test("Erholungswoche 29.03. ≈ 70 % der Vorwoche, 01.03. = 70 % des Trainingslagers", () => {
@@ -314,7 +314,7 @@ test("Termine mit Dauer: Triathlon 1,25 h, Ironman = Summe der Zielzeiten, Marat
   // Woche ab 19.04. enthält 1,25 h für den Triathlon, Woche ab 21.06. die Ironman-Dauer
   const w19 = PL.weekTargets(SEASON, "2027-04-19"), w21 = PL.weekTargets(SEASON, "2027-06-21");
   near(w19.event, 1.25, 1e-9, "Triathlon"); near(w21.event, IRONMAN_H, 1e-9, "Ironman");
-  near(w19.swim + w19.bike + w19.run + w19.strength + w19.other + w19.event, w19.total, 1e-9, "Summe 19.04.");
+  near(w19.swim + w19.bike + w19.run + w19.strength + w19.event, w19.total, 1e-9, "Summe 19.04.");
   near(w21.total - w21.event, PL.weekTargets(T.season, "2027-06-21").total, 1e-9, "Rest der Woche unverändert");
 });
 
@@ -385,6 +385,66 @@ test("Nächster Termin: Datum, Tage, heute; ohne Datum übersprungen", () => {
   const mixed = { events: [{ date: "2027-05-01", name: "B" }, { date: null, name: "offen nach B" }, { date: "2027-04-01", name: "A" }] };
   assert.deepEqual(PL.eventList(mixed, "2027-01-01").map((e) => e.name), ["A", "B", "offen nach B"]);
   assert.deepEqual(PL.eventList({ events: [{ date: null, name: "nur offen" }] }, "2027-01-01").map((e) => e.state), ["open"]);
+});
+
+// ---------- Paket 5: Gesamt = Summe der Zeilen, Wettkampf-Zeile, Stunden ----------
+const mondays = (from, to) => days(from, to).filter((_, i) => i % 7 === 0);
+
+test("Gesamt-Soll = Summe der Zeilen (Schwimmen, Rad, Laufen, Kraft, Wettkampf) in jeder Woche 11.01.–21.06.", () => {
+  const ms = mondays("2027-01-11", "2027-06-21");
+  assert.equal(ms.length, 24);
+  for (const m of ms) {
+    const t = PL.weekTargets(SEASON, m);
+    assert.ok(t, `Soll ${m}`);
+    near(t.swim + t.bike + t.run + t.strength + t.event, t.total, 1e-9, `Woche ${m}`);
+    // auch das Soll bis heute (Mittwoch) geht auf
+    const u = PL.weekTargets(SEASON, m, { until: days(m, "2027-06-30")[2] });
+    near(u.swim + u.bike + u.run + u.strength + u.event, u.total, 1e-9, `bis Mittwoch ${m}`);
+  }
+});
+
+test("„Locker ankommen“ zählt nicht ins Soll: Woche ab 11.01. = 4,9 h, die Einheit steht trotzdem im Tagesplan", () => {
+  const t = PL.weekTargets(SEASON, "2027-01-11");
+  const planMin = ["2027-01-15", "2027-01-16", "2027-01-17"].reduce((a, d) => a + day(d).sessions.reduce((b, x) => b + (x.min || 0), 0), 0);
+  near(t.total, planMin / 60, 1e-9, "nur Fr–So nach Plan");
+  assert.equal(Math.round(t.total * 10) / 10, 4.9);
+  assert.equal(t.other, undefined, "keine Zeile „Sonstiges“ im Soll");
+  assert.deepEqual(day("2027-01-12").sessions.map((x) => [x.title, x.min]), [["Locker ankommen", 30]]);
+  // Vorabend-Lauf („Kurz locker“) gehört zum Lauf-Soll
+  near(PL.weekTargets(SEASON, "2027-04-19", { until: "2027-04-23" }).run, PL.weekTargets(SEASON, "2027-04-19", { until: "2027-04-22" }).run + 0.5, 1e-9, "Kurz locker");
+});
+
+test("Ist am Termin-Tag zählt als Wettkampf, nicht als Lauf oder Rad", () => {
+  const acts = [
+    st("2027-04-24T09:00", "Swim", 15), ga("2027-04-24T09:00", "open_water_swimming", 15),
+    st("2027-04-24T09:20", "Ride", 38), st("2027-04-24T10:00", "Run", 22),
+    ga("2027-04-24T08:59", "multi_sport", 80),                              // Garmin-Mehrkampf ohne Strava-Zwilling
+    st("2027-04-23T17:00", "Run", 30),                                     // Vorabend: Lauf
+    st("2027-04-24T16:00", "AlpineSki", 120),                              // Ski alpin bleibt Sonstiges
+  ];
+  const a = PL.weekActual(acts, "2027-04-19", SEASON);
+  near(a.event, (15 + 38 + 22 + 80) / 60, 1e-9, "Wettkampf");
+  near(a.run, 0.5, 1e-9, "Lauf nur der Vorabend"); assert.equal(a.swim, 0); assert.equal(a.bike, 0);
+  near(a.other, 2, 1e-9, "Ski alpin"); near(a.alpine, 2, 1e-9);
+  near(a.planned, a.swim + a.bike + a.run + a.strength + a.winter + a.event, 1e-9, "Gesamt-Ist enthält den Wettkampf");
+  // ohne Saison wie bisher (kein Termin bekannt)
+  const b = PL.weekActual(acts, "2027-04-19");
+  assert.equal(b.event, 0); near(b.run, (22 + 30) / 60, 1e-9);
+  // Trainingslager ist kein Wettkampf-Termin
+  assert.equal(PL.weekActual([st("2027-02-22T09:00", "Run", 60)], "2027-02-22", SEASON).event, 0);
+  // Ironman-Tag
+  near(PL.weekActual([st("2027-06-27T07:00", "Swim", 85)], "2027-06-21", SEASON).event, 85 / 60, 1e-9, "Ironman");
+});
+
+test("Stunden in Worten: Einzahl nur bei genau 1", () => {
+  assert.equal(PL.hoursWords(1), "1 Stunde");
+  assert.equal(PL.hoursWords(0.96), "1 Stunde");          // gerundet 1,0
+  assert.equal(PL.hoursWords(1.5), "1,5 Stunden");
+  assert.equal(PL.hoursWords(1.25), "1,3 Stunden");
+  assert.equal(PL.hoursWords(2), "2 Stunden");
+  assert.equal(PL.hoursWords(0), "0 Stunden");
+  assert.equal(PL.hoursWords(0.04), "0 Stunden");
+  assert.equal(PL.hoursWords(11.6667), "11,7 Stunden");
 });
 
 console.log(`\n${n} Tests bestanden.`);

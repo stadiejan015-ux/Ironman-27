@@ -10,7 +10,8 @@ Geplante Weiterentwicklung in einzelnen Schritten: [`ROADMAP.md`](ROADMAP.md). R
 - **Wo du gerade stehst** – Highlights wie in Apple Health: je Sport ein kurzer Satz und eine Kennzahl
 - **Saisonplan** – feste Phasenliste vom Anmeldetag bis zum Renntag (`season.phases` in `js/data.js`)
 - **Wochenumfang** – gestapelte Stunden Schwimmen/Rad/Laufen (optional inkl. Kraft, Wintersport & Sonstiges, Tabellenansicht)
-- **Ist / Soll** – je Woche Schwimmen, Rad, Laufen, Kraft und gesamt gegen die Wochenvorlage (ab 12.01.2027)
+- **Ist / Soll** – je Woche Schwimmen, Rad, Laufen, Kraft, Wettkampf und gesamt gegen die Wochenvorlage (ab 12.01.2027)
+- **Testansicht** – mit `?heute=JJJJ-MM-TT` im Link zeigt die Seite einen anderen Tag (zum Prüfen, nichts wird gespeichert)
 - **Termine** – Countdown im Kopf von „Heute“, Markierungen auf der Zeitleiste und eine Liste im Tab Plan
 - **Disziplinen** – Kennzahlen, Pace-Verlauf und Wochenkilometer
 - **Rennvorbereitung** – längste Einheit vs. Renndistanz und Zielzeiten
@@ -223,6 +224,51 @@ vor dem ersten Abgleich und nicht erst ab mittags.
 derselben Stelle eine rote Meldung mit dem nächsten Schritt statt dauerhaft grauer Platzhalter. Das prüft
 `index.html` nach dem Laden des letzten Skripts: `js/app.js` setzt am Ende `window.__appReady`.
 
+## Testansicht (Test-Datum)
+
+Mit `?heute=JJJJ-MM-TT` im Link öffnet sich die Seite so, als wäre ein anderer Tag, z. B.
+[`…/Ironman-27/?heute=2027-02-22#heute`](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-22#heute).
+Der Teil nach `#` wählt wie immer den Tab. Damit lässt sich vor dem 12.01. prüfen, was an einem Tag im Plan steht.
+
+- Oben steht ein Streifen „Testansicht: Mo., 22.02.2027“ mit „Beenden“. „Beenden“ öffnet dieselbe Seite und
+  denselben Tab ohne Test-Datum. Ohne `?heute=` ist alles wie immer; gespeichert wird nichts.
+- Uhrzeit ist 09:00 Ortszeit am Test-Datum. Alles, was „heute“ braucht, fragt eine Stelle:
+  [`js/clock.js`](js/clock.js) (`Clock.current.now()`, in `js/app.js` als `nowDate()`).
+- In der Testansicht wird die Garmin-Bereitschaft nicht genutzt (alte Werte, also kein „angepasst“), und die
+  Hinweise zum Datenstand sind aus. Statt der Bereitschaft steht in „Heute“ der Satz „Testansicht: ohne
+  Garmin-Bereitschaft, Ist-Werte nur bis heute“. Strava- und Garmin-Einheiten zählen nur bis einschließlich
+  Test-Datum. Das Alter der Daten im Einstellungen-Blatt rechnet weiter mit der echten Zeit.
+- Ein ungültiges Datum (z. B. `2027-02-30` oder `22.02.2027`) zeigt den Streifen „Test-Datum ungültig“, die Seite
+  läuft normal.
+- Funktioniert auch offline: Der Service Worker speichert je Pfad ohne `?…`, die Seite mit Parameter kommt also
+  aus dem Cache.
+
+Tests: `node tests/clock.test.js`.
+
+## Abnahme vor dem 12.01.
+
+Jeden Link am iPad in Safari öffnen (antippen genügt). Werte ohne Bereitschafts-Anpassung, „Soll“ ist das
+Gesamt-Soll der Woche im Wochenblatt: in „Heute“ die Karte „Woche“ antippen. Montags und dienstags zeigt die Karte
+noch die Vorwoche; dann im Wochenblatt oben einmal auf → tippen.
+
+| Tag | Erwartung |
+|-----|-----------|
+| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | „Locker ankommen · 30 min“ · Woche Soll 4,9 h |
+| [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 35 min + Rad Zone 2 40 min (keine Intervalle) · Soll 12 h |
+| [18.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-18#heute) | Leg Day leichter 60 min + Schwimmen Technik 45 min · Soll 17,3 h · Kopf „Noch 2 Tage bis Trainingslager“ |
+| [22.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-22#heute) | Trainingslager, Lauf locker 65 min, kein Gym · Soll 16,5 h |
+| [10.03.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-03-10#heute) | Lauf-Intervalle 55 min + Rad Zone 2 70 min · Soll 17,5 h |
+| [30.03.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-03-30#heute) | Erholungswoche: Schwimmen Serie 45 min + Rad Zone 2 75 min · Soll 14,8 h |
+| [24.04.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-04-24#heute) | „Heute: Konstanzer Triathlon“ · Soll 6,8 h, davon Zeile Wettkampf 1,3 h |
+| [16.05.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-05-16#heute) | Lauf locker 20 min, kein Rad · Soll 8 h |
+| [27.06.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-06-27#heute) | „Heute: Ironman Frankfurt“ · Soll 17,8 h, davon Zeile Wettkampf 11,7 h |
+| [30.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-30#heute) | Streifen „Test-Datum ungültig“, sonst der echte heutige Tag |
+
+Dasselbe prüft Claude automatisch im Browser (iPhone und iPad, hell und dunkel, nur über die Links, dazu ungültiges
+Datum, „Beenden“, nichts gespeichert, Seite aus dem Service Worker): `node tests/browser/abnahme.mjs`
+(optional mit einem Ordner für Bildschirmfotos, nur ein Tag mit `ABNAHME_NUR=2027-01-12`). Braucht Playwright mit
+Chromium und läuft deshalb nicht im normalen Testlauf. Weicht etwas ab: Ursache suchen, nicht die Erwartung ändern.
+
 ## Detailansichten (wie Apple Health)
 
 Tippen auf eine Kennzahl öffnet eine eigene Ansicht. Sie enthält:
@@ -406,7 +452,8 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   (kein Rad). Ohne Rad wird der Koppellauf (`brick: true`) zum normalen „Lauf locker“, z. B. am 16.05.
 - **Termine (`season.events`, außer Trainingslager):** Am Tag selbst ist der Termin der Vorschlag. Am Tag davor
   30 min locker mit 3 kurzen Steigerungen, an den 2 Tagen danach Erholung. Beispiel: 23.04. kurz locker, 24.04.
-  Konstanzer Triathlon (75 min), 25./26.04. Erholung. Die Dauer (`durationH`) steht in der Zeile und zählt ins Soll.
+  Konstanzer Triathlon (75 min), 25./26.04. Erholung. Die Dauer (`durationH`) steht in der Zeile und zählt ins Soll
+  (eigene Zeile „Wettkampf“ im Wochenblatt).
 - **Wochen mit Phasenwechsel:** Jeder Tag richtet sich nach seiner eigenen Phase (z. B. Woche ab 15.02.: Mo–Fr
   Grundlage, Sa–So Trainingslager).
 - **Bereitschaft (Garmin):** Stufe 1 macht harte Einheiten locker und etwas kürzer, die anderen etwas kürzer.
@@ -431,14 +478,19 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   Wintersport-Minuten eines Tages werden danach zusammengezählt.
 - **Schwellen (`season.dayRules`):** `doneShare` 0,5, `winterReplaceMin` 90, `alpineReplaceMin` 180,
   `winterEasyNextDayMin` 180.
-- **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin, Termine (`event`) und
-  gesamt, Tag für Tag aus dem Vorschlag oben. Ein Soll gibt es erst ab `season.weekFrom` (12.01.2027, Wiedereinstieg);
+- **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin (Schwimmen, Rad, Laufen,
+  Kraft), Termine (`event`, Zeile „Wettkampf“) und gesamt, Tag für Tag aus dem Vorschlag oben. Gesamt ist immer die
+  Summe dieser Zeilen. „Locker ankommen“, Ruhetage und Erholungstage sind kein Training nach Plan und zählen nicht
+  (Woche ab 11.01.: 4,9 h, nur Fr–So). Ein Soll gibt es erst ab `season.weekFrom` (12.01.2027, Wiedereinstieg);
   davor und in Wochen ganz ohne Plan (Reise) ist es `null`. Beispiele: Woche ab 15.02. 17,25 h (angezeigt 17,3),
-  ab 19.04. 6,8 h inkl. 1,25 h Triathlon, ab 21.06. inkl. 11:40 h Ironman. Mit `{ until: heute }` rechnet es das Soll
-  bis einschließlich heute.
-- **Ist je Woche:** `weekActual(acts, montag)` zählt Strava und Garmin ohne Doppelte (wie oben) je Gruppe:
-  Schwimmen, Rad, Laufen, Kraft, Wintersport, Sonstiges. „Im Plan“ ist alles außer Sonstiges; Ski alpin, Klettern,
-  Wandern usw. stehen unter Sonstiges.
+  ab 19.04. 6,8 h inkl. 1,25 h Triathlon, ab 21.06. 17,8 h inkl. 11:40 h Ironman. Mit `{ until: heute }` rechnet es
+  das Soll bis einschließlich heute.
+- **Ist je Woche:** `weekActual(acts, montag, season)` zählt Strava und Garmin ohne Doppelte (wie oben) je Gruppe:
+  Schwimmen, Rad, Laufen, Kraft, Wintersport, Wettkampf, Sonstiges. Wettkampf ist alles am Tag eines Termins (außer
+  Trainingslager und Ski alpin), egal ob Strava es als Schwimmen, Rad, Lauf oder Mehrkampf führt. „Im Plan“ ist
+  alles außer Sonstiges; Ski alpin, Klettern, Wandern usw. stehen unter Sonstiges.
+- **Vorlesen:** Im Wochenblatt liest VoiceOver „1,5 Stunden von 6,8 Stunden“; die Einzahl „Stunde“ nur bei genau 1
+  (`hoursWords`).
 
 Tests: `node tests/plan.test.js`.
 
@@ -490,7 +542,8 @@ dem Soll genau dieser Woche; ohne Soll (Reise, Wochen vor dem 12.01.2027) steht 
 Rückblick; dort lassen sich mit ← → 8 Wochen durchblättern. Ein „Wochen-Minimum erfüllt“ als Highlight entfällt in
 der kompakten Karte, wenn sie dieselbe Woche zeigt wie die Ringe. Inhalt des Blatts: Highlight (neuer PR > Wochen-Minimum erfüllt >
 längste Einheit), Gesamtstunden gegenüber dem Schnitt der 4 Wochen davor, **Ist / Soll** (je Zeile Schwimmen, Rad,
-Laufen, Kraft ein Balken Ist gegen Soll, darunter Wintersport nur mit Ist, falls vorhanden, und Gesamt; in der
+Laufen, Kraft und in Wochen mit Termin Wettkampf ein Balken Ist gegen Soll, darunter Wintersport nur mit Ist, falls
+vorhanden, und Gesamt = Summe der Zeilen darüber; in der
 laufenden Woche zeigt ein feiner Strich im Balken das Soll bis heute, damit Mittwoch nicht nach Rückstand aussieht;
 darunter, welcher Termin im Soll steckt und was nicht im Soll zählt), Gym mit Splits und Einträgen, Ausdauer je
 Sportart, Wochen-Minimum (nur wenn `flex.minimum` gesetzt ist), Garmin-Erholung mit Pfeil zur Vorwoche und höchstens 3 Hinweise.

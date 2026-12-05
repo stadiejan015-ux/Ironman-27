@@ -10,13 +10,16 @@
  *   weekGoal(season, date) → Stundenziel der Woche für die Phase an diesem Tag (null = keins)
  *     ramp "up": von der unteren zur oberen Zahl über die Wochen der Phase, "down" umgekehrt, sonst die Mitte.
  *     Erholungswochen (deload.weeks) zählen nicht zur Rampe: Ziel = factor × Ziel der Vorwoche.
- *   weekTargets(season, monday, { until }) → Soll in Stunden { swim, bike, run, strength, other, event, total }
- *     event = Dauer der Termine (durationH). null = kein Soll: Woche vor season.weekFrom oder ganz ohne Plan (Reise).
+ *   weekTargets(season, monday, { until }) → Soll in Stunden { swim, bike, run, strength, event, total }
+ *     total = Summe der Zeilen. event = Dauer der Termine (durationH). „Locker ankommen“, Ruhe- und Erholungstage
+ *     sind kein Training nach Plan und zählen nicht. null = kein Soll: Woche vor season.weekFrom oder ganz ohne Plan (Reise).
  *     until: nur die Tage bis einschließlich dieses Datums („Soll bis heute“).
- *   weekActual(acts, monday) → Ist in Stunden { swim, bike, run, strength, winter, other, alpine, endurance, planned, total, n }
+ *   weekActual(acts, monday, season) → Ist in Stunden { swim, bike, run, strength, winter, event, other, alpine, endurance, planned, total, n }
  *     Strava und Garmin ohne Doppelte (mergeActs). Wintersport zählt zur Ausdauer, nie zu Schwimmen, Rad oder Lauf.
+ *     Mit season: alles am Tag eines Termins (außer Trainingslager) ist event (Wettkampf), außer Ski alpin.
  *     Ski alpin und alles ohne Gruppe (Klettern, Wandern …) ist „other“ (alpine = davon Ski alpin/Snowboard).
- *     planned = was der Plan kennt (Ausdauer + Kraft, ohne other).
+ *     planned = was der Plan kennt (Ausdauer + Kraft + Wettkampf, ohne other).
+ *   hoursWords(h) → „1 Stunde“, „1,5 Stunden“ (auf 0,1 gerundet; Einzahl nur bei genau 1) – für Vorlesetexte
  *   withGoals(season, goals) → season mit durationH "goals" als Summe der Zielzeiten (swim, t1, bike, t2, run)
  *   nextEvent(season, date) → { event, days, today } nächster Termin mit Datum (Trainingslager bis „to“), sonst null
  *   eventList(season, date) → alle Termine nach Datum: { ...event, days, state: past|today|future|open }
@@ -198,7 +201,7 @@
   }
 
   function weekTargets(season, monday, opts = {}) {
-    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, other: 0, event: 0, total: 0 };
+    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, event: 0, total: 0 };
     if (isNaN(m)) return null;
     const days = Array.from({ length: 7 }, (_, k) => dayPlan(season, ymd(m + k)));
     if (!days.some((d) => d.kind !== "free" && d.kind !== "none")) return null;      // kein Soll (Reise, alte Wochen)
@@ -206,8 +209,10 @@
     days.forEach((d, k) => {
       if (m + k > until) return;
       for (const s of d.sessions) {
-        if (!s.min) continue;
-        t[s.sport === "event" ? "event" : SPORTS.includes(s.sport) ? s.sport : "other"] += s.min / 60;
+        // „Locker ankommen“, Ruhetag, Erholung: kein Training nach Plan, also kein Soll (Gesamt = Summe der Zeilen)
+        const k = s.sport === "event" ? "event" : SPORTS.includes(s.sport) ? s.sport : null;
+        if (!s.min || !k) continue;
+        t[k] += s.min / 60;
         t.total += s.min / 60;
       }
     });
@@ -215,19 +220,27 @@
   }
 
   // Ist einer Woche aus Strava und Garmin (ohne Doppelte), in Stunden
-  function weekActual(acts, monday) {
-    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, winter: 0, other: 0, alpine: 0, endurance: 0, planned: 0, total: 0, n: 0 };
+  function weekActual(acts, monday, season) {
+    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, winter: 0, event: 0, other: 0, alpine: 0, endurance: 0, planned: 0, total: 0, n: 0 };
     if (isNaN(m)) return t;
+    // Termin-Tage (ohne Trainingslager): dort ist die Einheit der Wettkampf, egal wie Strava oder Garmin sie nennt
+    const evDays = new Set(datedEvents(season).filter((e) => e.type !== "camp").map((e) => dn(e.date)));
     for (const a of mergeActs(acts)) {
       if (a.n < m || a.n > m + 6) continue;
       const g = a.g && a.g.group, h = a.sec / 3600;
-      t[g && g !== "alpine" ? g : "other"] += h;
+      t[g === "alpine" ? "other" : evDays.has(a.n) ? "event" : g || "other"] += h;
       if (g === "alpine") t.alpine += h;
       t.total += h; t.n++;
     }
-    t.endurance = t.swim + t.bike + t.run + t.winter;
+    t.endurance = t.swim + t.bike + t.run + t.winter + t.event;
     t.planned = t.endurance + t.strength;
     return t;
+  }
+
+  // Stunden als Wort für Vorlesetexte: auf 0,1 gerundet, Einzahl nur bei genau 1
+  function hoursWords(h) {
+    const r = Math.round((Number(h) || 0) * 10) / 10;
+    return `${String(r).replace(".", ",")} ${r === 1 ? "Stunde" : "Stunden"}`;
   }
 
   // Ironman-Dauer aus den Zielzeiten (wie „Ziel vs. Prognose“): durationH "goals" → Summe swim, t1, bike, t2, run
@@ -392,5 +405,5 @@
     return { day, sessions: open.concat(sessions.map((_, i) => closed.get(i)).filter(Boolean)), winter: { today: w, alpine: al, yesterday: prev } };
   }
 
-  return { dayPlan, weekGoal, weekTargets, weekActual, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs };
+  return { dayPlan, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs };
 });
