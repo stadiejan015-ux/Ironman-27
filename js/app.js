@@ -25,16 +25,24 @@
     bike: { label: "Rad", color: "var(--bike)" },
     run: { label: "Laufen", color: "var(--run)" },
     strength: { label: "Kraft", color: "var(--strength)" },
+    winter: { label: "Wintersport", color: "var(--winter)" },
     other: { label: "Sonstiges", color: "var(--other)" },
   };
-  const SPORT_LABEL = { Swim: "Schwimmen", Ride: "Rad", VirtualRide: "Rad (Zwift)", Run: "Laufen", GravelRide: "Gravel", MountainBikeRide: "Mountainbike", EBikeRide: "E-Bike", VirtualRun: "Laufen (virtuell)", WeightTraining: "Kraft", RockClimbing: "Klettern", Hike: "Wandern", Yoga: "Yoga/Mobility", TrailRun: "Trailrun", Tennis: "Tennis", Workout: "Workout" };
+  const SPORT_LABEL = { Swim: "Schwimmen", Ride: "Rad", VirtualRide: "Rad (Zwift)", Run: "Laufen", GravelRide: "Gravel", MountainBikeRide: "Mountainbike", EBikeRide: "E-Bike", VirtualRun: "Laufen (virtuell)", WeightTraining: "Kraft", RockClimbing: "Klettern", Hike: "Wandern", Yoga: "Yoga/Mobility", TrailRun: "Trailrun", Tennis: "Tennis", Workout: "Workout",
+    BackcountrySki: "Skitour", NordicSki: "Langlauf", RollerSki: "Rollski", Snowshoe: "Schneeschuh", AlpineSki: "Ski alpin", Snowboard: "Snowboard" };
   // Lauf und Rad: dieselbe Liste wie in der Zone-2-Auswertung (js/z2.js, kindOf) – so zählen auch Gravel, MTB, E-Bike und virtuelle Läufe
   const kindOf = (sport) => (window.Z2 && window.Z2.kindOf ? window.Z2.kindOf(sport) : (sport === "Ride" || sport === "VirtualRide") ? "ride" : (sport === "Run" || sport === "TrailRun") ? "run" : null);
-  const cat = (sport) => { const k = kindOf(sport); return sport === "Swim" ? "swim" : k === "ride" ? "bike" : k === "run" ? "run" : sport === "WeightTraining" ? "strength" : "other"; };
+  // Wintersport (js/plan.js, sportGroup): Skitour, Langlauf, Rollski, Schneeschuh – dazu Ski alpin und Snowboard (eigene Farbe,
+  // zählen aber nicht als Ausdauer). In Triathlon-Stunden nie, in „Gesamt“ immer.
+  const isWinter = (sport) => { const g = window.Plan && window.Plan.sportGroup(sport); return !!g && (g.group === "winter" || g.group === "alpine"); };
+  const cat = (sport) => { const k = kindOf(sport); return sport === "Swim" ? "swim" : k === "ride" ? "bike" : k === "run" ? "run" : sport === "WeightTraining" ? "strength" : isWinter(sport) ? "winter" : "other"; };
 
   // Flex-Modus (js/flex.js): bei active=false oder nach "until" verhält sich alles wie bisher
   const FX = window.Flex, FCFG = window.TRAINING.flex || {};
   const PL = window.Plan;   // Tagesvorschlag aus der Wochenvorlage (js/plan.js)
+  // Saison mit der Ironman-Dauer aus den Zielzeiten (durationH "goals"), für Tagesvorschlag, Soll und Termine
+  const SEASON = PL && PL.withGoals ? PL.withGoals(window.TRAINING.season || null, D.goals || {}) : window.TRAINING.season || null;
+  const evShort = (e) => e.short || String(e.name).split(",")[0].trim();   // „Konstanzer Triathlon, Sprint“ → „Konstanzer Triathlon“
   // Zwift-Fahrten im Flex-Zeitraum zählen nirgends (flex.ignoreVirtualRides): Liste, Woche, Minimum, Kalender, Zone 2, Belastung
   const ignored = (a) => !!(FX && FX.isIgnored && FX.isIgnored(a, FCFG));
   const actsAll = D.activities.map(([date, sport, name, km, sec, elev, info, desc]) => ({
@@ -181,7 +189,7 @@
   const dmS = (d) => fmtDate(d, { day: "2-digit", month: "2-digit" });   // „06.09.“
 
   /* ---------- Bausteine im Apple-Stil: Symbole, Health-Kacheln, gruppierte Listen ---------- */
-  // Kleine Symbole (16 × 16, currentColor) – Kategorien: heart, sleep, activity, body, swim, bike, run, strength, other
+  // Kleine Symbole (16 × 16, currentColor) – Kategorien: heart, sleep, activity, body, swim, bike, run, strength, winter, other
   const ICON = {
     heart: '<path d="M8 13.6S2 10 2 5.9a3.1 3.1 0 0 1 6-1.4 3.1 3.1 0 0 1 6 1.4c0 4.1-6 7.7-6 7.7z" fill="currentColor"/>',
     sleep: '<path d="M10.6 2.1a6 6 0 1 0 3.3 8 4.9 4.9 0 0 1-3.3-8z" fill="currentColor"/>',
@@ -191,6 +199,7 @@
     bike: '<circle cx="3.9" cy="10.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12.1" cy="10.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.9 10.6 6.5 5.4h3.6l2 5.2M6.5 5.4l1.6 5.2h-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>',
     run: '<path d="M1.8 11.8h10.8a1.9 1.9 0 0 0 1.9-1.9c0-.8-.6-1.4-1.4-1.6l-3.1-.8-1.4-2.9H6.4l.6 1.9-2.4.6-1.1-2.4H1.8z" fill="currentColor"/>',
     strength: '<path d="M1.3 6.6h1.9v2.8H1.3zM12.8 6.6h1.9v2.8h-1.9zM3.6 4.4h2v7.2h-2zM10.4 4.4h2v7.2h-2zM5.6 7.2h4.8v1.6H5.6z" fill="currentColor"/>',
+    winter: '<path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.1 2.5 8 4.3l1.9-1.8M6.1 13.5 8 11.7l1.9 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
     other: '<circle cx="4" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="8" r="1.6" fill="currentColor"/>',
     // eigene Symbole statt überall dem Blitz: Schritte (Fußspuren), Body Battery (Batterie), Trainingsstatus/Belastung (Trendpfeil)
     steps: '<path d="M5.1 1.3c1.4 0 2.2 1.7 2.2 3.6 0 1.8-.7 3.2-2 3.2S3.3 6.8 3.3 5c0-2 .5-3.7 1.8-3.7zM3.6 9.1h3.1c.1 1.5-.4 2.8-1.6 2.8S3.4 10.7 3.6 9.1zM10.9 4.3c1.3 0 1.8 1.7 1.8 3.7 0 1.8-.7 3-2 3s-2-1.4-2-3.2c0-1.9.8-3.5 2.2-3.5zM9.3 12.1h3.1c.2 1.6-.3 2.8-1.5 2.8s-1.7-1.2-1.6-2.8z" fill="currentColor"/>',
@@ -356,8 +365,13 @@
     const pct = Math.round((dayNo / totalDays) * 100);
     $("#todayDate").textContent = fmtDate(now, { weekday: "long", day: "numeric", month: "short" });
     const city = D.race.name.replace(/^Ironman\s+/i, "").replace(/\s*\d{4}$/, "");
-    $("#todayLine").textContent = [`Noch ${days} ${days === 1 ? "Tag" : "Tage"} bis ${city}`,
-      FLEX.active ? `${FLEX.label} bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : ""].filter(Boolean).join(" · ");
+    // nächster Termin (season.events mit Datum, js/plan.js): „Noch X Tage bis … · Y bis Frankfurt“, am Termin „Heute: …“
+    const nx = PL && PL.nextEvent ? PL.nextEvent(SEASON, now) : null;
+    const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
+    $("#todayLine").textContent = (nx && nx.today ? [`Heute: ${evShort(nx.event)}`, nx.event.type === "main" ? "" : `${tage(days)} bis ${city}`]
+      : nx && nx.event.type !== "main" ? [`Noch ${tage(nx.days)} bis ${evShort(nx.event)}`, `${days} bis ${city}`]
+      : [`Noch ${tage(days)} bis ${city}`,
+        FLEX.active ? `${FLEX.label} bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : ""]).filter(Boolean).join(" · ");
     const note = $("#todayNote");
     note.hidden = !(FLEX.active && FLEX.reentry);
     if (!note.hidden) note.textContent = `Noch ${FLEX.daysLeft} ${FLEX.daysLeft === 1 ? "Tag" : "Tage"} ${FLEX.label}: Wiedereinstieg vorbereiten. Ausdauer wieder auf 3–4 Einheiten pro Woche steigern, je eine längere lockere Rad- und Laufeinheit einbauen und Gym auf 2–3× reduzieren.`;
@@ -396,7 +410,7 @@
     const longestRun = Math.max(...ofCat(acts, "run").map((a) => a.km));
     const tiles = [
       ["activity", "Triathlon", `${nf(triH(cur) / 4, 1)}<small>h</small>`, `pro Woche<br>${delta(triH(cur) / 4, triH(prev) / 4, "h", 1)}`],
-      ["other", "Gesamt", `${nf(allH(cur) / 4, 1)}<small>h</small>`, `pro Woche inkl. Kraft & Klettern<br>${delta(allH(cur) / 4, allH(prev) / 4, "h", 1)}`],
+      ["other", "Gesamt", `${nf(allH(cur) / 4, 1)}<small>h</small>`, `pro Woche inkl. Kraft, Wintersport & Klettern<br>${delta(allH(cur) / 4, allH(prev) / 4, "h", 1)}`],
       ["swim", "Schwimmen", `${nf(km(cur, "swim"), 1)}<small>km</small>`, `${n(cur, "swim")} Einheiten<br>${delta(km(cur, "swim"), km(prev, "swim"), "km", 1)}`],
       ["bike", "Rad", `${nf(km(cur, "bike"))}<small>km</small>`, `${n(cur, "bike")} Einheiten<br>${delta(km(cur, "bike"), km(prev, "bike"), "km")}`],
       ["run", "Laufen", `${nf(km(cur, "run"))}<small>km</small>`, `${n(cur, "run")} Einheiten<br>${delta(km(cur, "run"), km(prev, "run"), "km")}`],
@@ -465,6 +479,13 @@
     };
     const m = tl.querySelector(".today-marker");
     if (m) m.style.left = xOf(new Date()) + "px";
+    // Termine: Raute (ein Tag) bzw. Strich (mehrere Tage), Beschriftung zentriert, am Rand eingerückt
+    tl.querySelectorAll(".ev-marker").forEach((el) => {
+      const a = xOf(parse(el.dataset.from)), b = xOf(new Date(addDays(parse(el.dataset.to), 1) - 1));
+      el.style.left = a + "px"; el.style.width = Math.max(0, b - a) + "px";
+      const lab = el.querySelector("span"), lw = lab.offsetWidth;
+      lab.style.left = Math.min(Math.max(0, (a + b) / 2 - lw / 2), W - lw) - a + "px";
+    });
     if (scrollToToday && m && W > wrap.clientWidth) wrap.scrollLeft = Math.max(0, xOf(new Date()) - wrap.clientWidth * 0.35);
   }
 
@@ -481,6 +502,10 @@
       m.className = "today-marker";
       tl.appendChild(m);
     }
+    // Termine mit Datum als kleine Markierung unter den Phasen (die Liste darunter nennt sie mit Countdown)
+    const evs = PL && PL.eventList ? PL.eventList(SEASON, now) : [];
+    tl.insertAdjacentHTML("beforeend", evs.filter((e) => e.state !== "open").map((e) =>
+      `<div class="ev-marker${e.to && e.to !== e.date ? " range" : ""}${e.state === "past" ? " past" : ""}" data-from="${esc(e.date)}" data-to="${esc(e.to || e.date)}" aria-hidden="true"><i></i><span>${esc(e.short || evShort(e))}</span></div>`).join(""));
     layoutTimeline(true);
     const cp = currentPhase(now);
     $("#phaseWarn").hidden = !PH.warning;
@@ -505,6 +530,19 @@
     // chronologisch; im Tab die aktuelle und die nächsten zwei, alle in der eigenen Ansicht (#plan-phasen)
     const from = Math.max(0, Math.min(PHASES.length - 3, PHASES.findIndex((p) => p.end > now)));
     $("#phaseList").innerHTML = phaseRows(PHASES.slice(from, from + 3), cp, now) + (PHASES.length > 3 ? moreRow("plan-phasen", PHASES.length) : "");
+    const evBox = $("#eventList");
+    if (evBox) { evBox.innerHTML = eventRows(evs); evBox.hidden = !evs.length; evBox.previousElementSibling.hidden = !evs.length; }
+  }
+  // Termine: Datum, Name, Countdown; ohne Datum „Datum offen“
+  function eventRows(list) {
+    const dShort = { day: "2-digit", month: "short" }, dLong = { weekday: "short", day: "2-digit", month: "short", year: "2-digit" };
+    return list.map((e) => {
+      const st = e.state === "today" ? "cur" : e.state === "past" ? "done" : "future";
+      const when = e.state === "open" ? esc(e.when || "noch offen")
+        : e.to && e.to !== e.date ? `${fmtDate(parse(e.date), dShort)} – ${fmtDate(parse(e.to), { ...dShort, year: "2-digit" })}` : fmtDate(parse(e.date), dLong);
+      const val = e.state === "open" ? "Datum offen" : e.state === "past" ? "vorbei" : e.state === "today" ? "heute" : `in ${e.days} ${e.days === 1 ? "Tag" : "Tagen"}`;
+      return irow({ lead: `<span class="row-dot ${st}" aria-hidden="true"></span>`, title: esc(e.name), sub: when, val, cls: st });
+    }).join("");
   }
   function phaseRows(list, cp, now) {
     return list.map((p) => {
@@ -526,18 +564,20 @@
     const list = inRange(w, addDays(w, 7));
     const h = (c) => sum(ofCat(list, c), (a) => a.sec) / 3600;
     const flexWeek = inFlex(addDays(w, 3)) || inFlex(w) || inFlex(addDays(w, 6));
-    weeks.push({ start: w, swim: h("swim"), bike: h("bike"), run: h("run"), strength: h("strength"), other: h("other"), extra: h("strength") + h("other"),
+    weeks.push({ start: w, swim: h("swim"), bike: h("bike"), run: h("run"), strength: h("strength"), winter: h("winter"), other: h("other"), extra: h("strength") + h("other"),
       flex: flexWeek, min: flexWeek && FX ? FX.weekMinimum(flexActs, w, FCFG) : null });
   }
   let showOther = FLEX.active; // im Flex-Zeitraum Kraft standardmäßig mit anzeigen
+  const hasWinter = weeks.some((w) => w.winter > 0);   // eigene Spalte in der Tabelle nur mit Wintersport
 
   function volumeChart() {
-    const keys = showOther ? ["swim", "bike", "run", "strength", "other"] : ["swim", "bike", "run"];
+    const keys = showOther ? ["swim", "bike", "run", "winter", "strength", "other"] : ["swim", "bike", "run"];
     const lastW = weeks[weeks.length - 1], curMon = monday(new Date()).getTime();
     const total = (w) => keys.reduce((a, k) => a + w[k], 0);
-    const colors = { swim: "var(--swim)", bike: "var(--bike)", run: "var(--run)", strength: "var(--strength)", other: "var(--other)" };
-    const labels = { swim: "Schwimmen", bike: "Rad", run: "Laufen", strength: "Kraft", other: "Sonstiges" };
-    $("#volLegend").innerHTML = C.legendItems(keys.map((k) => ({ label: labels[k], color: colors[k] })));
+    const colors = { swim: "var(--swim)", bike: "var(--bike)", run: "var(--run)", strength: "var(--strength)", winter: "var(--winter)", other: "var(--other)" };
+    const labels = { swim: "Schwimmen", bike: "Rad", run: "Laufen", strength: "Kraft", winter: "Wintersport", other: "Sonstiges" };
+    // Wintersport in der Legende nur, wenn es ihn gibt
+    $("#volLegend").innerHTML = C.legendItems(keys.filter((k) => k !== "winter" || hasWinter).map((k) => ({ label: labels[k], color: colors[k] })));
 
     const el = $("#volChart");
     const ax = C.zeroAxis(Math.max(...weeks.map(total)));
@@ -564,8 +604,8 @@
       bindSel(el, { summary, select });
     });
     // Tabelle
-    $("#volTable").innerHTML = `<table><thead><tr><th>Woche ab</th><th class="num">Schwimmen</th><th class="num">Rad</th><th class="num">Laufen</th><th class="num">Kraft & Sonst.</th><th class="num">Tri gesamt</th></tr></thead><tbody>` +
-      weeks.slice().reverse().map((w) => `<tr><td>${fmtDate(w.start)}</td><td class="num">${hm(w.swim * 3600)}</td><td class="num">${hm(w.bike * 3600)}</td><td class="num">${hm(w.run * 3600)}</td><td class="num">${hm(w.extra * 3600)}</td><td class="num"><b>${hm((w.swim + w.bike + w.run) * 3600)}</b></td></tr>`).join("") + `</tbody></table>`;
+    $("#volTable").innerHTML = `<table><thead><tr><th>Woche ab</th><th class="num">Schwimmen</th><th class="num">Rad</th><th class="num">Laufen</th>${hasWinter ? `<th class="num">Winter&shy;sport</th>` : ""}<th class="num">Kraft & Sonst.</th><th class="num">Tri gesamt</th></tr></thead><tbody>` +
+      weeks.slice().reverse().map((w) => `<tr><td>${fmtDate(w.start)}</td><td class="num">${hm(w.swim * 3600)}</td><td class="num">${hm(w.bike * 3600)}</td><td class="num">${hm(w.run * 3600)}</td>${hasWinter ? `<td class="num">${hm(w.winter * 3600)}</td>` : ""}<td class="num">${hm(w.extra * 3600)}</td><td class="num"><b>${hm((w.swim + w.bike + w.run) * 3600)}</b></td></tr>`).join("") + `</tbody></table>`;
   }
 
   /* ---------- Zeitverlauf mit einer Linie (Disziplinen, Erholung, Prognose) ---------- */
@@ -1062,7 +1102,7 @@
       const again = box.querySelector(`.cal-cell[data-w="${b.dataset.w}"][data-d="${b.dataset.d}"]`);
       if (again) again.focus({ preventScroll: true });
     }));
-    $("#calLegend").innerHTML = ["swim", "bike", "run", "strength", "other"].map((c) => `<span><i class="swatch" style="background:${CATS[c].color}"></i>${c === "other" ? "Sonstiges (Klettern, Wandern …)" : CATS[c].label}</span>`).join("")
+    $("#calLegend").innerHTML = ["swim", "bike", "run", "strength", "winter", "other"].map((c) => `<span><i class="swatch" style="background:${CATS[c].color}"></i>${c === "other" ? "Sonstiges (Klettern, Wandern …)" : CATS[c].label}</span>`).join("")
       + `<span class="cal-lv"><i style="background:${calColor("other", 1)}"></i><i style="background:${calColor("other", 2)}"></i><i style="background:${calColor("other", 3)}"></i> &lt; 45, 45–90, &gt; 90 min</span><span><b>Pu</b> Push, <b>Pl</b> Pull, <b>L</b> Legs</span>`;
   }
 
@@ -1130,7 +1170,7 @@
   // Im Tab nur die letzten Einträge, dazu „Alle anzeigen ›“ → eigene Ansicht von rechts mit Filter (#training-aktivitaeten)
   let filter = "all";
   const ACT_LIMIT = 5;
-  const ACT_FILTERS = [["all", "Alle"], ["swim", "Schwimmen"], ["bike", "Rad"], ["run", "Laufen"], ["strength", "Kraft"], ["other", "Sonstiges"]];
+  const ACT_FILTERS = [["all", "Alle"], ["swim", "Schwimmen"], ["bike", "Rad"], ["run", "Laufen"], ["strength", "Kraft"], ["winter", "Wintersport"], ["other", "Sonstiges"]];
   function actRow(a) {
     const main = a.km ? (a.cat === "swim" ? `${nf(a.km * 1000)}<small>m</small>` : `${nf(a.km, 1)}<small>km</small>`) : `${hm(a.sec)}<small>h</small>`;
     const extra = [a.km ? `${hm(a.sec)} h` : null, a.info || null, a.elev ? `${nf(a.elev)} hm` : null].filter(Boolean).join(", ");
@@ -1151,6 +1191,9 @@
     body.innerHTML = `<div class="segmented seg-wide push-filter" role="group" aria-label="Sportart filtern">${ACT_FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join("")}</div>
       <p class="push-count">${list.length} ${list.length === 1 ? "Eintrag" : "Einträge"}</p>
       <div class="card list-card"><ul class="ios-list ic act-list">${list.map(actRow).join("")}</ul></div>`;
+    // gewählten Filter in der waagerecht scrollenden Leiste ins Bild holen (Wintersport, Sonstiges stehen hinten)
+    const on = body.querySelector('.push-filter [aria-pressed="true"]'), bar = on && on.parentElement;
+    if (bar) { const br = bar.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.right > br.right) bar.scrollLeft += r.right - br.right + 4; }
     body.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
       filter = b.dataset.f; renderAllActivities(body);
       const again = body.querySelector(`[data-f="${filter}"]`); if (again) again.focus({ preventScroll: true });
@@ -1256,7 +1299,7 @@
     .concat((G_LOADS || []).map((l) => ({ start: l.start, sport: l.type, sec: l.sec, src: "garmin" })));
   // Plan des Tages (Phase, Termine, Vorlage) mit dem, was heute schon da ist, angepasst an die Bereitschaft
   function suggestion(now, rd) {
-    const r = PL.todayPlan({ season: window.TRAINING.season || null, date: now, level: rd ? rd.level : 0, acts: PLAN_ACTS });
+    const r = PL.todayPlan({ season: SEASON, date: now, level: rd ? rd.level : 0, acts: PLAN_ACTS });
     return { day: r.day, sessions: r.sessions.map((x) => ({ ...x, detail: PL.fill(x.detail, D.zones) })) };
   }
 
@@ -1435,6 +1478,39 @@
     equipment: FLEX.active ? loadEquipment() : null,
   });
   const wkDm = (iso) => fmtDate(parse(iso), { day: "2-digit", month: "2-digit" });
+  // Soll/Ist einer Woche (js/plan.js): Soll aus der Wochenvorlage (null = kein Soll: Reise, vor dem Wiedereinstieg),
+  // Ist aus Strava und Garmin ohne Doppelte. Laufende Woche: dazu das Soll bis einschließlich heute.
+  const hDec = (x) => { const r = Math.round(x * 10) / 10; return nf(r, r % 1 ? 1 : 0); };
+  function weekPlan(mon, now) {
+    if (!PL || !PL.weekActual || !SEASON) return null;
+    const iso = ymdLocal(mon), soll = PL.weekTargets(SEASON, iso);
+    if (!soll) return null;
+    const todayIso = ymdLocal(now), running = todayIso >= iso && todayIso <= ymdLocal(addDays(mon, 6));
+    const events = (PL.eventList(SEASON, now) || []).filter((e) => e.type !== "camp" && e.date >= iso && e.date <= ymdLocal(addDays(mon, 6)) && e.durationH > 0);
+    return { soll, ist: PL.weekActual(PLAN_ACTS, iso), upTo: running ? PL.weekTargets(SEASON, iso, { until: todayIso }) : null, events };
+  }
+  // Wochenblatt: je Disziplin ein Balken Ist gegen Soll, feiner Strich = Soll bis heute
+  function sollIstBlock(wp) {
+    if (!wp) return "";
+    const { soll, ist, upTo } = wp;
+    const row = (label, color, a, b, mark, cls = "") => {
+      const bar = b > 0 ? `<span class="si-track" aria-hidden="true"><i class="si-fill" style="width:${Math.min(100, (a / b) * 100)}%;background:${color}"></i>${mark != null ? `<i class="si-mark" style="left:${Math.min(100, (mark / b) * 100)}%"></i>` : ""}</span>` : `<span class="si-track none" aria-hidden="true"></span>`;
+      const sr = mark != null && b > 0 ? `<span class="sr-only">, Soll bis heute ${hDec(mark)} Stunden</span>` : "";
+      return `<li class="si-row ${cls}"><span class="si-label">${label}</span>${bar}<span class="si-val">${b > 0 ? `${hDec(a)} / ${hDec(b)}` : hDec(a)}&nbsp;h${sr}</span></li>`;
+    };
+    const rows = [["swim", "Schwimmen"], ["bike", "Rad"], ["run", "Laufen"], ["strength", "Kraft"]]
+      .filter(([k]) => soll[k] > 0 || ist[k] > 0)
+      .map(([k, l]) => row(l, CATS[k].color, ist[k], soll[k], upTo ? upTo[k] : null));
+    if (ist.winter > 0) rows.push(row("Wintersport", CATS.winter.color, ist.winter, 0, null));
+    rows.push(row("Gesamt", "var(--text-2)", ist.planned, soll.total, upTo ? upTo.total : null, "total"));
+    const notes = [
+      wp.events.length ? `Soll inkl. ${wp.events.map((e) => `${esc(evShort(e))} ${fmtMin(Math.round(e.durationH * 60)).replace(" ", "&nbsp;")}`).join(", ")}.` : "",
+      ist.winter > 0 ? "Wintersport zählt nur zu Gesamt." : "",
+      ist.other > 0 ? `Nicht im Soll: ${hDec(ist.other)}&nbsp;h Sonstiges${ist.alpine > 0 ? `, davon Ski alpin ${hDec(ist.alpine)}&nbsp;h` : ""}.` : "",
+      upTo ? "Der Strich im Balken zeigt das Soll bis heute." : "",
+    ].filter(Boolean);
+    return `<div class="mini-title">Ist / Soll</div><ul class="si-list">${rows.join("")}</ul>${notes.length ? `<p class="muted wk-note">${notes.join(" ")}</p>` : ""}`;
+  }
   // Heute: kompakte Karte – Highlight-Zeile und 3 große Werte; Antippen öffnet die ganze Woche (#heute-woche)
   function renderWeekCompact(now) {
     const box = $("#weekCard");
@@ -1443,15 +1519,16 @@
     const start = WK.defaultWeekStart(now), s = weekSummary(now, start);
     const sameAsRings = ymdLocal(start) === ymdLocal(monday(now));   // die Ringe zeigen die laufende Woche
     const hl = s.highlight && !(sameAsRings && s.highlight.type === "minimum") ? s.highlight : null;   // Minimum zeigen schon die Ringe
-    const L = s.load;
+    const L = s.load, wp = weekPlan(start, now);
     const stats = [
-      ["Stunden", s.empty ? "–" : `${nf(s.totalSec / 3600, 1)}<small>h</small>`],
+      // mit Soll: „Ist / Soll“ (Soll = weekTargets dieser Woche), ohne Soll wie bisher nur die Stunden
+      wp ? ["Ist / Soll", `${hDec(wp.ist.planned)}<small>/&nbsp;${hDec(wp.soll.total)}&nbsp;h</small>`] : ["Stunden", s.empty ? "–" : `${nf(s.totalSec / 3600, 1)}<small>h</small>`],
       ["Einheiten", `${s.count}`],
       ["Belastung", L && L.sum != null ? nf(L.sum) : "–"],
     ];
     box.innerHTML = `<div class="wk-cap"><span class="wk-cap-title">Woche</span><span class="wk-cap-range">${wkDm(s.monday)} – ${wkDm(s.sunday)}${s.running ? " · läuft noch" : ""}</span>${CHEV_R}</div>
       ${hl ? `<p class="wk-hl"><span aria-hidden="true">★</span><span>${esc(hl.short || hl.text)}</span></p>` : ""}
-      <div class="wk-stats">${stats.map(([l, v]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("")}</div>
+      <div class="wk-stats${wp ? " has-soll" : ""}">${stats.map(([l, v]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("")}</div>
       <span class="sr-only">, ganze Woche öffnen</span>`;
   }
   // Blatt „Woche“: der komplette Rückblick mit Blättern zwischen den Wochen
@@ -1482,8 +1559,9 @@
       </div>
       ${s.running ? `<div class="wk-running"><span class="badge neutral">läuft noch</span></div>` : ""}
       ${s.highlight ? `<p class="wk-hl"><span aria-hidden="true">★</span><span>${esc(s.highlight.text)}</span></p>` : `<p class="muted" style="margin:10px 0 0">Keine Einheiten in dieser Woche.</p>`}
-      ${s.empty ? "" : `<div class="mtiles">${htile({ mini: true, cat: "activity", label: "Gesamt", value: `${nf(s.totalSec / 3600, 1)}<small>h</small>`, sub: s.avg4Sec ? `Ø 4 Wochen davor ${nf(s.avg4Sec / 3600, 1)}&nbsp;h (${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)}&nbsp;%)` : "" })}${htile({ mini: true, cat: "other", label: "Einheiten", value: `${s.count}`, sub: s.running ? "Woche läuft noch" : "" })}</div>
-        <div class="mini-title">Training</div><dl class="wk-dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
+      ${s.empty ? "" : `<div class="mtiles">${htile({ mini: true, cat: "activity", label: "Gesamt", value: `${nf(s.totalSec / 3600, 1)}<small>h</small>`, sub: s.avg4Sec ? `Ø 4 Wochen davor ${nf(s.avg4Sec / 3600, 1)}&nbsp;h (${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)}&nbsp;%)` : "" })}${htile({ mini: true, cat: "other", label: "Einheiten", value: `${s.count}`, sub: s.running ? "Woche läuft noch" : "" })}</div>`}
+      ${sollIstBlock(weekPlan(parse(s.monday), now))}
+      ${s.empty ? "" : `<div class="mini-title">Training</div><dl class="wk-dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
       ${loadBlock(s)}
       ${s.recovery ? `<div class="mini-title">Erholung (Garmin, Ø der Woche)</div>
         <div class="mtiles four">${s.recovery.map((r) => htile({ mini: true, cat: REC_CAT[r.key] || "other", label: r.label, value: r.value == null ? "–" : REC_FMT[r.key](r.value),
@@ -1500,9 +1578,10 @@
   }
 
   // Trainingsbelastung (Garmin) – nur echte Werte, Einheiten ohne Wert werden genannt statt geschätzt
-  const LOAD_ORDER = ["strength", "other", "endurance"];   // von unten nach oben (Kraft-Violett und Ausdauer-Blau nie nebeneinander)
-  const LOAD_COLORS = { strength: "var(--strength)", endurance: "var(--cat1)", other: "var(--other)" };
-  const LOAD_LABEL = { strength: "Kraft", endurance: "Ausdauer", other: "Sonstiges" };
+  // von unten nach oben (Kraft-Indigo und Ausdauer-Blau nie nebeneinander, Wintersport-Lila oben)
+  const LOAD_ORDER = ["strength", "other", "endurance", "winter"];
+  const LOAD_COLORS = { strength: "var(--strength)", endurance: "var(--cat1)", winter: "var(--winter)", other: "var(--other)" };
+  const LOAD_LABEL = { strength: "Kraft", endurance: "Ausdauer", winter: "Wintersport", other: "Sonstiges" };
   const LOAD_STATUS = { LOW: "niedrig", OPTIMAL: "optimal", HIGH: "hoch", VERY_HIGH: "sehr hoch" };
   function loadChart(box, L, now) {
     if (!box) return;
@@ -1579,7 +1658,7 @@
 
   /* ---------- Detailansichten (js/metrics.js): großer Wert, Diagramm, Zeitraum, Statistik – wie in Apple Health ---------- */
   const MX = window.Metrics;
-  const CAT_COLOR = { heart: "var(--heart)", sleep: "var(--sleep)", activity: "var(--bike)", body: "var(--body)", run: "var(--run)", bike: "var(--bike)", swim: "var(--swim)", strength: "var(--strength)", other: "var(--other)" };
+  const CAT_COLOR = { heart: "var(--heart)", sleep: "var(--sleep)", activity: "var(--bike)", body: "var(--body)", run: "var(--run)", bike: "var(--bike)", swim: "var(--swim)", strength: "var(--strength)", winter: "var(--winter)", other: "var(--other)" };
   const metricHash = (m) => `${m.tab}-${m.key}`;
   const metricOfHash = (id) => (MX && id ? MX.REGISTRY.find((m) => metricHash(m) === id) || null : null);
   const dShort = (iso) => fmtDate(parse(iso), { day: "numeric", month: "short" });

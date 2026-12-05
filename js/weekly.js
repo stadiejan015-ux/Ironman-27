@@ -4,7 +4,7 @@
  *   defaultWeekStart(today) → Montag der gezeigten Woche (Mo/Di: abgeschlossene Vorwoche, sonst laufende)
  *   weeklySummary({ acts, gymSessions, garminDays, garminLoads, today, weekStart, cfg, equipment }) → Zusammenfassung
  *   loadWeeks({ garminLoads, acts, gymSessions, today, weeks }) → Garmin-Belastung je Woche (neueste zuerst),
- *     aufgeteilt in Kraft / Ausdauer / Sonstiges – nur echte Garmin-Werte, nichts geschätzt
+ *     aufgeteilt in Kraft / Ausdauer / Wintersport / Sonstiges – nur echte Garmin-Werte, nichts geschätzt
  * Nutzt die vorhandenen Bausteine statt eigener Logik:
  *   Calendar.buildCalendar  – Wochenraster Mo–So, Stunden, Einheiten, Flex-Wochen
  *   Gym.splitCounts / exerciseHistory – Splits und PRs der Hauptübungen
@@ -37,10 +37,12 @@
   const MATCH_MIN = 10;   // gleiche Einheit in Strava und Garmin: Start höchstens 10 min auseinander
 
   /* ---------- Trainingsbelastung (Garmin) ---------- */
-  const LOAD_CATS = ["strength", "endurance", "other"];   // Stapelreihenfolge von unten
-  // Garmin-Typ → Sportart wie in Strava (swim | bike | run | row | strength | other) → Stapel-Kategorie
-  const garminSport = (type) => { const t = type || ""; return /swim/.test(t) ? "swim" : /cycl|bik|ride/.test(t) ? "bike" : /run/.test(t) ? "run" : /row/.test(t) ? "row" : /strength|fitness_equipment|indoor_cardio/.test(t) ? "strength" : "other"; };
-  const loadCat = (sport) => (sport === "strength" ? "strength" : ["swim", "bike", "run", "row"].includes(sport) ? "endurance" : "other");
+  const LOAD_CATS = ["strength", "endurance", "winter", "other"];   // Stapelreihenfolge von unten
+  // Garmin-Typ → Sportart wie in Strava (swim | bike | run | row | strength | winter | other) → Stapel-Kategorie.
+  // Wintersport = Skitour, Langlauf, Rollski, Schneeschuh, dazu Ski alpin und Snowboard (eigene Farbe, aber keine Ausdauer).
+  const WINTER_RE = /backcountry|cross_country_ski|skate_ski|nordic_ski|roller_?ski|snow_?shoe|resort_ski|^skiing|downhill|snowboard/;
+  const garminSport = (type) => { const t = type || ""; return WINTER_RE.test(t) ? "winter" : /swim/.test(t) ? "swim" : /cycl|bik|ride/.test(t) ? "bike" : /run/.test(t) ? "run" : /row/.test(t) ? "row" : /strength|fitness_equipment|indoor_cardio/.test(t) ? "strength" : "other"; };
+  const loadCat = (sport) => (sport === "strength" ? "strength" : sport === "winter" ? "winter" : ["swim", "bike", "run", "row"].includes(sport) ? "endurance" : "other");
 
   // Garmin-Einträge den Strava-/Gym-Einheiten zuordnen – jede Einheit höchstens einmal:
   //   1) Startzeit höchstens 10 min auseinander (nächster Treffer)
@@ -73,9 +75,9 @@
     return Array.from({ length: weeks }, (_, i) => {
       const mon = addDays(thisMon, -7 * i), monIso = ymd(mon), sunIso = ymd(addDays(mon, 6));
       const inWeek = loads.filter((l) => l.day >= monIso && l.day <= sunIso);
-      const by = { strength: 0, endurance: 0, other: 0 };
+      const by = { strength: 0, endurance: 0, winter: 0, other: 0 };
       inWeek.forEach((l) => { by[l.cat] += l.load; });
-      return { monday: monIso, ...by, total: by.strength + by.endurance + by.other, n: inWeek.length };
+      return { monday: monIso, ...by, total: by.strength + by.endurance + by.winter + by.other, n: inWeek.length };
     });
   }
 
@@ -122,8 +124,8 @@
     const upToSun = gymSessions.filter((g) => String(g.start).slice(0, 10) <= sunIso);
     const stagnant = exercises.filter((ex) => Gym.liftPlan(upToSun, ex, gymCfg).stagnation);
 
-    // Ausdauer & Sonstiges je Sportart
-    const sports = ["swim", "bike", "run", "other"].map((cat) => {
+    // Ausdauer, Wintersport & Sonstiges je Sportart
+    const sports = ["swim", "bike", "run", "winter", "other"].map((cat) => {
       const l = items.filter((x) => x.cat === cat);
       return { cat, count: l.length, sec: l.reduce((s, x) => s + x.sec, 0) };
     }).filter((x) => x.count);
@@ -174,7 +176,7 @@
         sum: cur.n ? Math.round(cur.total) : null, n: cur.n, withoutLoad,
         prevSum: prev && prev.n ? Math.round(prev.total) : null,
         diffPct: cur.n && prev && prev.n && prev.total > 0 ? Math.round((cur.total / prev.total - 1) * 100) : null,
-        byCat: { strength: Math.round(cur.strength), endurance: Math.round(cur.endurance), other: Math.round(cur.other) },
+        byCat: { strength: Math.round(cur.strength), endurance: Math.round(cur.endurance), winter: Math.round(cur.winter), other: Math.round(cur.other) },
         avg4: avg4 == null ? null : Math.round(avg4),
         acute: day ? day.acuteLoad : null, chronic: day ? day.chronicLoad : null, ratio: day ? day.loadRatio : null,
         status: day ? day.loadStatus || null : null, statusDate: day ? day.date : null,

@@ -9,7 +9,9 @@ Geplante Weiterentwicklung in einzelnen Schritten: [`ROADMAP.md`](ROADMAP.md). R
 - **Die letzten 4 Wochen** – Umfang je Disziplin im Vergleich zur Vorperiode, FTP, Streak
 - **Wo du gerade stehst** – Highlights wie in Apple Health: je Sport ein kurzer Satz und eine Kennzahl
 - **Saisonplan** – feste Phasenliste vom Anmeldetag bis zum Renntag (`season.phases` in `js/data.js`)
-- **Wochenumfang** – gestapelte Stunden Schwimmen/Rad/Laufen (optional inkl. Kraft & Sonstiges, Tabellenansicht)
+- **Wochenumfang** – gestapelte Stunden Schwimmen/Rad/Laufen (optional inkl. Kraft, Wintersport & Sonstiges, Tabellenansicht)
+- **Ist / Soll** – je Woche Schwimmen, Rad, Laufen, Kraft und gesamt gegen die Wochenvorlage (ab 12.01.2027)
+- **Termine** – Countdown im Kopf von „Heute“, Markierungen auf der Zeitleiste und eine Liste im Tab Plan
 - **Disziplinen** – Kennzahlen, Pace-Verlauf und Wochenkilometer
 - **Rennvorbereitung** – längste Einheit vs. Renndistanz und Zielzeiten
 - **Aktivitäten** – die neuesten 5, „Alle anzeigen ›“ öffnet die ganze Liste mit Filter
@@ -133,8 +135,10 @@ Wiederkehrende Bausteine:
 
 Startbildschirm „Heute“ wie in Apple Fitness:
 
-- **Kopf:** oben die Datumszeile, darunter der große Titel und eine ruhige Zeile, z. B. „Noch 204 Tage bis Frankfurt
-  · Reise bis 11. Januar“ oder „… · Phase Wiedereinstieg“.
+- **Kopf:** oben die Datumszeile, darunter der große Titel und eine ruhige Zeile mit dem nächsten Termin, z. B.
+  „Noch 77 Tage bis Trainingslager · 204 bis Frankfurt“. Am Termin selbst „Heute: Konstanzer Triathlon · 64 Tage
+  bis Frankfurt“ (während des Trainingslagers jeden Tag „Heute: Trainingslager“). Ist Frankfurt der nächste Termin,
+  steht wie früher „Noch 42 Tage bis Frankfurt · Phase Reise (Mai)“. Termine ohne Datum (Marathon) zählen nicht.
 - **Haupt-Karte:** Während der Reise ohne Wochen-Minimum (`flex.minimum: null`, aktuell so) gibt es keine Ringe,
   die Karte beginnt direkt mit „Heute dran“. Ist ein Wochen-Minimum eingetragen, zeigt sie es als Ringe, außen Gym, innen Ausdauer. Ein
   Schwimm-Ring kommt nur dazu, wenn Schwimmen im Minimum verlangt ist. Die Ringe sind 160 px groß auf dem iPhone und
@@ -314,6 +318,15 @@ steigungsbereinigter Pace (GAP, Minetti-Modell) gewertet. Ob Brustgurt oder Uhr 
 `js/z2.js`): Rad = Ride, VirtualRide, GravelRide, MountainBikeRide, EBikeRide; Lauf = Run, TrailRun, VirtualRun.
 Die Kategorien der ganzen Seite (Kacheln, Wochenumfang, Wochen-Minimum, Kalender) richten sich danach.
 
+**Wintersport** ist eine eigene Kategorie mit eigener Farbe (Lila, `--winter`) und Schneeflocken-Symbol: Skitour,
+Langlauf, Rollski, Schneeschuh (`BackcountrySki`, `NordicSki`, `RollerSki`, `Snowshoe`), dazu Ski alpin und
+Snowboard (`AlpineSki`, `Snowboard`). Erkannt wird das an einer Stelle (`Plan.sportGroup` in `js/plan.js`; für die
+Garmin-Belastung `garminSport` in `js/weekly.js`). Wintersport steht im Kalender, im Wochenumfang (mit dem Schalter
+„inkl. Kraft, Wintersport & Sonstiges“, Tabellenspalte nur, wenn es Wintersport gibt), in der Aktivitäten-Liste
+(Filter „Wintersport“) und in der Garmin-Belastung. In „Gesamt“ zählt er mit, in den Triathlon-Stunden nie.
+Im Ist/Soll zählen Skitour, Langlauf, Rollski und Schneeschuh zur Ausdauer gesamt, nie zu Schwimmen, Rad oder Lauf;
+Ski alpin und Snowboard zählen dort nicht (siehe „Wochenzusammenfassung“).
+
 ## Reise (Flex-Modus)
 
 Bis zum Datum `flex.until` in `js/data.js` (aktuell 11.01.2027, Landung am 12.01.) läuft die Seite im Reise-Modus
@@ -359,8 +372,13 @@ Zeitleiste die gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster.
 Ist die Liste unsortiert, hat sie eine Lücke, überschneiden sich Phasen, fehlt ein gültiges Datum oder passt
 Anfang/Ende nicht zum Anmelde- bzw. Renntag, zeigt der Tab Plan oben im Saisonplan eine Warnung mit der Stelle.
 `flex.from`/`flex.until` müssen zur Phase „Reise“ passen (ein Test prüft das).
-`season.events` enthält die Termine (Trainingslager, Marathon in Zone 2, Konstanzer Triathlon, Ironman); angezeigt
-werden sie in einem späteren Schritt. Der Halbmarathon am 25.04. ist gestrichen.
+`season.events` enthält die Termine (Trainingslager, Marathon in Zone 2, Konstanzer Triathlon, Ironman). Sie stehen
+im Kopf von „Heute“ (Countdown zum nächsten), auf der Zeitleiste als kleine Markierung (Raute für einen Tag, Strich
+für das Trainingslager, Name darunter) und als Liste „Termine“ unter den Phasen: Datum, Name und „in 77 Tagen“,
+„heute“ oder „vorbei“. Ein Termin ohne Datum (Marathon) steht dort mit „Datum offen“ an der Stelle, an der er in
+`data.js` steht. `durationH` ist die Dauer in Stunden und zählt ins Soll des Tages: Konstanzer Triathlon 1,25,
+Marathon 4, Ironman `"goals"` = Summe der Zielzeiten aus `goals` (1:25 + 0:06 + 5:15 + 0:04 + 4:50 = 11:40 h, wie in
+„Ziel vs. Prognose“). Der Halbmarathon am 25.04. ist gestrichen.
 Ohne `season` rechnet die Seite wie früher: Phasen im Montags-Raster rückwärts vom Renntag, um den Flex-Zeitraum
 herum (Wochenzahlen: `plan`). Tests: `node tests/phases.test.js`.
 
@@ -385,10 +403,10 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   die anderen.
 - **Regeln je Phase (`rules`):** Wiedereinstieg `noHard` (harte Einheiten werden zu lockerer Zone 2) und
   `arrivalDays: 3` (12.–14.01. nur „Locker ankommen“), Trainingslager `noGym` (kein Gym), Reise (Mai) `noBike`
-  (kein Rad).
+  (kein Rad). Ohne Rad wird der Koppellauf (`brick: true`) zum normalen „Lauf locker“, z. B. am 16.05.
 - **Termine (`season.events`, außer Trainingslager):** Am Tag selbst ist der Termin der Vorschlag. Am Tag davor
   30 min locker mit 3 kurzen Steigerungen, an den 2 Tagen danach Erholung. Beispiel: 23.04. kurz locker, 24.04.
-  Konstanzer Triathlon, 25./26.04. Erholung.
+  Konstanzer Triathlon (75 min), 25./26.04. Erholung. Die Dauer (`durationH`) steht in der Zeile und zählt ins Soll.
 - **Wochen mit Phasenwechsel:** Jeder Tag richtet sich nach seiner eigenen Phase (z. B. Woche ab 15.02.: Mo–Fr
   Grundlage, Sa–So Trainingslager).
 - **Bereitschaft (Garmin):** Stufe 1 macht harte Einheiten locker und etwas kürzer, die anderen etwas kürzer.
@@ -413,8 +431,14 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   Wintersport-Minuten eines Tages werden danach zusammengezählt.
 - **Schwellen (`season.dayRules`):** `doneShare` 0,5, `winterReplaceMin` 90, `alpineReplaceMin` 180,
   `winterEasyNextDayMin` 180.
-- **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin und gesamt. Angezeigt
-  wird es in einem späteren Schritt (Paket 4).
+- **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin, Termine (`event`) und
+  gesamt, Tag für Tag aus dem Vorschlag oben. Ein Soll gibt es erst ab `season.weekFrom` (12.01.2027, Wiedereinstieg);
+  davor und in Wochen ganz ohne Plan (Reise) ist es `null`. Beispiele: Woche ab 15.02. 17,25 h (angezeigt 17,3),
+  ab 19.04. 6,8 h inkl. 1,25 h Triathlon, ab 21.06. inkl. 11:40 h Ironman. Mit `{ until: heute }` rechnet es das Soll
+  bis einschließlich heute.
+- **Ist je Woche:** `weekActual(acts, montag)` zählt Strava und Garmin ohne Doppelte (wie oben) je Gruppe:
+  Schwimmen, Rad, Laufen, Kraft, Wintersport, Sonstiges. „Im Plan“ ist alles außer Sonstiges; Ski alpin, Klettern,
+  Wandern usw. stehen unter Sonstiges.
 
 Tests: `node tests/plan.test.js`.
 
@@ -461,14 +485,18 @@ Einheiten sind dort nur Info. Berechnung: `sinceLast()` in [`js/flex.js`](js/fle
 Karte „Woche“ in „Heute“ unter „Zuletzt gemacht“, nur aus festen Regeln (keine KI, keine API), direkt im
 Browser berechnet ([`js/weekly.js`](js/weekly.js)). Mo/Di zeigt sie die abgeschlossene Vorwoche, sonst die
 laufende. In „Heute“ ist sie kompakt: eine Highlight-Zeile in Kurzform (z. B. „Neuer PR: Bankdrücken“) und drei
-große Werte (Stunden, Einheiten, Belastung). Antippen öffnet das Blatt „Woche“ (`#heute-woche`) mit dem kompletten
+große Werte (Ist / Soll, Einheiten, Belastung). „Ist / Soll“ (z. B. „9,5 / 14 h“) vergleicht die Stunden im Plan mit
+dem Soll genau dieser Woche; ohne Soll (Reise, Wochen vor dem 12.01.2027) steht dort wie früher „Stunden“. Antippen öffnet das Blatt „Woche“ (`#heute-woche`) mit dem kompletten
 Rückblick; dort lassen sich mit ← → 8 Wochen durchblättern. Ein „Wochen-Minimum erfüllt“ als Highlight entfällt in
 der kompakten Karte, wenn sie dieselbe Woche zeigt wie die Ringe. Inhalt des Blatts: Highlight (neuer PR > Wochen-Minimum erfüllt >
-längste Einheit), Gym mit Splits und Einträgen, Ausdauer je Sportart, Gesamtstunden gegenüber dem Schnitt der
-4 Wochen davor, Wochen-Minimum (nur wenn `flex.minimum` gesetzt ist), Garmin-Erholung mit Pfeil zur Vorwoche und höchstens 3 Hinweise.
+längste Einheit), Gesamtstunden gegenüber dem Schnitt der 4 Wochen davor, **Ist / Soll** (je Zeile Schwimmen, Rad,
+Laufen, Kraft ein Balken Ist gegen Soll, darunter Wintersport nur mit Ist, falls vorhanden, und Gesamt; in der
+laufenden Woche zeigt ein feiner Strich im Balken das Soll bis heute, damit Mittwoch nicht nach Rückstand aussieht;
+darunter, welcher Termin im Soll steckt und was nicht im Soll zählt), Gym mit Splits und Einträgen, Ausdauer je
+Sportart, Wochen-Minimum (nur wenn `flex.minimum` gesetzt ist), Garmin-Erholung mit Pfeil zur Vorwoche und höchstens 3 Hinweise.
 Wiederverwendet werden Kalender-Raster, Gym-Splits/PRs, Wochen-Minimum und „Zuletzt gemacht“.
 Dazu die **Trainingsbelastung von Garmin**: Summe der Einheiten Mo–So mit Vergleich zur Vorwoche, Balken der
-letzten 8 Wochen (Kraft / Ausdauer / Sonstiges), akut/chronisch mit Garmins Status. Einheiten ohne
+letzten 8 Wochen (Kraft / Ausdauer / Wintersport / Sonstiges), akut/chronisch mit Garmins Status. Einheiten ohne
 Garmin-Belastungswert werden gezählt, nicht geschätzt. `scripts/update_garmin.py` speichert dafür für jede
 Einheit aller Sportarten `activityTrainingLoad` (beim ersten Lauf 10 Wochen rückwirkend).
 Schwellen: `weekly` in `js/data.js`. Tests: `node tests/weekly.test.js`.
@@ -477,7 +505,7 @@ Schwellen: `weekly` in `js/data.js`. Tests: `node tests/weekly.test.js`.
 
 Die letzten 10 Wochen als Raster Mo–So (neueste oben, [`js/calendar.js`](js/calendar.js)): Farbe nach
 Sportart, mehrere Sportarten als Streifen (max. 3, Rest „+“), kräftiger bei längerer Tagesdauer
-(< 45 / 45–90 / > 90 min), Gym-Split als Kürzel (Pu/Pl/L). Kraft kommt nur aus den zusammengeführten
+(< 45 / 45–90 / > 90 min), Gym-Split als Kürzel (Pu/Pl/L). Wintersport hat eine eigene Farbe (Lila). Kraft kommt nur aus den zusammengeführten
 Gym-Einheiten, damit nichts doppelt zählt. Antippen eines Tages zeigt die Einheiten darunter.
 Tests: `node tests/calendar.test.js`.
 

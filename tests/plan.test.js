@@ -9,7 +9,8 @@ let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("✓", name); };
 const w = {};
 for (const f of ["data.js", "strava-data.js"]) new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))(w);
-const T = w.TRAINING, SEASON = T.season;
+const T = w.TRAINING;
+const SEASON = PL.withGoals(T.season, T.goals);   // Ironman-Dauer = Summe der Zielzeiten
 const ZONES = Object.assign({}, w.STRAVA.zones, T.zones);
 const near = (a, b, tol = 0.3, msg = "") => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} statt ${b} (±${tol})`);
 const day = (s) => PL.dayPlan(SEASON, s);
@@ -297,6 +298,93 @@ test("Bereitschaft gilt nur für offene Einheiten; Termine bleiben", () => {
   assert.deepEqual(today("2027-03-10", [], 1).sessions, PL.adjust(day("2027-03-10"), 1));
   // Wettkampftag: Termin bleibt
   assert.deepEqual(brief(today("2027-04-24", [st("2027-04-24T10:00", "Run", 30)])), [["Konstanzer Triathlon, Sprint", null]]);
+});
+
+// ---------- Paket 4: Soll/Ist, Termin-Dauer, Termine, Korrekturen ----------
+const IRONMAN_H = (85 + 6 + 315 + 4 + 290) / 60;   // 1:25 + 0:06 + 5:15 + 0:04 + 4:50 = 11:40 h
+
+test("Termine mit Dauer: Triathlon 1,25 h, Ironman = Summe der Zielzeiten, Marathon 4 h", () => {
+  const ev = (name) => SEASON.events.find((e) => e.name.startsWith(name));
+  assert.equal(ev("Konstanzer").durationH, 1.25);
+  near(ev("Ironman").durationH, IRONMAN_H, 1e-9, "Ironman");
+  assert.equal(ev("Marathon").durationH, 4);
+  assert.equal(T.season.events.find((e) => e.type === "main").durationH, "goals");   // in data.js: aus den Zielzeiten
+  assert.equal(day("2027-04-24").sessions[0].min, 75);
+  assert.equal(day("2027-06-27").sessions[0].min, 700);
+  // Woche ab 19.04. enthält 1,25 h für den Triathlon, Woche ab 21.06. die Ironman-Dauer
+  const w19 = PL.weekTargets(SEASON, "2027-04-19"), w21 = PL.weekTargets(SEASON, "2027-06-21");
+  near(w19.event, 1.25, 1e-9, "Triathlon"); near(w21.event, IRONMAN_H, 1e-9, "Ironman");
+  near(w19.swim + w19.bike + w19.run + w19.strength + w19.other + w19.event, w19.total, 1e-9, "Summe 19.04.");
+  near(w21.total - w21.event, PL.weekTargets(T.season, "2027-06-21").total, 1e-9, "Rest der Woche unverändert");
+});
+
+test("16.05. (Reise Mai, kein Rad): Koppellauf wird „Lauf locker“ mit passendem Text", () => {
+  const p = day("2027-05-16");
+  assert.deepEqual(p.sessions.map((x) => [x.sport, x.title]), [["run", "Lauf locker"]]);
+  assert.doesNotMatch(p.sessions[0].detail, /Rad|Koppel/);
+  assert.match(p.sessions[0].detail, /\{z2\}|\{hr2\}/);
+  // mit Rad bleibt es der Koppellauf
+  assert.equal(day("2027-03-14").sessions[1].title, "Koppellauf");
+});
+
+test("Soll erst ab dem Wiedereinstieg (12.01.2027), davor null", () => {
+  for (const m of ["2026-09-07", "2026-12-28", "2027-01-04"]) assert.equal(PL.weekTargets(SEASON, m), null, m);
+  assert.equal(day("2026-09-08").kind, "free"); assert.deepEqual(day("2026-09-08").sessions, []);
+  const w11 = PL.weekTargets(SEASON, "2027-01-11");   // 11.01. Reise, ab 12.01. Wiedereinstieg
+  assert.ok(w11 && w11.total > 0);
+  near(PL.weekTargets(SEASON, "2027-02-15").total, 17.25, 1e-9, "Woche ab 15.02. (17,3 h)");
+});
+
+test("Soll bis heute: nur die Tage bis einschließlich heute", () => {
+  const full = PL.weekTargets(SEASON, "2027-03-08"), upTo = PL.weekTargets(SEASON, "2027-03-08", { until: "2027-03-10" });
+  const mins = (d) => day(d).sessions.reduce((s, x) => s + (x.min || 0), 0) / 60;
+  near(upTo.total, mins("2027-03-08") + mins("2027-03-09") + mins("2027-03-10"), 1e-9, "Mo–Mi");
+  assert.ok(upTo.total < full.total);
+  near(PL.weekTargets(SEASON, "2027-03-08", { until: "2027-03-14" }).total, full.total, 1e-9, "bis Sonntag = ganze Woche");
+  assert.equal(PL.weekTargets(SEASON, "2027-03-08", { until: "2027-03-07" }).total, 0);
+});
+
+test("Ist je Woche: Strava und Garmin ohne Doppelte, je Gruppe und gesamt", () => {
+  const acts = [
+    st("2027-03-08T07:00", "Run", 60), ga("2027-03-08T07:00", "running", 60),            // derselbe Lauf
+    st("2027-03-08T17:00", "WeightTraining", 70), ga("2027-03-08T17:00", "strength_training", 70),
+    st("2027-03-09T12:00", "Swim", 45),
+    ga("2027-03-09T19:00", "virtual_ride", 90),                                           // nur Garmin
+    st("2027-03-13T09:00", "BackcountrySki", 240),                                        // Wintersport
+    st("2027-03-14T10:00", "AlpineSki", 180),                                             // Ski alpin: keine Ausdauer
+    st("2027-03-14T16:00", "Hike", 30), ga("2027-03-10T10:00", "rock_climbing", 120),     // Sonstiges
+    st("2027-03-15T07:00", "Run", 50), st("2027-03-07T07:00", "Run", 50),                 // andere Wochen
+  ];
+  const a = PL.weekActual(acts, "2027-03-08");
+  near(a.run, 1, 1e-9, "Lauf"); near(a.strength, 70 / 60, 1e-9, "Kraft"); near(a.swim, 0.75, 1e-9, "Schwimmen");
+  near(a.bike, 1.5, 1e-9, "Rad"); near(a.winter, 4, 1e-9, "Wintersport");
+  near(a.other, (180 + 30 + 120) / 60, 1e-9, "Sonstiges inkl. Ski alpin");
+  near(a.alpine, 3, 1e-9, "davon Ski alpin (keine Ausdauer, nicht im Soll)");
+  near(a.endurance, 1 + 0.75 + 1.5 + 4, 1e-9, "Ausdauer = Schwimmen + Rad + Lauf + Wintersport");
+  near(a.planned, a.endurance + a.strength, 1e-9, "im Plan: Ausdauer + Kraft");
+  near(a.total, a.planned + a.other, 1e-9, "gesamt");
+  // Wintersport zählt nie zu Schwimmen, Rad oder Lauf; Wochentag egal, Woche ab beliebigem Tag
+  near(PL.weekActual(acts, "2027-03-10").total, a.total, 1e-9, "Montag wird gesucht");
+  assert.equal(PL.weekActual([], "2027-03-08").total, 0);
+});
+
+test("Nächster Termin: Datum, Tage, heute; ohne Datum übersprungen", () => {
+  const nx = (d) => { const r = PL.nextEvent(SEASON, d); return r ? [r.event.name, r.days, r.today] : null; };
+  assert.deepEqual(nx("2026-12-05"), ["Trainingslager", 77, false]);
+  assert.deepEqual(nx("2027-02-20"), ["Trainingslager", 0, true]);
+  assert.deepEqual(nx("2027-02-27"), ["Trainingslager", 0, true]);      // letzter Tag des Lagers
+  assert.deepEqual(nx("2027-02-28"), ["Konstanzer Triathlon, Sprint", 55, false]);   // Marathon ohne Datum übersprungen
+  assert.deepEqual(nx("2027-04-24"), ["Konstanzer Triathlon, Sprint", 0, true]);
+  assert.deepEqual(nx("2027-04-25"), ["Ironman Frankfurt", 63, false]);
+  assert.deepEqual(nx("2027-06-27"), ["Ironman Frankfurt", 0, true]);
+  assert.equal(nx("2027-06-28"), null);
+  // Liste aller Termine für den Plan-Tab: nach Datum, ein Termin ohne Datum bleibt hinter seinem Vorgänger aus data.js
+  assert.deepEqual(PL.eventList(SEASON, "2027-03-01").map((e) => [e.name, e.days, e.state]), [
+    ["Trainingslager", -9, "past"], ["Marathon in Zone 2, privat", null, "open"],
+    ["Konstanzer Triathlon, Sprint", 54, "future"], ["Ironman Frankfurt", 118, "future"]]);
+  const mixed = { events: [{ date: "2027-05-01", name: "B" }, { date: null, name: "offen nach B" }, { date: "2027-04-01", name: "A" }] };
+  assert.deepEqual(PL.eventList(mixed, "2027-01-01").map((e) => e.name), ["A", "B", "offen nach B"]);
+  assert.deepEqual(PL.eventList({ events: [{ date: null, name: "nur offen" }] }, "2027-01-01").map((e) => e.state), ["open"]);
 });
 
 console.log(`\n${n} Tests bestanden.`);

@@ -31,6 +31,7 @@
   --run: #34c759;
   --strength: #5856d6;                 /* Kraft überall einheitlich (Indigo) */
   --other: #8e8e93;
+  --winter: #af52de; --winter-ink: #8944ab;   /* Wintersport (Skitour, Langlauf, Ski alpin …); Schrift 6,0:1 auf Weiß, 5,4:1 auf #F2F2F7 */
   --cat1: #007aff; --cat2: #af52de; --cat3: #ff2d55; --cat4: #ffcc00; --cat5: #a2845e; --cat6: #30b0c7;
   --good: #34c759; --warn: #ff9500; --bad: #ff3b30;                     /* Status-Flächen, immer mit Text */
   --good-ink: #1f7a36; --warn-ink: #c93400; --bad-ink: #d70015;         /* Status als Schrift */
@@ -51,7 +52,7 @@
     --fill: rgba(118, 118, 128, .24); --separator: rgba(84, 84, 88, .65); --grid: rgba(84, 84, 88, .5);
     --text: #ffffff; --text-2: rgba(235, 235, 245, .6);
     --accent: #ff453a; --accent-ink: #ff6961; --accent-fill: #d70015; --on-accent: #ffffff;
-    --swim: #64d2ff; --bike: #ff9f0a; --run: #30d158; --strength: #5e5ce6; --other: #8e8e93;
+    --swim: #64d2ff; --bike: #ff9f0a; --run: #30d158; --strength: #5e5ce6; --other: #8e8e93; --winter: #bf5af2; --winter-ink: #da8fff;
     --cat1: #0a84ff; --cat2: #bf5af2; --cat3: #ff375f; --cat4: #ffd60a; --cat5: #ac8e68; --cat6: #40c8e0;
     --good: #30d158; --warn: #ff9f0a; --bad: #ff453a;
     --good-ink: #30d158; --warn-ink: #ff9f0a; --bad-ink: #ff6961;
@@ -66,7 +67,7 @@
   --fill: rgba(118, 118, 128, .24); --separator: rgba(84, 84, 88, .65); --grid: rgba(84, 84, 88, .5);
   --text: #ffffff; --text-2: rgba(235, 235, 245, .6);
   --accent: #ff453a; --accent-ink: #ff6961; --accent-fill: #d70015; --on-accent: #ffffff;
-  --swim: #64d2ff; --bike: #ff9f0a; --run: #30d158; --strength: #5e5ce6; --other: #8e8e93;
+  --swim: #64d2ff; --bike: #ff9f0a; --run: #30d158; --strength: #5e5ce6; --other: #8e8e93; --winter: #bf5af2; --winter-ink: #da8fff;
   --cat1: #0a84ff; --cat2: #bf5af2; --cat3: #ff375f; --cat4: #ffd60a; --cat5: #ac8e68; --cat6: #40c8e0;
   --good: #30d158; --warn: #ff9f0a; --bad: #ff453a;
   --good-ink: #30d158; --warn-ink: #ff9f0a; --bad-ink: #ff6961;
@@ -386,6 +387,7 @@ h2 { font-size: 22px; line-height: 28px; font-weight: 700; margin: 0 0 4px; }   
 .c-swim { --cf: var(--swim); --ci: var(--swim-ink); }
 .c-bike { --cf: var(--bike); --ci: var(--bike-ink); }
 .c-run { --cf: var(--run); --ci: var(--run-ink); }
+.c-winter { --cf: var(--winter); --ci: var(--winter-ink); }
 .c-other { --cf: var(--other); --ci: var(--text-2); }
 
 /* Gruppierte Liste (iOS „inset grouped“): Zeilen mit 0,5-px-Trennlinien, links auf Höhe des Texts eingerückt */
@@ -449,6 +451,12 @@ button.ios-row:active { background: var(--fill); }
 .today-marker { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--accent); border-radius: 2px; }
 .today-marker::after { content: "Heute"; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--accent-ink); font-weight: 600; }
 .phase-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+/* Termine auf der Zeitleiste: Raute (ein Tag) bzw. Strich (Trainingslager), Name darunter */
+.ev-marker { position: absolute; top: calc(100% + 4px); height: 7px; }
+.ev-marker i { position: absolute; left: 50%; top: 0; width: 7px; height: 7px; margin-left: -3.5px; background: var(--text); border-radius: 1.5px; transform: rotate(45deg); }
+.ev-marker.range i { left: 0; right: 0; width: auto; margin-left: 0; top: 2px; height: 3px; border-radius: 2px; transform: none; }
+.ev-marker span { position: absolute; top: 9px; font-size: 11px; line-height: 13px; color: var(--text-2); white-space: nowrap; }
+.ev-marker.past i { background: var(--text-2); }
 
 /* Charts */
 .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -711,6 +719,8 @@ details.how ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font
 .wk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .wk-stats .kpi .label { font-size: 13px; line-height: 18px; color: var(--text-2); }
 .wk-stats .kpi .value { margin-top: 2px; }
+.wk-stats.has-soll { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); }   /* „Ist / Soll“ braucht mehr Platz */
+.wk-stats.has-soll .kpi:first-child .value { white-space: nowrap; }
 /* Wochenblatt */
 .week-body .week-head { justify-content: center; margin-bottom: 4px; }
 .week-body .wk-running { text-align: center; }
@@ -727,6 +737,16 @@ details.how ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font
 .wk-hints { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 20px; }
 .wk-load-line { margin: 0 0 8px; font-size: 15px; line-height: 20px; }
 .wk-note { font-size: 13px; line-height: 18px; margin: 4px 0 0; }
+/* Wochenblatt: Ist gegen Soll je Disziplin */
+.si-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.si-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; }
+.si-label { color: var(--text-2); }
+.si-track { position: relative; height: 8px; border-radius: 4px; background: var(--fill); }
+.si-track.none { background: none; }
+.si-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.si-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text); }
+.si-val { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.si-row.total .si-label, .si-row.total .si-val { color: var(--text); font-weight: 600; }
 .wk-link { margin-top: 10px; border-top: .5px solid var(--separator); }
 @media (max-width: 600px) {
   .wk-dl { grid-template-columns: 1fr; gap: 2px; }

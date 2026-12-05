@@ -10,9 +10,20 @@
  *   weekGoal(season, date) → Stundenziel der Woche für die Phase an diesem Tag (null = keins)
  *     ramp "up": von der unteren zur oberen Zahl über die Wochen der Phase, "down" umgekehrt, sonst die Mitte.
  *     Erholungswochen (deload.weeks) zählen nicht zur Rampe: Ziel = factor × Ziel der Vorwoche.
- *   weekTargets(season, monday) → Soll in Stunden je Disziplin und gesamt { swim, bike, run, strength, other, total }
+ *   weekTargets(season, monday, { until }) → Soll in Stunden { swim, bike, run, strength, other, event, total }
+ *     event = Dauer der Termine (durationH). null = kein Soll: Woche vor season.weekFrom oder ganz ohne Plan (Reise).
+ *     until: nur die Tage bis einschließlich dieses Datums („Soll bis heute“).
+ *   weekActual(acts, monday) → Ist in Stunden { swim, bike, run, strength, winter, other, alpine, endurance, planned, total, n }
+ *     Strava und Garmin ohne Doppelte (mergeActs). Wintersport zählt zur Ausdauer, nie zu Schwimmen, Rad oder Lauf.
+ *     Ski alpin und alles ohne Gruppe (Klettern, Wandern …) ist „other“ (alpine = davon Ski alpin/Snowboard).
+ *     planned = was der Plan kennt (Ausdauer + Kraft, ohne other).
+ *   withGoals(season, goals) → season mit durationH "goals" als Summe der Zielzeiten (swim, t1, bike, t2, run)
+ *   nextEvent(season, date) → { event, days, today } nächster Termin mit Datum (Trainingslager bis „to“), sonst null
+ *   eventList(season, date) → alle Termine nach Datum: { ...event, days, state: past|today|future|open }
+ *     Ein Termin ohne Datum (state "open") steht hinter dem Termin, nach dem er in data.js kommt.
  *   scaleWeek(week, goalHours, rules) → 7 Tage mit skalierten Einheiten. Kraft bleibt bei ihren Minuten,
- *     die Ausdauer wird gemeinsam auf das Wochenziel skaliert (allocate).
+ *     die Ausdauer wird gemeinsam auf das Wochenziel skaliert (allocate). Ohne Rad (noBike) wird ein Koppellauf
+ *     (brick: true) zum normalen „Lauf locker“.
  *   allocate(items, targetMin) → Minuten je Einheit: anteilig zu min, zwischen 20 und max, in 5-min-Schritten,
  *     zusammen targetMin. Was eine Einheit über ihr max hinaus bräuchte, geht an die anderen.
  *   adjust(day, level) → Einheiten nach Bereitschaft: 1 = harte Einheit locker und kürzer, sonst etwas kürzer;
@@ -124,10 +135,13 @@
     return out;
   }
 
+  // Koppellauf ohne Rad davor: ein normaler lockerer Lauf
+  const SOLO_RUN = { title: "Lauf locker", type: "easy", brick: false, detail: "Gleichmäßig locker in Zone 2 ({z2}, Puls {hr2}), zum Schluss ein paar kurze schnelle Schritte." };
+
   function scaleWeek(week, goalHours, rules = {}) {
     const days = (week || []).map((d) => ((d && d.sessions) || [])
       .filter((s) => !(rules.noGym && isStrength(s)) && !(rules.noBike && s.sport === "bike"))
-      .map((s) => ({ ...s })));
+      .map((s) => (rules.noBike && s.brick ? { ...s, ...SOLO_RUN } : { ...s })));
     const all = days.flat(), endu = all.filter((s) => !isStrength(s));
     const target = goalHours * 60 - sum(all.filter(isStrength).map((s) => s.min || 0));
     allocate(endu, target).forEach((m, i) => { endu[i].min = m; });
@@ -151,11 +165,15 @@
     training: "Dein Termin heute: gleichmäßig in Zone 2 ({hr2}), unterwegs trinken und essen.",
   };
 
+  // Dauer eines Termins in Minuten (durationH), sonst null
+  const eventMin = (e) => { const h = Number(e && e.durationH); return isFinite(h) && h > 0 ? Math.round(h * 60) : null; };
+  const datedEvents = (season) => ((season && season.events) || []).filter((e) => e && e.date && !isNaN(dn(e.date)));
+
   function eventAround(season, n) {
-    const evs = ((season && season.events) || []).filter((e) => e && e.date && e.type !== "camp" && !isNaN(dn(e.date)));
+    const evs = datedEvents(season).filter((e) => e.type !== "camp");
     const at = (k) => evs.find((e) => n - dn(e.date) === k);
     let e = at(0);
-    if (e) return { kind: "event", event: e, session: { sport: "event", title: e.name, min: null, type: e.type === "main" ? "race" : e.type === "training" ? "event" : "race", detail: EVENT_DETAIL[e.type] || EVENT_DETAIL.race } };
+    if (e) return { kind: "event", event: e, session: { sport: "event", title: e.name, min: eventMin(e), type: e.type === "main" ? "race" : e.type === "training" ? "event" : "race", detail: EVENT_DETAIL[e.type] || EVENT_DETAIL.race } };
     if ((e = at(-1))) return { kind: "pre", event: e, session: { sport: "run", title: "Kurz locker", min: 30, type: "easy", detail: `30 min ganz locker (Lauf oder Rad) mit 3 kurzen Steigerungen à 15–20 s. Morgen: ${e.name}.` } };
     if ((e = at(1) || at(2))) return { kind: "recovery", event: e, session: { sport: "other", title: "Erholung", min: null, type: "rest", detail: `Erholung nach „${e.name}“: kein Training nach Plan. Spazieren, Mobility; bei Lust 20–30 min ganz locker schwimmen oder radeln.` } };
     return null;
@@ -170,7 +188,8 @@
     const ev = eventAround(season, n);
     if (ev) return { ...out, kind: ev.kind, event: ev.event, sessions: [ev.session] };
     if (!out.phase) return out;
-    if (out.goal == null || !(season.week || []).length) return { ...out, kind: "free" };
+    const from = dn(season.weekFrom);      // davor gab es die Wochenvorlage noch nicht
+    if (out.goal == null || !(season.week || []).length || n < from) return { ...out, kind: "free" };
     const rules = out.phase.rules || {};
     if (rules.arrivalDays && n - dn(out.phase.from) < rules.arrivalDays) return { ...out, kind: "arrival", sessions: [{ ...ARRIVAL }] };
     const wd = weekday(n), tpl = season.week[wd] || {};
@@ -178,17 +197,65 @@
     return { ...out, kind: "plan", sessions, note: tpl.note || null };
   }
 
-  function weekTargets(season, monday) {
-    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, other: 0, total: 0 };
-    if (isNaN(m)) return t;
-    for (let k = 0; k < 7; k++) {
-      for (const s of dayPlan(season, ymd(m + k)).sessions) {
+  function weekTargets(season, monday, opts = {}) {
+    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, other: 0, event: 0, total: 0 };
+    if (isNaN(m)) return null;
+    const days = Array.from({ length: 7 }, (_, k) => dayPlan(season, ymd(m + k)));
+    if (!days.some((d) => d.kind !== "free" && d.kind !== "none")) return null;      // kein Soll (Reise, alte Wochen)
+    const until = opts.until != null ? dn(opts.until) : m + 6;
+    days.forEach((d, k) => {
+      if (m + k > until) return;
+      for (const s of d.sessions) {
         if (!s.min) continue;
-        t[SPORTS.includes(s.sport) ? s.sport : "other"] += s.min / 60;
+        t[s.sport === "event" ? "event" : SPORTS.includes(s.sport) ? s.sport : "other"] += s.min / 60;
         t.total += s.min / 60;
       }
-    }
+    });
     return t;
+  }
+
+  // Ist einer Woche aus Strava und Garmin (ohne Doppelte), in Stunden
+  function weekActual(acts, monday) {
+    const m = mondayOf(dn(monday)), t = { swim: 0, bike: 0, run: 0, strength: 0, winter: 0, other: 0, alpine: 0, endurance: 0, planned: 0, total: 0, n: 0 };
+    if (isNaN(m)) return t;
+    for (const a of mergeActs(acts)) {
+      if (a.n < m || a.n > m + 6) continue;
+      const g = a.g && a.g.group, h = a.sec / 3600;
+      t[g && g !== "alpine" ? g : "other"] += h;
+      if (g === "alpine") t.alpine += h;
+      t.total += h; t.n++;
+    }
+    t.endurance = t.swim + t.bike + t.run + t.winter;
+    t.planned = t.endurance + t.strength;
+    return t;
+  }
+
+  // Ironman-Dauer aus den Zielzeiten (wie „Ziel vs. Prognose“): durationH "goals" → Summe swim, t1, bike, t2, run
+  const hms = (x) => { const p = String(x || "").split(":").map(Number); return p.length === 3 && p.every((v) => isFinite(v)) ? p[0] * 3600 + p[1] * 60 + p[2] : NaN; };
+  function withGoals(season, goals) {
+    if (!season || !Array.isArray(season.events)) return season;
+    const sec = ["swim", "t1", "bike", "t2", "run"].reduce((a, k) => a + hms(goals && goals[k]), 0);
+    return { ...season, events: season.events.map((e) => (e && e.durationH === "goals" ? { ...e, durationH: isFinite(sec) && sec > 0 ? sec / 3600 : null } : e)) };
+  }
+
+  // Termine mit Datum: Beginn und Ende (Trainingslager bis „to“) als Kalendertag
+  const span = (e) => { const a = dn(e.date), b = dn(e.to); return [a, isNaN(b) || b < a ? a : b]; };
+  // Reihenfolge nach Datum; ein Termin ohne Datum steht hinter dem Termin, nach dem er in data.js kommt
+  function eventList(season, date) {
+    const n = dn(date);
+    let key = -Infinity;
+    return ((season && season.events) || []).filter(Boolean).map((e, i) => {
+      if (isNaN(dn(e.date))) return { e: { ...e, days: null, state: "open" }, k: key, i };
+      const [a, b] = span(e);
+      key = a;
+      return { e: { ...e, days: a - n, state: b < n ? "past" : a <= n ? "today" : "future" }, k: a, i };
+    }).sort((x, y) => x.k - y.k || x.i - y.i).map((x) => x.e);
+  }
+  function nextEvent(season, date) {
+    const e = eventList(season, date).find((x) => x.state === "today" || x.state === "future");
+    if (!e) return null;
+    const { days, state, ...event } = e;
+    return { event, days: Math.max(0, days), today: state === "today" };
   }
 
   function regen(s) {
@@ -325,5 +392,5 @@
     return { day, sessions: open.concat(sessions.map((_, i) => closed.get(i)).filter(Boolean)), winter: { today: w, alpine: al, yesterday: prev } };
   }
 
-  return { dayPlan, weekGoal, weekTargets, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs };
+  return { dayPlan, weekGoal, weekTargets, weekActual, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs };
 });
