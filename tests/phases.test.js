@@ -117,7 +117,7 @@ test("Saison aus der Liste: Daten genau so, ohne Montags-Raster", () => {
   assert.deepEqual(table(fromData()), [
     "Einstieg 2026-06-27–2026-09-06", "Grundlage 1 2026-09-07–2026-10-26", "Reise 2026-10-27–2027-01-11",
     "Wiedereinstieg 2027-01-12–2027-01-24", "Grundlage 2027-01-25–2027-02-19", "Trainingslager 2027-02-20–2027-02-28",
-    "Aufbau 2027-03-01–2027-04-18", "Wettkämpfe 2027-04-19–2027-04-30", "Reise (Mai) 2027-05-01–2027-05-31",
+    "Aufbau 2027-03-01–2027-04-18", "Wettkampf 2027-04-19–2027-04-30", "Reise (Mai) 2027-05-01–2027-05-31",
     "Rennspezifisch 2027-06-01–2027-06-13", "Taper & Rennen 2027-06-14–2027-06-27",
   ]);
   const re = fromData().phases.find((p) => p.key === "reentry");
@@ -132,7 +132,7 @@ test("„Aktuelle Phase“ aus der Liste", () => {
   assert.equal(cur("2027-01-12"), "Wiedereinstieg");
   assert.equal(cur("2027-02-22"), "Trainingslager");
   assert.equal(cur("2027-03-15"), "Aufbau");
-  assert.equal(cur("2027-04-24"), "Wettkämpfe");
+  assert.equal(cur("2027-04-24"), "Wettkampf");
   assert.equal(cur("2027-05-10"), "Reise (Mai)");
   assert.equal(cur("2027-06-27"), "Taper & Rennen");
   assert.equal(P.currentPhase(ps, d("2027-06-28")), null);
@@ -170,9 +170,10 @@ test("Fokuspunkte: Einstieg, Grundlage 1, Taper wie bisher; Wiedereinstieg mit 3
 
 test("Termine in season.events (nur Daten)", () => {
   const ev = SEASON.events;
-  assert.ok(Array.isArray(ev) && ev.length === 5);
-  assert.deepEqual(ev.map((e) => e.type), ["camp", "training", "race", "race", "main"]);
-  assert.deepEqual(ev.map((e) => e.date), ["2027-02-20", null, "2027-04-24", "2027-04-25", "2027-06-27"]);
+  assert.ok(Array.isArray(ev) && ev.length === 4);
+  assert.deepEqual(ev.map((e) => e.type), ["camp", "training", "race", "main"]);
+  assert.deepEqual(ev.map((e) => e.date), ["2027-02-20", null, "2027-04-24", "2027-06-27"]);
+  assert.ok(!JSON.stringify(ev).includes("Halbmarathon"), "Halbmarathon ist gestrichen");
   assert.equal(ev[0].to, "2027-02-27");
 });
 

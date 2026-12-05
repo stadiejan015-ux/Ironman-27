@@ -11,11 +11,12 @@ Diese fünf Pakete kommen vor allen Etappen unten. Je Paket ein Pull Request.
 
 - [x] **1 · Saison als feste Liste:** Phasen stehen in `js/data.js` (`season.phases`), „Reise“ bis 11.01. ohne
   Wochen-Minimum, ab 12.01. zeigen Heute und Plan die richtige Phase mit Stundenziel.
-- [ ] **2 · Auf Strava gelöschte Einheiten verschwinden** auch von der Website (bisher bleiben sie stehen).
+- [x] **2 · Auf Strava gelöschte Einheiten verschwinden** auch von der Website (bisher blieben sie stehen).
+  Das Update holt die letzten 14 Tage und gleicht sie vollständig ab (`--since`). Dazu: Halbmarathon gestrichen,
+  die Phase 19.–30.04. heißt „Wettkampf“ (Konstanzer Triathlon). Enthält B2.
 - [ ] **3 · Eigene Wochenvorlage, Soll/Ist je Woche, rote Garmin-Belastung nur als Hinweis statt Drosselung.**
   Ersetzt den Faktor `scale` im Tagesvorschlag.
-- [ ] **4 · Termine anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon, Halbmarathon,
-  Ironman).
+- [ ] **4 · Termine anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon, Ironman).
 - [ ] **5 · Test-Datum per Link und Abnahme:** die Seite mit einem anderen Datum ansehen können, dann gemeinsame
   Abnahme vor dem 12.01.
 
@@ -30,8 +31,8 @@ Diese fünf Pakete kommen vor allen Etappen unten. Je Paket ein Pull Request.
 | 20.–27.02. | Trainingsreise | Trainingslager wird als solches erkannt | D |
 | bis ca. 14.03. | Aufbau zum Marathon | Aufbau der langen Läufe im Blick | E |
 | Mitte/Ende März | Marathon in Zone 2 (privat) | Marathon-Karte und Erholung danach | E |
-| **bis 24.04.** | Aufbau zum Halbmarathon | **Prognose nutzt echte Wettkampf-Ergebnisse** | F |
-| 25.04. | Halbmarathon (offiziell) | Ergebnis fließt in die Zielzeit ein | F |
+| **bis 23.04.** | Aufbau zum Konstanzer Triathlon | **Realistische Zielzeit** | F |
+| 24.04. | Konstanzer Triathlon (Sprint) | Ergebnis steht beim Termin | F |
 | 01.–31.05. | Flexibel, unterwegs | Zweiter Flex-Block, Plan rechnet damit | G |
 | 01.–27.06. | Rennwochen und Ironman | Taper, Rennwoche, Renntag-Karte | G |
 
@@ -167,7 +168,10 @@ betroffenen Tabs.
 - **Prüfen am iPad:** Zahnrad antippen, „Über die Daten“: Bei Garmin steht morgens eine Uhrzeit kurz nach 07:15.
 - **Größe:** klein. **Modell:** normal.
 
-### [ ] B2 · Gelöschte Einheiten verschwinden, Datum in Ortszeit
+### [x] B2 · Gelöschte Einheiten verschwinden, Datum in Ortszeit
+
+Erledigt mit Paket 2 (oben). Abweichend vom Plan holt das Update 14 statt 3 Tage, und mehr als 3 Löschungen auf
+einmal gehen nur mit `--force`.
 
 - **Ziel:** Was du auf Strava löschst oder umbenennst, ändert sich auch auf der Seite (S7). Einheiten vom
   frühen Morgen zählen sofort mit (S8).
@@ -215,7 +219,7 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
 - **Dateien:** `js/data.js`, neu `js/season.js`, neu `tests/season.test.js`, `index.html`, `sw.js`, `README.md`.
 - **Umsetzung:**
   1. In `js/data.js` ein Block `season` mit zwei Listen. `events`: Marathon in Zone 2 (Art „Training“),
-     Halbmarathon am 25.04.2027 (Art „Wettkampf“), Ironman am 27.06.2027 (Art „Hauptrennen“). `blocks`:
+     Konstanzer Triathlon am 24.04.2027 (Art „Wettkampf“), Ironman am 27.06.2027 (Art „Hauptrennen“). `blocks`:
      Flex-Block bis 10.01., Winter mit Spielraum bis 19.02., Trainingsreise 20.–27.02., Flex-Block im Mai.
   2. `js/season.js` mit reinen Funktionen: `nextEvent(heute)`, `blockAt(datum)`, `eventsBetween(von, bis)`,
      `daysTo(event, heute)`.
@@ -228,13 +232,13 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
 - **Ziel:** Du siehst auf einen Blick, was als Nächstes kommt.
 - **Dateien:** `js/app/heute.js`, `js/app/plan.js`, `index.html`, `css/style.css`, `README.md`.
 - **Umsetzung:**
-  1. Kopfzeile unter „Heute“: „Noch 41 Tage bis Halbmarathon · 104 bis Frankfurt“ statt nur des Ironman.
+  1. Kopfzeile unter „Heute“: „Noch 40 Tage bis Konstanzer Triathlon · 104 bis Frankfurt“ statt nur des Ironman.
   2. Tab Plan, Saisonplan: Wettkämpfe als Markierungen auf der Zeitleiste, darunter eine Liste „Termine“ mit
      Datum, Art und Tagen bis dahin. Vergangene Termine zeigen das Ergebnis, sobald die Einheit in Strava steht
      (erkannt an Datum, Sportart und Strecke).
   3. Trainingskalender: Tage mit Termin tragen einen kleinen Punkt.
 - **Prüfen am iPad:** Unter „Heute“ steht der nächste Termin. Tab Plan: Die Zeitleiste zeigt Marathon,
-  Halbmarathon und Ironman, die Liste darunter stimmt mit deinen Daten überein.
+  Konstanzer Triathlon und Ironman, die Liste darunter stimmt mit deinen Daten überein.
 - **Größe:** mittel. **Modell:** normal. **Braucht:** C1.
 
 ### [ ] C3 · Saisonplan rechnet mit mehreren Blöcken
@@ -247,7 +251,7 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
      Zeitraums. Jeder Block hat eine Art: „flex“ (Wochen-Minimum statt Plan), „locker“ (Plan mit Spielraum),
      „camp“ (Trainingsreise).
   2. Zwischen den Blöcken verteilt der Plan die Phasen neu: Wiedereinstieg ab 11.01., Grundlage bis zur
-     Trainingsreise, Aufbau bis zum Halbmarathon, Flex im Mai, danach Schärfen und Taper.
+     Trainingsreise, Aufbau bis zum Konstanzer Triathlon, Flex im Mai, danach Schärfen und Taper.
   3. Der Plan warnt sichtbar, wenn ein Flex-Block in die letzten 8 Wochen vor dem Rennen fällt, und zeigt, wie
      viele Planwochen danach bleiben.
   4. Jeder Block kann ein eigenes Wochen-Minimum haben (im Mai eher Ausdauer als Gym).
@@ -403,20 +407,10 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
 - **Prüfen am iPad:** Tab Plan, „Ziel vs. Prognose“: Unter der Tabelle steht die Liste mit mindestens einem Punkt.
 - **Größe:** klein. **Modell:** normal.
 
-### [ ] F2 · Lauf-Prognose aus echten Wettkämpfen
+### F2 · Lauf-Prognose aus echten Wettkämpfen (entfällt vorerst)
 
-- **Ziel:** Der Halbmarathon vom 25.04. wird zur Grundlage der Lauf-Prognose. Heute rechnet sie aus der
-  10-km-Bestzeit hoch.
-- **Dateien:** `js/prediction.js`, `tests/prediction.test.js`, `js/data.js`, `js/app/plan.js`, `README.md`.
-- **Umsetzung:**
-  1. Die Prognose wählt die Bezugszeit selbst: die längste Wettkampf-Strecke der letzten 16 Wochen aus dem
-     Saisonkalender, sonst wie bisher.
-  2. Die bisherige Sonderregel „Halbmarathon-Bestzeit ignorieren“ entfällt und wird durch „nur Termine der Art
-     Wettkampf zählen“ ersetzt.
-  3. Die Prognose-Karte zeigt, welche Zeit die Grundlage ist und wie alt sie ist.
-- **Prüfen am iPad:** Nach dem Halbmarathon: Tab Plan, Zeile „Laufen“ in der Prognose antippen. Dort steht
-  „Grundlage: Halbmarathon vom 25.04.“.
-- **Größe:** mittel. **Modell:** stark, weil sich hier die wichtigste Zahl der App ändert. **Braucht:** C1.
+- **Warum:** Ohne Halbmarathon gibt es vor dem Ironman keinen Lauf-Wettkampf über eine längere Strecke. Die
+  Lauf-Prognose bleibt bei der 10-km-Bestzeit. Kommt ein Lauf-Wettkampf dazu, lebt der Schritt wieder auf.
 
 ### [ ] F3 · Rad-Prognose an echten Fahrten prüfen
 
@@ -432,18 +426,16 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
   Fahrten“ mit mindestens einer Fahrt oder dem Hinweis, dass noch keine vorliegt.
 - **Größe:** mittel. **Modell:** stark.
 
-### [ ] F4 · Halbmarathon: Ziel-Pace und Auswertung
+### [ ] F4 · Konstanzer Triathlon: Ergebnis
 
-- **Ziel:** Vor dem Rennen eine realistische Ziel-Pace, danach eine ehrliche Auswertung.
-- **Dateien:** `js/app/heute.js`, `js/app/plan.js`, `js/season.js`, `js/summary.js`, `README.md`.
+- **Ziel:** Nach dem Sprint-Triathlon am 24.04. steht dein Ergebnis beim Termin, ohne dass du etwas einträgst.
+- **Dateien:** `js/app/plan.js`, `js/season.js`, `README.md`.
 - **Umsetzung:**
-  1. In der Rennwoche zeigt „Heute“ eine Karte mit Ziel-Zeit und Pace je Kilometer, hochgerechnet aus deiner
-     10-km-Zeit, mit vorsichtiger und mutiger Variante.
-  2. Nach dem Rennen zeigt der Termin im Tab Plan Ergebnis, Pace und den Vergleich zur Erwartung.
-  3. Der Ironman-Prognose-Verlauf bekommt an diesem Tag eine Markierung.
-- **Prüfen am iPad:** In der Woche vor dem 25.04. steht unter „Heute“ die Karte „Halbmarathon“. Am Tag danach
-  steht im Tab Plan beim Termin deine Zeit.
-- **Größe:** klein. **Modell:** normal. **Braucht:** C2, C5, F2.
+  1. Der Termin im Tab Plan sucht die Einheiten vom 24.04. in Strava: einen Eintrag „Triathlon“ oder
+     Schwimmen, Rad und Lauf einzeln. Er zeigt Gesamtzeit und Zeit je Disziplin.
+  2. Der Ironman-Prognose-Verlauf bekommt an diesem Tag eine Markierung.
+- **Prüfen am iPad:** Am 25.04. steht im Tab Plan beim Termin „Konstanzer Triathlon“ deine Zeit.
+- **Größe:** klein. **Modell:** normal. **Braucht:** C2.
 
 ---
 
@@ -470,7 +462,7 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
   3. Die Karte funktioniert ohne Netz, damit sie am Renntag sicher da ist.
 - **Prüfen am iPad:** Tab Plan, „Renntag“: Die Zeiten addieren sich zur Prognose. Flugmodus an, neu laden: Die
   Karte ist weiter da.
-- **Größe:** mittel. **Modell:** normal. **Braucht:** C4, C5, F2, F3.
+- **Größe:** mittel. **Modell:** normal. **Braucht:** C4, C5, F3.
 
 ### [ ] G3 · Nach dem Rennen
 
@@ -516,7 +508,7 @@ Die Antworten ändern keinen Code, nur Einträge in `js/data.js`. Du kannst sie 
 2. **Trainingsreise im Februar:** Welche Sportarten, und gibt es dort ein Schwimmbad?
 3. **Mai:** Was kannst du unterwegs trainieren (Laufen, Schwimmen, Rad, Gym)?
 4. **Winter bis 19.02.:** Soll der Plan dann schon Soll-Stunden zeigen, oder nur lockere Richtwerte?
-5. **Halbmarathon:** Voll auf Zeit laufen oder als Trainingslauf?
+5. **Konstanzer Triathlon:** Voll auf Zeit oder als Trainingsrennen?
 6. **Bezeichnungen:** Die Zeiträume stehen öffentlich im Repo. Sollen sie neutral heißen („Flex-Block“) statt
    „Reise“?
 

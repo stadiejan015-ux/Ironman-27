@@ -20,11 +20,11 @@ Strava-Update der Ironman-Website. Die Aufgabe startet jedes Mal in einer neuen 
 
 1. Im Repository stadiejan015-ux/Ironman-27 (ist in der Sitzung ausgecheckt; falls nicht, mit add_repo hinzufügen, access "push"): `git checkout main && git pull origin main`.
 
-2. Genau nach scripts/UPDATE.md im Repository vorgehen: Strava-Daten über den Strava-Connector holen, als JSON in ein temporäres Verzeichnis außerhalb des Repos schreiben, `python3 scripts/update_strava.py --activities … --profile … --date <heutiges Datum in Europe/Berlin>` ausführen und mit node prüfen (snapshotAt muss gesetzt sein), Zone 2 laut Schritt 5 (get_activity_streams ohne resolution, Dateipfad übernehmen, nicht einlesen; `node scripts/process_streams.js <jobs.json>`), danach `node scripts/save_prediction.js`.
+2. Genau nach scripts/UPDATE.md im Repository vorgehen: Start = heute − 14 Tage (Datum in Europe/Berlin). Strava-Daten über den Strava-Connector holen (list_activities ab Start, alle Seiten), als JSON in ein temporäres Verzeichnis außerhalb des Repos schreiben, `python3 scripts/update_strava.py --activities … --profile … --date <heutiges Datum in Europe/Berlin> --since <Start>` ausführen (nie selbst --force) und mit node prüfen (snapshotAt muss gesetzt sein), Zone 2 laut Schritt 5 (get_activity_streams ohne resolution, Dateipfad übernehmen, nicht einlesen; `node scripts/process_streams.js <jobs.json>`, auch ohne neue Einheiten, dann ohne jobs.json), danach `node scripts/save_prediction.js`.
 
 3. Nur js/strava-data.js, data/z2-metrics.json und data/prediction-history.json als "Strava-Update <Datum>" committen und direkt auf main pushen – auch ohne neue Einheiten (snapshotAt zeigt, dass der Sync lief). Bei Ablehnung `git pull --rebase origin main`, Konflikte wie in UPDATE.md lösen; bei Netzwerkfehlern bis zu 4× mit Backoff. Rohe Streams niemals ins Repo. Keine anderen Dateien ändern, keine Branches und keine Pull Requests anlegen.
 
-4. Am Ende 1–2 Sätze auf Deutsch: neue Einheiten, gewertete Zone-2-Werte, Prognose-Gesamtzeit und Stand (snapshotAt) – oder klar, was fehlgeschlagen ist und warum (z. B. Strava-Connector fehlt).
+4. Am Ende 1–2 Sätze auf Deutsch: neue Einheiten, gewertete Zone-2-Werte, Prognose-Gesamtzeit und Stand (snapshotAt) – oder klar, was fehlgeschlagen ist und warum (z. B. Strava-Connector fehlt). Dazu jede Zeile „gelöscht“, „Sportart geändert“, „entfernt“ und „WARNUNG“ (samt „würde löschen“) aus der Ausgabe der Skripte, wörtlich.
 ```
 
 ## Prüfen

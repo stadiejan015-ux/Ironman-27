@@ -64,6 +64,21 @@ von einer geplanten Claude-Aufgabe aktualisiert (Ablauf: [`scripts/UPDATE.md`](s
 Zusammenführen: [`scripts/update_strava.py`](scripts/update_strava.py)). Der Stand steht im Einstellungen-Blatt unter „Über die Daten“.
 Die geplante Aufgabe neu anlegen (unabhängig von einem Chat): [`scripts/STRAVA_AUFGABE.md`](scripts/STRAVA_AUFGABE.md).
 
+- **Gelöscht, geändert, nachgereicht:** Jedes Update holt die Einheiten der letzten 14 Tage (alle Seiten) und
+  gleicht diesen Zeitraum vollständig ab (`--since`). Was du auf Strava löschst, verschwindet nach dem nächsten
+  Update auch hier, samt Zone-2-Werten in `data/z2-metrics.json` (das macht
+  [`scripts/process_streams.js`](scripts/process_streams.js) bei jedem Lauf). Eine geänderte Sportart ersetzt
+  den alten Eintrag, nachträglich hochgeladene Einheiten kommen dazu. Der Bericht der geplanten Aufgabe nennt jede
+  gelöschte Einheit mit Datum, Sportart und Name.
+- **Schutz:** Liefert Strava für den Zeitraum gar nichts, wird nichts gelöscht. Mehr als 3 Löschungen auf einmal
+  macht das Skript nur mit `--force`; sonst meldet es die Liste und lässt alles stehen.
+- **Älter als 14 Tage:** Löschst du etwas Älteres, braucht es einmal ein Update mit früherem Start, z. B. „Strava-Update
+  laut scripts/UPDATE.md, aber ab 27.06.“ (Ablauf in `UPDATE.md`, Abschnitt „Gelöschte Einheiten, die älter als
+  14 Tage sind“).
+- **Stand-Datum:** `snapshotDate` ist das Update-Datum (deutsche Zeit) oder das Datum der neuesten Einheit, wenn
+  das später liegt. So zählt ein Lauf am Bali-Morgen sofort in den 4-Wochen-Werten mit.
+- Tests: `python3 tests/update_strava_test.py` und `node tests/process_streams.test.js`.
+
 ## Tabs
 
 Die Seite ist in vier Tabs aufgeteilt, wie eine iOS-App:
@@ -333,7 +348,7 @@ den Tagesvorschlag weiter selbst (erste 3 Tage locker ankommen, dann 80 %, 90 %,
 | Grundlage | 25.01.–19.02.2027 | 12–15 h |
 | Trainingslager | 20.02.–28.02.2027 | 15–18 h |
 | Aufbau | 01.03.–18.04.2027 | 17,5–25 h |
-| Wettkämpfe | 19.04.–30.04.2027 | ~10 h |
+| Wettkampf (Konstanzer Triathlon, Sa 24.04.) | 19.04.–30.04.2027 | ~10 h |
 | Reise (Mai) | 01.05.–31.05.2027 | 6–10 h |
 | Rennspezifisch | 01.06.–13.06.2027 | 14–16 h |
 | Taper & Rennen | 14.06.–27.06.2027 | 6–9 h |
@@ -341,8 +356,8 @@ den Tagesvorschlag weiter selbst (erste 3 Tage locker ankommen, dann 80 %, 90 %,
 Ist die Liste unsortiert, hat sie eine Lücke, überschneiden sich Phasen, fehlt ein gültiges Datum oder passt
 Anfang/Ende nicht zum Anmelde- bzw. Renntag, zeigt der Tab Plan oben im Saisonplan eine Warnung mit der Stelle.
 `flex.from`/`flex.until` müssen zur Phase „Reise“ passen (ein Test prüft das).
-`season.events` enthält die Termine (Trainingslager, Marathon in Zone 2, Konstanzer Triathlon, Halbmarathon,
-Ironman); angezeigt werden sie in einem späteren Schritt.
+`season.events` enthält die Termine (Trainingslager, Marathon in Zone 2, Konstanzer Triathlon, Ironman); angezeigt
+werden sie in einem späteren Schritt. Der Halbmarathon am 25.04. ist gestrichen.
 Ohne `season` rechnet die Seite wie früher: Phasen im Montags-Raster rückwärts vom Renntag, um den Flex-Zeitraum
 herum (Wochenzahlen: `plan`). Tests: `node tests/phases.test.js`.
 

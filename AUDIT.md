@@ -95,9 +95,11 @@ Diese Punkte sind dokumentiert, aber nicht geändert. Nichts davon verfälscht h
   am Tag. Das liegt an GitHub. Abhilfe wäre, dass das Strava-Update den Garmin-Lauf zusätzlich anstößt.
 - **S7 · Gelöschte Strava-Einheiten bleiben stehen:** Löschst du eine Einheit auf Strava oder änderst ihre
   Sportart, bleibt der alte Eintrag auf der Seite. Aktuell gibt es keine solchen Dubletten.
+  **Status: behoben** (Paket 2): Das Update gleicht die letzten 14 Tage vollständig ab.
 - **S8 · Datum des Strava-Stands in deutscher Zeit:** Läuft ein Update zwischen 00:00 und 07:00 Uhr Bali-Zeit,
   zählen Einheiten dieses Morgens erst nach dem nächsten Update in den 4-Wochen-Werten mit. Die geplanten Zeiten
-  (12:40 und 21:40 Uhr Bali) sind nicht betroffen.
+  (12:40 und 21:40 Uhr Bali) sind nicht betroffen. **Status: behoben** (Paket 2): Der Stand richtet sich nach der
+  neuesten Einheit, wenn sie später liegt.
 - **S9 · Leere Disziplin zeigt „NaN“:** Gäbe es gar keine Schwimm-, Rad- oder Laufeinheit, stünde unter
   Disziplinen und Rennvorbereitung „NaN“ bzw. „−∞“. Fehlten FTP und Zonen ganz, stünde in der FTP-Kachel
   „undefined W“. Mit deinen Daten kann beides nicht passieren.
