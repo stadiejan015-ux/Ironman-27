@@ -56,7 +56,8 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 
 ## Prüfen
 
-- Alle Tests: `for f in tests/*.test.js; do node "$f" || break; done` und `python3 tests/update_garmin_test.py`.
+- Alle Tests: `for f in tests/*.test.js; do node "$f" || break; done`, `python3 tests/update_garmin_test.py` und
+  `python3 tests/update_strava_test.py`.
 - Neue Logik bekommt einen Test, der vor der Änderung scheitert.
 - Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): iPhone und iPad, hoch und quer, hell
   und dunkel, auch im Home-Bildschirm-Modus.

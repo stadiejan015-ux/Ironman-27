@@ -11,11 +11,19 @@ use_preferred_units=true, also km, km/h, Pace-Strings):
                         "zones"   -> get_athlete_zones
                         "streak"  -> get_active_streak
                         "bests"   -> get_athlete_best_efforts
-  --date YYYY-MM-DD   Stand der Daten (Standard: heute)
+  --date YYYY-MM-DD   Stand der Daten (Standard: heute). Liegt die neueste
+                      Einheit später (z. B. Bali-Morgen), gilt deren Datum.
+  --since YYYY-MM-DD  Ab diesem Tag (Ortszeit der Einheit) ersetzt die geholte
+                      Liste die alte vollständig: Was auf Strava fehlt, wird
+                      gelöscht. Davor bleibt alles, wie es ist. Die Liste muss
+                      ab genau diesem Tag vollständig sein (alle Seiten).
+  --force             mehr als 3 Löschungen auf einmal erlauben
 
 Bestehende Aktivitäten werden anhand von Startzeit (Minute) + Sporttyp
 erkannt und ersetzt, neue werden ergänzt. Alles vor commitDate (js/data.js)
-wird ignoriert.
+wird ignoriert. Schutz beim Löschen: Liefert Strava ab --since gar nichts,
+wird nichts gelöscht; mehr als 3 Löschungen nur mit --force. Jede gelöschte
+Einheit steht in der Ausgabe.
 """
 import argparse
 import datetime as dt
@@ -28,6 +36,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "js" / "strava-data.js"
 CONFIG = ROOT / "js" / "data.js"
 PREFIX = "window.STRAVA = "
+
+MAX_DELETE = 3   # mehr Löschungen auf einmal nur mit --force
 
 RUN_LIKE = {"Run", "TrailRun", "VirtualRun", "Walk", "Hike"}
 RIDE_LIKE = {"Ride", "VirtualRide", "GravelRide", "MountainBikeRide", "EBikeRide"}
@@ -139,6 +149,73 @@ def convert_zones(z):
     return out
 
 
+def merge(old, rows, since=None, force=False, cutoff="1970-01-01", max_delete=MAX_DELETE):
+    """Führt die bisherigen Zeilen mit den neu geholten zusammen.
+
+    Ohne since: ersetzen und ergänzen, nie löschen. Mit since: ab diesem Tag
+    gilt nur, was Strava geliefert hat. Gibt (Aktivitäten, Bericht) zurück;
+    der Bericht hat added, deleted, changed (alt, neu: andere Sportart bei
+    gleicher Startzeit), held (zurückgehaltene Löschungen) und warnings.
+    """
+    rep = {"added": [], "deleted": [], "changed": [], "held": [], "warnings": []}
+    byk = {(r[0], r[1]): r for r in old}
+    new_keys = {(r[0], r[1]) for r in rows}
+    drop = []
+    if since:
+        window = [r for r in old if r[0][:10] >= since]
+        gone = [r for r in window if (r[0], r[1]) not in new_keys]
+        if gone and not any(r[0][:10] >= since for r in rows):
+            rep["warnings"].append(
+                f"Strava lieferte ab {de_date(since)} keine Einheiten – nichts gelöscht "
+                f"({len(gone)} Einheiten bleiben stehen). Abruf prüfen.")
+        elif gone:
+            by_start = {r[0]: r for r in rows}
+            rep["changed"] = [(r, by_start[r[0]]) for r in gone if r[0] in by_start]
+            missing = [r for r in gone if r[0] not in by_start]
+            drop = [r for r, _ in rep["changed"]]
+            if len(missing) > max_delete and not force:
+                rep["held"] = missing
+                rep["warnings"].append(
+                    f"{len(missing)} Einheiten ab {de_date(since)} fehlen auf Strava – mehr als {max_delete}, "
+                    "deshalb nichts gelöscht. Liste unten prüfen; stimmt sie, mit --force wiederholen.")
+            else:
+                rep["deleted"] = missing
+                drop += missing
+    for r in drop:
+        byk.pop((r[0], r[1]), None)
+    changed_new = {(nw[0], nw[1]) for _, nw in rep["changed"]}
+    for r in rows:
+        k = (r[0], r[1])
+        if k not in byk and k not in changed_new and r[0][:10] >= cutoff:
+            rep["added"].append(r)
+        byk[k] = r
+    acts = sorted((r for r in byk.values() if r[0][:10] >= cutoff), key=lambda r: r[0], reverse=True)
+    return acts, rep
+
+
+def snapshot_date(date, acts):
+    """Stand der Daten: --date, oder das Datum der neuesten Einheit, wenn das später liegt (S8)."""
+    newest = max((r[0][:10] for r in acts), default=date)
+    return max(date, newest)
+
+
+def de_date(ymd):
+    return f"{ymd[8:10]}.{ymd[5:7]}.{ymd[:4]}"
+
+
+def describe(r):
+    return f"{de_date(r[0][:10])} {r[0][11:16]} · {r[1]} · {r[2]}"
+
+
+def report_lines(rep):
+    lines = [f"gelöscht (fehlt auf Strava): {describe(r)}" for r in rep["deleted"]]
+    lines += [f"Sportart geändert: {de_date(o[0][:10])} {o[0][11:16]} · {o[1]} → {nw[1]} · {nw[2]}"
+              for o, nw in rep["changed"]]
+    lines += [f"WARNUNG: {w}" for w in rep["warnings"]]
+    lines += [f"  würde löschen: {describe(r)}" for r in rep["held"]]
+    return lines
+
+
 def write(data):
     acts = data.pop("activities")
     head = "".join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)},\n' for k, v in data.items())
@@ -156,21 +233,25 @@ def main():
     ap.add_argument("--profile")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--at", help="Zeitpunkt des Abrufs (ISO mit Zeitzone); Standard: jetzt in UTC")
+    ap.add_argument("--since", type=dt.date.fromisoformat,
+                    help="ab diesem Tag ersetzt die geholte Liste die alte vollständig (Löschungen)")
+    ap.add_argument("--force", action="store_true", help=f"mehr als {MAX_DELETE} Löschungen erlauben")
     args = ap.parse_args()
+    since = args.since.isoformat() if args.since else None
 
     data = load_existing()
     cutoff = commit_date()
     before = len(data["activities"])
+    rep = None
 
     if args.activities:
         raw = json.loads(pathlib.Path(args.activities).read_text(encoding="utf-8"))
         if isinstance(raw, dict):
             raw = raw.get("activities", [])
-        byk = {(r[0], r[1]): r for r in data["activities"]}
-        for a in raw:
-            row = a if isinstance(a, list) else convert_activity(a)
-            byk[(row[0], row[1])] = row
-        data["activities"] = [r for r in byk.values() if r[0][:10] >= cutoff]
+        rows = [a if isinstance(a, list) else convert_activity(a) for a in raw]
+        data["activities"], rep = merge(data["activities"], rows, since, args.force, cutoff)
+    elif since:
+        print("WARNUNG: --since ohne --activities – nichts gelöscht.")
     data["activities"].sort(key=lambda r: r[0], reverse=True)
 
     if args.profile:
@@ -190,13 +271,16 @@ def main():
         if p.get("bests"):
             data["bests"] = convert_bests(p["bests"], data.get("bests", {}))
 
-    data["snapshotDate"] = args.date
+    data["snapshotDate"] = snapshot_date(args.date, data["activities"])
     # Genauer Zeitpunkt des Abrufs mit Zeitzone (wie "updated" bei Garmin) – daran erkennt die Website veraltete Daten
     at = args.at or dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
     data = {"snapshotDate": data["snapshotDate"], "snapshotAt": at, **{k: v for k, v in data.items() if k not in ("snapshotDate", "snapshotAt")}}
     n = len(data["activities"])
     write(data)
-    print(f"strava-data.js: {n} Aktivitäten ({n - before:+d}), Stand {args.date} ({at})")
+    for line in report_lines(rep) if rep else []:
+        print(line)
+    extra = f", {len(rep['added'])} neu, {len(rep['deleted'])} gelöscht" if rep else ""
+    print(f"strava-data.js: {n} Aktivitäten ({n - before:+d}{extra}), Stand {data['snapshotDate']} ({at})")
 
 
 if __name__ == "__main__":
