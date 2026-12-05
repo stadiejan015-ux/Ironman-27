@@ -619,6 +619,13 @@ details.how ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #refreshBtn.spin svg { animation: none; } }
 
+/* Testansicht (?heute=…, js/clock.js): deutlicher Streifen oben, „Beenden“ rechts */
+.test-banner { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 0 6px 0 16px; min-height: 48px; border-radius: var(--radius); background: color-mix(in srgb, var(--warn) 18%, var(--surface)); color: var(--text); font-size: 15px; line-height: 20px; }
+.test-banner.bad { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+.test-banner b { flex: 1; min-width: 0; padding: 6px 0; font-weight: 600; }
+.test-banner .dot { flex: none; }
+.test-exit { flex: none; display: inline-flex; align-items: center; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }   /* Textfarbe: Akzent hätte auf dem Streifen < 4,5:1 */
+
 /* Datenstand-Warnung */
 .fresh-banner { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); font-size: 15px; line-height: 20px; }
 .fresh-banner.info { color: var(--text-2); }

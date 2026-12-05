@@ -1,6 +1,17 @@
 (function () {
   "use strict";
-  const S = window.STRAVA || {};
+  // Uhr der Seite (js/clock.js): normal die echte Zeit, mit ?heute=JJJJ-MM-TT ein Test-Datum um 09:00 (Testansicht).
+  // Alles, was „heute“ braucht, fragt nowDate(). Nichts davon wird gespeichert.
+  const CLK = (window.Clock && window.Clock.current) || { test: false, valid: true, ymd: null, banner: null, now: () => new Date() };
+  const nowDate = () => CLK.now();
+  const realNow = () => new Date();   // nur fürs Alter der Daten (Datenstand): das ist immer echte Zeit
+  // Testansicht: Ist-Werte nur bis einschließlich Test-Datum (Strava- und Garmin-Einheiten, Garmin-Tage)
+  const TEST_DAY = CLK.test ? CLK.ymd : null;
+  const upToTest = (iso) => !TEST_DAY || String(iso || "").slice(0, 10) <= TEST_DAY;
+  const cutTest = (arr, key) => (TEST_DAY && Array.isArray(arr) ? arr.filter((x) => upToTest(key == null ? x[0] : x[key])) : arr);
+  const S = TEST_DAY && window.STRAVA ? { ...window.STRAVA, activities: cutTest(window.STRAVA.activities) } : window.STRAVA || {};
+  const GARMIN = TEST_DAY && window.GARMIN ? { ...window.GARMIN, days: cutTest(window.GARMIN.days, "date"),
+    activities: cutTest(window.GARMIN.activities, "start"), loads: cutTest(window.GARMIN.loads, "start") } : window.GARMIN;
   const D = Object.assign({}, S, window.TRAINING, {
     athlete: Object.assign({}, window.TRAINING.athlete, S.athlete),
     zones: Object.assign({}, S.zones, window.TRAINING.zones), // eigene HF-Zonen haben Vorrang
@@ -56,17 +67,17 @@
   const commit = parse(D.commitDate);
   const race = parse(D.race.date);
   const inRange = (from, to) => acts.filter((a) => a.date >= from && a.date < to);
-  const FLEX = FX ? FX.flexState(FCFG, new Date()) : { active: false };
+  const FLEX = FX ? FX.flexState(FCFG, nowDate()) : { active: false };
   const inFlex = (d) => !!(FX && FX.flexState(FCFG, d).active);
   const FLEX_NAME = FCFG.label || "Reise";   // sichtbarer Name des Flex-Zeitraums
   // Krafteinheiten: Garmin-Titel (Gym-Tracker) vor Strava-Namen, ±10 min zusammengeführt
   // Körpergewicht für Übungen mit Körpergewicht (Klimmzüge): neuerer Wert aus Garmin-Waage und gym.bodyWeight, sonst Strava-Profil
   const GYM = window.Gym, GCFG0 = window.TRAINING.gym || {};
-  const BODY = GYM ? GYM.currentBodyKg((window.GARMIN && window.GARMIN.days) || [], GCFG0.bodyWeight, S.athlete && S.athlete.weightKg) : null;
+  const BODY = GYM ? GYM.currentBodyKg((GARMIN && GARMIN.days) || [], GCFG0.bodyWeight, S.athlete && S.athlete.weightKg) : null;
   const BODY_KG = BODY ? BODY.kg : null;
   const GCFG = { ...GCFG0, bodyKg: BODY_KG };
   const isBodyweight = (ex) => (GCFG.bodyweight || []).includes(ex);
-  const GYM_SESS = GYM ? GYM.gymSessions((window.GARMIN && window.GARMIN.activities) || [], acts.filter((a) => a.cat === "strength"), GCFG, acts.filter((a) => a.cat !== "strength")) : [];
+  const GYM_SESS = GYM ? GYM.gymSessions((GARMIN && GARMIN.activities) || [], acts.filter((a) => a.cat === "strength"), GCFG, acts.filter((a) => a.cat !== "strength")) : [];
   // Für den Flex-Modus: Ausdauer aus Strava, Kraft aus den zusammengeführten Einheiten
   const flexActs = GYM && FX ? FX.mergeActs(acts, GYM_SESS) : acts;
   // Für Anzeigen: Strava-Name, wenn der Garmin-Titel nur „Krafttraining“ ist (Kalender, Wochenkarte)
@@ -221,7 +232,7 @@
   const rowIcon = (cat, key) => `<span class="row-ic c-${cat}">${icon(key || cat, 16)}</span>`;   // key: eigenes Symbol (Schritte …)
   // „Heute“, „Gestern“ oder Datum – für die Zeitangabe rechts in Kacheln
   const dayLabel = (iso) => {
-    const d = parse(iso), t = new Date();
+    const d = parse(iso), t = nowDate();
     const diff = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / DAY);
     return diff === 0 ? "Heute" : diff === 1 ? "Gestern" : dmS(d);
   };
@@ -356,7 +367,7 @@
   /* ---------- Hero / Countdown ---------- */
   // Kopf von „Heute“ (Datumszeile, großer Titel, schlanke Infozeile) und Renn-Karte in „Rennvorbereitung“
   function hero() {
-    const now = new Date();
+    const now = nowDate();
     const days = Math.max(0, Math.ceil((race - now) / DAY));
     const weeks = Math.floor(days / 7);
     const cp = currentPhase(now);
@@ -478,7 +489,7 @@
       return lefts[i] + Math.min(1, Math.max(0, (d - p.start) / (p.end - p.start))) * widths[i];
     };
     const m = tl.querySelector(".today-marker");
-    if (m) m.style.left = xOf(new Date()) + "px";
+    if (m) m.style.left = xOf(nowDate()) + "px";
     // Termine: Raute (ein Tag) bzw. Strich (mehrere Tage), Beschriftung zentriert, am Rand eingerückt
     tl.querySelectorAll(".ev-marker").forEach((el) => {
       const a = xOf(parse(el.dataset.from)), b = xOf(new Date(addDays(parse(el.dataset.to), 1) - 1));
@@ -486,11 +497,11 @@
       const lab = el.querySelector("span"), lw = lab.offsetWidth;
       lab.style.left = Math.min(Math.max(0, (a + b) / 2 - lw / 2), W - lw) - a + "px";
     });
-    if (scrollToToday && m && W > wrap.clientWidth) wrap.scrollLeft = Math.max(0, xOf(new Date()) - wrap.clientWidth * 0.35);
+    if (scrollToToday && m && W > wrap.clientWidth) wrap.scrollLeft = Math.max(0, xOf(nowDate()) - wrap.clientWidth * 0.35);
   }
 
   function season() {
-    const now = new Date();
+    const now = nowDate();
     const total = race - planStart;
     const tl = $("#timeline");
     tl.innerHTML = PHASES.map((p) => {
@@ -555,7 +566,7 @@
       });
     }).join("");
   }
-  const renderAllPhases = (body) => { const now = new Date(); body.innerHTML = `<div class="card list-card"><ul class="ios-list dots phase-rows">${phaseRows(PHASES, currentPhase(now), now)}</ul></div>`; };
+  const renderAllPhases = (body) => { const now = nowDate(); body.innerHTML = `<div class="card list-card"><ul class="ios-list dots phase-rows">${phaseRows(PHASES, currentPhase(now), now)}</ul></div>`; };
 
   /* ---------- Wochenumfang (gestapelte Balken) ---------- */
   const firstWeek = monday(acts[acts.length - 1].date);
@@ -572,7 +583,7 @@
 
   function volumeChart() {
     const keys = showOther ? ["swim", "bike", "run", "winter", "strength", "other"] : ["swim", "bike", "run"];
-    const lastW = weeks[weeks.length - 1], curMon = monday(new Date()).getTime();
+    const lastW = weeks[weeks.length - 1], curMon = monday(nowDate()).getTime();
     const total = (w) => keys.reduce((a, k) => a + w[k], 0);
     const colors = { swim: "var(--swim)", bike: "var(--bike)", run: "var(--run)", strength: "var(--strength)", winter: "var(--winter)", other: "var(--other)" };
     const labels = { swim: "Schwimmen", bike: "Rad", run: "Laufen", strength: "Kraft", winter: "Wintersport", other: "Sonstiges" };
@@ -625,7 +636,7 @@
   }
   // Wochenbalken einer Sportart (Rad-km)
   function weekBars(box, values, o) {
-    const curMon = monday(new Date()).getTime();
+    const curMon = monday(nowDate()).getTime();
     const ax = C.zeroAxis(Math.max(...values.map((w) => w.v)));
     mount(box, (W) => {
       box.innerHTML = C.barChart({
@@ -733,7 +744,8 @@
   function predictionCard() {
     const card = $("#predCard");
     if (typeof window.predictRace !== "function" || !window.TRAINING.prediction) { card.hidden = true; return; }
-    const p = PRED = window.predictRace({ strava: S, garmin: window.GARMIN, asOf: S.snapshotDate }, window.TRAINING.prediction);
+    const asOf = TEST_DAY && TEST_DAY < S.snapshotDate ? TEST_DAY : S.snapshotDate;   // Testansicht in der Vergangenheit
+    const p = PRED = window.predictRace({ strava: S, garmin: GARMIN, asOf }, window.TRAINING.prediction);
     const g = D.goals, swimM = D.race.swimKm * 1000, bikeKm = D.race.bikeKm, runKm = window.TRAINING.prediction.run.distanceKm;
     const legs = [
       { key: "swim", label: "Schwimmen", color: "var(--swim)", goal: toSec(g.swim), pred: p.swim, unit: (t) => `${mmss(t / (swimM / 100))} /100 m` },
@@ -968,7 +980,7 @@
   const placeColor = (p) => (p === "unbekannt" || !p ? "var(--other)" : PLACE_COLORS[GYM_PLACES.indexOf(p) % PLACE_COLORS.length]);
   function gymSection() {
     if (!GYM) { $("#gym").hidden = true; return; }
-    const now = new Date(), todayIso = ymdLocal(now), mon = ymdLocal(monday(now));
+    const now = nowDate(), todayIso = ymdLocal(now), mon = ymdLocal(monday(now));
     const wk = GYM.splitCounts(GYM_SESS, mon, todayIso);
     $("#gymWeek").innerHTML = htile({
       cat: "strength", label: "Gym diese Woche", time: `seit ${dmS(monday(now))}`, value: `${wk.total}<small>×</small>`,
@@ -1063,7 +1075,7 @@
     const box = $("#calendar");
     if (!window.Calendar) { $("#kalender").hidden = true; return; }
     const cal = window.Calendar.buildCalendar({
-      acts, today: new Date(), weeks: 10, isFlex: FX ? inFlex : null,
+      acts, today: nowDate(), weeks: 10, isFlex: FX ? inFlex : null,
       gymSessions: GYM_VIEW,
     });
     const cell = (d, wi, di) => {
@@ -1134,7 +1146,7 @@
         value: nf(longestRun, 1), unit: "km", cap: "längster Straßenlauf",
         detail: `Längster Straßenlauf ${nf(longestRun, 1)} km${trail ? `, Trail ${nf(trail.km, 1)} km mit ${nf(trail.elev)} Hm` : ""}. Lockere Läufe in Zone 2: ${z2[0]}–${z2[1]} bpm – nach Puls, nicht nach Tempo${paceHint() ? ` (grobe Pace laut Zone-2-Auswertung: ${paceHint()})` : ""}. Langen Lauf bis zum Frühjahr langsam auf 20–24 km steigern.` },
       FLEX.active && GYM ? (() => {
-        const now = new Date(), gym4 = GYM.splitCounts(GYM_SESS, ymdLocal(addDays(now, -27)), ymdLocal(now)).total;
+        const now = nowDate(), gym4 = GYM.splitCounts(GYM_SESS, ymdLocal(addDays(now, -27)), ymdLocal(now)).total;
         const minGym = (FCFG.minimum || {}).gym || 4;
         return { key: "strength", cat: "strength", title: "Kraft", text: HAS_MIN ? `Schwerpunkt bis ${dm(FLEX.until)}, mindestens ${minGym}× Gym pro Woche.` : `Schwerpunkt bis ${dm(FLEX.until)}: Gym nach Lust.`,
           value: nf(gym4 / 4, 1), unit: "× pro Woche", cap: "Ø letzte 4 Wochen",
@@ -1200,22 +1212,35 @@
     }));
   }
 
+  /* ---------- Testansicht (?heute=JJJJ-MM-TT, js/clock.js): Streifen oben mit „Beenden“ ---------- */
+  function testBanner() {
+    const el = $("#testBanner");
+    if (!el || !CLK.banner || !window.Clock) return;
+    el.className = `test-banner${CLK.test ? "" : " bad"}`;
+    el.innerHTML = `<span class="dot ${CLK.test ? "ok" : "bad"}" aria-hidden="true"></span><b>${esc(CLK.banner)}</b>
+      <a class="btn-text test-exit" href="${esc(window.Clock.exitUrl(location))}">Beenden</a>`;
+    el.hidden = false;
+    // „Beenden“: dieselbe Seite und derselbe Tab ohne heute= (der Tab kann sich inzwischen geändert haben)
+    el.querySelector(".test-exit").addEventListener("click", (e) => { e.currentTarget.href = window.Clock.exitUrl(location); });
+  }
+
   /* ---------- Datenstand: Warnung bei ausgefallenem Sync (js/freshness.js) ---------- */
   const FRESH_KEY = "ironman.freshDismiss";
   let FRESH = null;   // Datenstand (js/freshness.js) fürs Einstellungen-Blatt „Über die Daten“
   function freshBanner() {
     const el = $("#freshBanner"), FR = window.Freshness;
     if (!FR) return;
-    const GD = window.GARMIN;
+    const GD = window.GARMIN;   // Datenstand: immer die echten Daten und die echte Zeit, auch in der Testansicht
     // neuester Garmin-Tag mit Schlafwert – zeigt, wann die Uhr zuletzt synchronisiert hat
     const lastSleep = GD && (GD.days || []).filter((d) => d.sleepH != null || d.sleepScore != null).map((d) => d.date).sort().pop();
     const f = FR.freshness({
-      now: new Date(),
+      now: realNow(),
       strava: { snapshotAt: S.snapshotAt, snapshotDate: S.snapshotDate },
       garmin: GD ? { updated: GD.updated, lastDay: lastSleep || null } : null,
       cfg: window.TRAINING.freshness || {},
     });
     FRESH = f;
+    if (CLK.test) { el.hidden = true; return; }   // Testansicht: keine Hinweise zum Datenstand (Satz steht in „Heute“)
     let dismissed = null;
     try { dismissed = localStorage.getItem(FRESH_KEY); } catch (e) { /* ignore */ }
     if (!f.messages.length || dismissed === f.stamp) { el.hidden = true; return; }
@@ -1234,7 +1259,7 @@
   }
 
   /* ---------- Garmin: Erholung & Form ---------- */
-  const G = window.GARMIN || { days: [] };
+  const G = GARMIN || { days: [] };
   const G_LOADS = G.loads ? G.loads.filter((l) => !ignored({ date: l.start, sport: l.type, name: l.name || "" })) : null;
   const gDays = (G.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
   const gLast = (key) => { for (let i = gDays.length - 1; i >= 0; i--) if (gDays[i][key] != null) return gDays[i]; return null; };
@@ -1250,6 +1275,7 @@
   const HRV_DE = { BALANCED: "Ausgeglichen", UNBALANCED: "Unausgeglichen", LOW: "Niedrig", POOR: "Schlecht" };
 
   function readiness() {
+    if (CLK.test) return null;   // Testansicht: alte Garmin-Werte passen nicht zum Test-Datum (kein „angepasst“)
     const today = gDays[gDays.length - 1];
     if (!today) return null;
     const f = [];
@@ -1386,7 +1412,7 @@
   }
 
   function today() {
-    const now = new Date();
+    const now = nowDate();
     const rd = readiness();
     const lv = rd ? LEVELS[rd.level] : null;
     // Garmin-Werte nicht von heute (z. B. morgens vor dem ersten Abgleich)? Dann steht es dabei.
@@ -1444,7 +1470,9 @@
     const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;
     // Form heute: eine Zeile „Bereitschaft 88 · Bereit ›“; die Einzelwerte stehen im Erholung-Tab
     const formSub = rd ? [isOld ? `Garmin-Daten vom ${fmtDate(rd.date, { day: "2-digit", month: "2-digit" })}, nicht von heute` : "", rd.notes.length ? `Grund: ${rd.notes.join(", ")}` : "", ...(rd.hints || [])].filter(Boolean).join(" · ") : "";
-    const formCard = rd
+    const formCard = CLK.test
+      ? `<div class="card today-form"><p class="muted" style="margin:0">Testansicht: ohne Garmin-Bereitschaft, Ist-Werte nur bis heute.</p></div>`
+      : rd
       ? `<div class="card list-card today-form"><ul class="ios-list ic"><li><a class="ios-row" href="#erholung-readiness">${rowIcon("activity")}
           <span class="row-main"><span class="row-title">Bereitschaft</span>${formSub ? `<span class="row-sub">${esc(formSub)}</span>` : ""}</span>
           <span class="row-val"><b>${rd.R}</b></span><span class="badge ${lv.cls}">${lv.label}</span>${CHEV_R}</a></li></ul></div>`
@@ -1487,7 +1515,7 @@
     if (!soll) return null;
     const todayIso = ymdLocal(now), running = todayIso >= iso && todayIso <= ymdLocal(addDays(mon, 6));
     const events = (PL.eventList(SEASON, now) || []).filter((e) => e.type !== "camp" && e.date >= iso && e.date <= ymdLocal(addDays(mon, 6)) && e.durationH > 0);
-    return { soll, ist: PL.weekActual(PLAN_ACTS, iso), upTo: running ? PL.weekTargets(SEASON, iso, { until: todayIso }) : null, events };
+    return { soll, ist: PL.weekActual(PLAN_ACTS, iso, SEASON), upTo: running ? PL.weekTargets(SEASON, iso, { until: todayIso }) : null, events };
   }
   // Wochenblatt: je Disziplin ein Balken Ist gegen Soll, feiner Strich = Soll bis heute
   function sollIstBlock(wp) {
@@ -1495,12 +1523,15 @@
     const { soll, ist, upTo } = wp;
     const row = (label, color, a, b, mark, cls = "") => {
       const bar = b > 0 ? `<span class="si-track" aria-hidden="true"><i class="si-fill" style="width:${Math.min(100, (a / b) * 100)}%;background:${color}"></i>${mark != null ? `<i class="si-mark" style="left:${Math.min(100, (mark / b) * 100)}%"></i>` : ""}</span>` : `<span class="si-track none" aria-hidden="true"></span>`;
-      const sr = mark != null && b > 0 ? `<span class="sr-only">, Soll bis heute ${hDec(mark)} Stunden</span>` : "";
-      return `<li class="si-row ${cls}"><span class="si-label">${label}</span>${bar}<span class="si-val">${b > 0 ? `${hDec(a)} / ${hDec(b)}` : hDec(a)}&nbsp;h${sr}</span></li>`;
+      // Vorlesen: „1,5 Stunden von 6,8 Stunden“ (Einzahl nur bei genau 1, js/plan.js hoursWords)
+      const sr = `${b > 0 ? `${PL.hoursWords(a)} von ${PL.hoursWords(b)}` : PL.hoursWords(a)}${mark != null && b > 0 ? `, Soll bis heute ${PL.hoursWords(mark)}` : ""}`;
+      return `<li class="si-row ${cls}"><span class="si-label">${label}</span>${bar}<span class="si-val"><span aria-hidden="true">${b > 0 ? `${hDec(a)} / ${hDec(b)}` : hDec(a)}&nbsp;h</span><span class="sr-only">${sr}</span></span></li>`;
     };
     const rows = [["swim", "Schwimmen"], ["bike", "Rad"], ["run", "Laufen"], ["strength", "Kraft"]]
       .filter(([k]) => soll[k] > 0 || ist[k] > 0)
       .map(([k, l]) => row(l, CATS[k].color, ist[k], soll[k], upTo ? upTo[k] : null));
+    // Termine (Wettkampf): Soll = Dauer des Termins, Ist = was am Termin-Tag aufgezeichnet ist
+    if (soll.event > 0 || ist.event > 0) rows.push(row("Wettkampf", "var(--accent)", ist.event, soll.event, upTo ? upTo.event : null));
     if (ist.winter > 0) rows.push(row("Wintersport", CATS.winter.color, ist.winter, 0, null));
     rows.push(row("Gesamt", "var(--text-2)", ist.planned, soll.total, upTo ? upTo.total : null, "total"));
     const notes = [
@@ -1674,11 +1705,11 @@
   const metricSeries = (m) => MX.series(gDays, m.field);
   const metricName = (m) => (Z2S && m.source === "z2pace" ? `Pace bei ${Z2S.runMid} bpm` : Z2S && m.source === "z2watts" ? `Watt bei ${Z2S.rideMid} bpm` : m.name);
   // Mini-Linie der letzten 7 Tage für die großen Kacheln (ohne Achsen)
-  const spark7 = (m) => C.sparkline(MX.daily(metricSeries(m), MX.windowOf("7", ymdLocal(new Date()))).map((p) => p.v), { color: CAT_COLOR[m.cat] || "var(--text-2)" });
+  const spark7 = (m) => C.sparkline(MX.daily(metricSeries(m), MX.windowOf("7", ymdLocal(nowDate()))).map((p) => p.v), { color: CAT_COLOR[m.cat] || "var(--text-2)" });
   // Garmin-Belastung je Woche seit Beginn der Belastungsdaten: abgeschlossene Wochen (Statistik) und die laufende Woche
   function loadWeekPts() {
     if (!WK || !G_LOADS || !G.loadsSince) return { done: [], cur: null };
-    const now = new Date(), thisMon = monday(now), n = Math.round((thisMon - monday(parse(G.loadsSince))) / (7 * DAY)) + 1;
+    const now = nowDate(), thisMon = monday(now), n = Math.round((thisMon - monday(parse(G.loadsSince))) / (7 * DAY)) + 1;
     const all = WK.loadWeeks({ garminLoads: G_LOADS, acts, gymSessions: GYM_VIEW, today: now, weeks: Math.max(1, n) }).reverse()
       .filter((w) => w.monday >= G.loadsSince).map((w) => ({ date: w.monday, v: w.total, w }));   // erste Woche nur, wenn sie ganz erfasst ist
     const cur = ymdLocal(thisMon);
@@ -1734,7 +1765,7 @@
         : `<div class="sk-wrap" aria-hidden="true"><div class="sk sk-num sk-w50"></div><div class="sk sk-line sk-w30"></div><div class="sk sk-chart"></div></div><p class="sr-only">Wird geladen …</p>`) + about;
       return;
     }
-    const today = ymdLocal(new Date()), periods = MX.availablePeriods(pts, today, m.periods || null);
+    const today = ymdLocal(nowDate()), periods = MX.availablePeriods(pts, today, m.periods || null);
     if (!periods.includes(md.period)) md.period = MX.defaultPeriod(m, periods);
     const filter = m.chart === "zones" ? zoneFilterHtml() : "";
     if (!md.period) { body.innerHTML = filter + C.empty("Noch keine Daten.") + about; bindDetail(body); return; }
@@ -1904,7 +1935,7 @@
     },
     // Zeit pro HF-Zone und Woche (gestapelt, Z1 hell → Z5 dunkel), laufende Woche hervorgehoben
     zones(box, { m, inW }, o) {
-      const curMon = ymdLocal(monday(new Date())), ax = C.zeroAxis(Math.max(...inW.map((p) => p.tot / 3600)));
+      const curMon = ymdLocal(monday(nowDate())), ax = C.zeroAxis(Math.max(...inW.map((p) => p.tot / 3600)));
       mount(box, (W) => {
         box.innerHTML = C.barChart({ width: W, height: C.LARGE, maxBar: 22, aria: o.aria, y: { ...ax, fmt: tickFmt(ax, " h") },
           bands: inW.map((p) => ({ label: dmS(parse(p.date)), current: p.date === curMon, stacks: p.sec.map((sec, z) => ({ v: sec / 3600, color: ZCOL[z] })) })) });
@@ -2055,7 +2086,7 @@
   const wks = { open: false, pushed: false, opener: null };
   function openWeek() {
     wkOffset = null;   // immer mit der Standardwoche beginnen
-    renderWeek(new Date());
+    renderWeek(nowDate());
     wks.open = true;
     openSheet("weekSheet", wks.opener || document.activeElement);
   }
@@ -2113,6 +2144,7 @@
 
   /* ---------- Init ---------- */
   setupHelp();
+  testBanner();
   today(); recovery(); gymSection(); calendarSection();
   freshBanner();
   hero(); kpis(); insights(); season(); volumeChart(); disciplines(); raceReady(); predictionHistory(); zone2(); activities();
