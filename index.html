@@ -357,7 +357,7 @@
     /* Skripte der Reihe nach laden. Kommt eine Datei nicht an oder bricht der Start ab (js/app.js setzt am Ende
        window.__appReady), steht oben eine klare Meldung statt dauerhaft grauer Platzhalter. */
     (function () {
-      var files = ["js/data.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js", "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js"];
+      var files = ["js/data.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js", "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/plan.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js"];
       var missing = [];
       function check() {
         if (window.__appReady) return;

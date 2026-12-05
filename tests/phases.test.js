@@ -141,7 +141,7 @@ test("„Aktuelle Phase“ aus der Liste", () => {
   assert.equal(P.currentPhase(ps, new Date(2027, 0, 12, 0, 1)).short, "Wiedereinstieg");
 });
 
-test("Reise-Phasen: Flex-Optik, kein Faktor; flex.until passt zum Ende der Reise", () => {
+test("Reise-Phasen: Flex-Optik; flex.until passt zum Ende der Reise; Regeln je Phase statt scale", () => {
   const ps = fromData().phases;
   assert.deepEqual(ps.filter((p) => p.flex).map((p) => p.short), ["Reise", "Reise (Mai)"]);
   const travel = SEASON.phases.find((p) => p.name === "Reise");
@@ -149,10 +149,14 @@ test("Reise-Phasen: Flex-Optik, kein Faktor; flex.until passt zum Ende der Reise
   assert.equal(TRAINING.flex.from, travel.from);
   assert.equal(TRAINING.flex.label, "Reise");
   assert.equal(TRAINING.flex.minimum, null);
-  assert.equal(ps.find((p) => p.short === "Reise").scale, null);
-  ps.filter((p) => p.short !== "Reise").forEach((p) => assert.ok(p.scale > 0 && p.scale <= 1.6, `${p.short}: scale ${p.scale}`));
   assert.deepEqual(ps.map((p) => p.hours), ["6–10 h", "8–11 h", "frei", "10–12 h", "12–15 h", "15–18 h", "17,5–25 h", "~10 h", "6–10 h", "14–16 h", "6–9 h"]);
-  assert.deepEqual(ps.map((p) => p.scale), [0.9, 1, null, 1, 1.3, 1.6, 1.6, 0.9, 0.9, 1.5, 0.6]);
+  // scale gibt es nicht mehr (js/plan.js rechnet mit Wochenziel, ramp und rules)
+  SEASON.phases.forEach((p) => assert.ok(!("scale" in p), `${p.name}: scale`));
+  ps.forEach((p) => assert.ok(!("scale" in p), `${p.short}: scale`));
+  assert.deepEqual(SEASON.phases.map((p) => p.ramp || "flat"), ["flat", "flat", "flat", "up", "up", "flat", "up", "flat", "flat", "flat", "down"]);
+  const rules = Object.fromEntries(SEASON.phases.filter((p) => p.rules).map((p) => [p.key, p.rules]));
+  assert.deepEqual(rules, { reentry: { noHard: true, arrivalDays: 3 }, camp: { noGym: true }, travel2: { noBike: true } });
+  assert.deepEqual(SEASON.deload, { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 });
 });
 
 test("Fokuspunkte: Einstieg, Grundlage 1, Taper wie bisher; Wiedereinstieg mit 3–4× Schwimmen", () => {

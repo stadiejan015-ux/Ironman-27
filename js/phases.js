@@ -13,8 +13,8 @@
  *     Wiedereinstieg, Grundlage 2, Aufbau 1 und Aufbau 2 (= Rest bis zum Peak). Peak und Taper bleiben
  *     rückwärts vom Renntag. Bleiben für Aufbau 2 weniger als plan.minBuild2Weeks, gibt es eine Warnung.
  *   currentPhase(phases, date) → Phase, in der date liegt (start ≤ date < end), sonst null
- * Phase = { key, name, short, hours, focus, start: Date, end: Date (exklusiv), flex?, scale? }
- *   flex: Reise-Phase (Optik auf der Zeitleiste) · scale: Faktor für die Dauer im Tagesvorschlag (null = keiner)
+ * Phase = { key, name, short, hours, focus, start: Date, end: Date (exklusiv), flex?, travel? }
+ *   flex/travel: Reise-Phase (Optik auf der Zeitleiste). Den Tagesvorschlag rechnet js/plan.js.
  * Läuft im Browser (window.Phases) und in Node (require("./js/phases.js")).
  */
 (function (root, factory) {
@@ -66,11 +66,10 @@
     list.forEach((p, i) => {
       const name = (p && (p.name || p.short)) || `Phase ${i + 1}`;
       if (!p || !validDay(p.from) || !validDay(p.to) || parseDay(p.to) < parseDay(p.from)) { issues.push(`„${name}“ hat kein gültiges Datum (from/to)`); return; }
-      const scale = p.scale == null || p.scale === "" ? null : Number(p.scale);
       rows.push({
         key: p.key || `phase${i + 1}`, name, short: p.short || name, hours: p.hours || "", focus: (p.focus || []).slice(),
         start: parseDay(p.from), end: addDays(parseDay(p.to), 1), flex: !!p.travel, travel: !!p.travel,
-        scale: Number.isFinite(scale) && scale > 0 ? scale : null, idx: i,
+        idx: i,
       });
     });
     if (rows.some((r, i) => i > 0 && r.start < rows[i - 1].start)) issues.push("Die Phasen stehen nicht in zeitlicher Reihenfolge");

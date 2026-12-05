@@ -140,10 +140,13 @@ Startbildschirm „Heute“ wie in Apple Fitness:
   Schwimm-Ring kommt nur dazu, wenn Schwimmen im Minimum verlangt ist. Die Ringe sind 160 px groß auf dem iPhone und
   200 px auf dem iPad. Daneben stehen die Werte in
   Ringfarbe, darunter, was tatsächlich noch fehlt.
-- **Heute dran:** zwei kompakte Zeilen für Gym-Split und Ausdauer. Antippen klappt die Details auf.
+- **Heute dran:** Während der Reise zwei kompakte Zeilen für Gym-Split und Ausdauer. Ab dem Wiedereinstieg
+  (12.01.2027) eine Zeile je Einheit aus der Wochenvorlage, an Doppeltagen also zwei, darunter die Phase (siehe
+  „Tagesvorschlag“). Antippen klappt die Details auf.
 - **Vor Ort:** Die Zeile öffnet ein Blatt mit Schaltern für die Ausstattung.
 - **Darunter:** „Zuletzt gemacht“, die kompakte Wochenkarte und eine Zeile „Bereitschaft 88 · Bereit ›“, die die
-  Detailansicht öffnet. Die Einzelwerte (Sleep Score, HRV usw.) stehen nur im Erholung-Tab. Kein Wert kommt im
+  Detailansicht öffnet. Ist die Garmin-Belastung hoch, steht darunter „Belastung hoch (Verhältnis 2,00) – im Plan
+  eingeplant“. Die Einzelwerte (Sleep Score, HRV usw.) stehen nur im Erholung-Tab. Kein Wert kommt im
   Heute-Tab doppelt vor; Erledigtes zeigen „Heute dran“ und „Zuletzt gemacht“. Auf dem iPad quer stehen Haupt-Karte
   und Woche nebeneinander.
 - **Renninfos:** Countdown, Distanzen und Fortschritt stehen im Tab Plan unter „Rennvorbereitung“.
@@ -334,10 +337,9 @@ selbst und enthalten solche Fahrten, wenn sie in Garmin Connect landen.
 
 Die Saison steht als **feste Liste** in `js/data.js` unter `season.phases` ([`js/phases.js`](js/phases.js) liest sie).
 Jede Phase hat `from` und `to` (jeweils einschließlich), `name` (optional `short` als Kurzname), `hours`
-(Stundenziel pro Woche, „frei“ = kein Ziel), `scale` (Faktor für die Dauer im Tagesvorschlag, höchstens 1,6;
-`null` = keiner) und `focus` (Fokuspunkte). `travel: true` markiert eine Reise: Sie bekommt auf der Zeitleiste die
-gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster. Der Wiedereinstieg (`key: "reentry"`) steigert
-den Tagesvorschlag weiter selbst (erste 3 Tage locker ankommen, dann 80 %, 90 %, 100 %).
+(Stundenziel pro Woche, „frei“ = kein Ziel), `ramp` (Verlauf des Stundenziels, siehe „Tagesvorschlag“),
+`rules` (Sonderregeln der Phase) und `focus` (Fokuspunkte). `travel: true` markiert eine Reise: Sie bekommt auf der
+Zeitleiste die gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster.
 
 | Phase | Zeitraum | Stunden/Woche |
 |-------|----------|---------------|
@@ -360,6 +362,44 @@ Anfang/Ende nicht zum Anmelde- bzw. Renntag, zeigt der Tab Plan oben im Saisonpl
 werden sie in einem späteren Schritt. Der Halbmarathon am 25.04. ist gestrichen.
 Ohne `season` rechnet die Seite wie früher: Phasen im Montags-Raster rückwärts vom Renntag, um den Flex-Zeitraum
 herum (Wochenzahlen: `plan`). Tests: `node tests/phases.test.js`.
+
+## Tagesvorschlag
+
+Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trainingswoche. Das Rechenmodul ist
+[`js/plan.js`](js/plan.js), die Einstellungen stehen in `js/data.js` unter `season`. Während der Reise bis
+11.01. gilt weiter der Reise-Vorschlag (siehe „Reise“).
+
+- **Wochenvorlage (`season.week`):** Mo–So mit je bis zu zwei Einheiten. Jede Einheit hat Sportart, Titel, Dauer
+  (`min`, Minuten in einer vollen Woche), optional eine Obergrenze (`max`), die Art (`hard` intensiv, `easy` locker,
+  `strength` Kraft), bei harten Einheiten eine lockere Variante (`easy`), optional die Tageszeit (`when`) und eine
+  Beschreibung. In der Beschreibung werden `{z2}`, `{p2}`, `{ss}` und `{hr2}` durch deine Zonen ersetzt. Die
+  Vorlage hat 18,8 h (Lauf 4,75, Rad 7, Schwimmen 3,75, Kraft 3,33).
+- **Wochenziel:** Aus dem Stundenziel der Phase (`hours`). `ramp: "up"` steigt Woche für Woche von der unteren zur
+  oberen Zahl (Wiedereinstieg, Grundlage, Aufbau), `"down"` fällt (Taper), sonst gilt die Mitte. Beispiele: Woche
+  ab 25.01. 12 h, ab 08.03. 17,5 h, ab 12.04. 25 h.
+- **Erholungswochen (`season.deload`):** In den Wochen ab 01.03. und 29.03. gilt 70 % der Vorwoche. Sie zählen
+  nicht zur Steigerung.
+- **Dauer:** Kraft behält ihre Minuten. Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel gebracht, jede
+  bleibt zwischen 20 min und ihrem `max`, in 5-min-Schritten. Was eine Einheit über ihr `max` bräuchte, bekommen
+  die anderen.
+- **Regeln je Phase (`rules`):** Wiedereinstieg `noHard` (harte Einheiten werden zu lockerer Zone 2) und
+  `arrivalDays: 3` (12.–14.01. nur „Locker ankommen“), Trainingslager `noGym` (kein Gym), Reise (Mai) `noBike`
+  (kein Rad).
+- **Termine (`season.events`, außer Trainingslager):** Am Tag selbst ist der Termin der Vorschlag. Am Tag davor
+  30 min locker mit 3 kurzen Steigerungen, an den 2 Tagen danach Erholung. Beispiel: 23.04. kurz locker, 24.04.
+  Konstanzer Triathlon, 25./26.04. Erholung.
+- **Wochen mit Phasenwechsel:** Jeder Tag richtet sich nach seiner eigenen Phase (z. B. Woche ab 15.02.: Mo–Fr
+  Grundlage, Sa–So Trainingslager).
+- **Bereitschaft (Garmin):** Stufe 1 macht harte Einheiten locker und etwas kürzer, die anderen etwas kürzer.
+  Stufe 2 lässt nur die erste Einheit als lockere Regeneration. Stufe 3 heißt Ruhetag. Termine und Erholungstage
+  bleiben, wie sie sind.
+- **Garmin-Belastung:** Mit `readiness.loadRatioThrottle: false` (aktuell) senkt ein hohes Belastungsverhältnis
+  (über 1,5) die Stufe nicht mehr. Es steht nur als Hinweis in der Zeile „Bereitschaft“. `true` stellt die alte
+  Regel wieder her.
+- **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin und gesamt. Angezeigt
+  wird es in einem späteren Schritt (Paket 4).
+
+Tests: `node tests/plan.test.js`.
 
 ## Gym-Tracker
 
@@ -434,7 +474,8 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `commitDate` | Start der Vorbereitung (Anmeldung, ein Jahr vor dem Rennen) |
 | `goals` | Zielzeiten für Schwimmen, T1, Rad, T2, Laufen |
 | `gym` | Hauptübung je Split, Aliase, Progression, 1RM-Ziele, `perPlace` (leer = alles ortsübergreifend) |
-| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, Faktor, Fokus) und Termine (`events`) |
+| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`) und Termine (`events`) |
+| `readiness` | `loadRatioThrottle`: ob eine hohe Garmin-Belastung die Bereitschaftsstufe senkt (`false` = nur Hinweis) |
 | `flex` | Reise-Zeitraum (`from`, `until`, `label`), Wochen-Minimum (`null` = keins), Zwift-Regel, Split-Rotation und -Erkennung |
 | `sinceLast` | Ampel-Schwellen (Tage) und Mindestdauern für „Zuletzt gemacht“ |
 | `weekly` | Schwellen der Wochen-Hinweise (HRV-Abfall, Schlaf, Belastungsfaktor), Anzahl Hinweise und Wochen |

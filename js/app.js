@@ -34,6 +34,7 @@
 
   // Flex-Modus (js/flex.js): bei active=false oder nach "until" verhält sich alles wie bisher
   const FX = window.Flex, FCFG = window.TRAINING.flex || {};
+  const PL = window.Plan;   // Tagesvorschlag aus der Wochenvorlage (js/plan.js)
   // Zwift-Fahrten im Flex-Zeitraum zählen nirgends (flex.ignoreVirtualRides): Liste, Woche, Minimum, Kalender, Zone 2, Belastung
   const ignored = (a) => !!(FX && FX.isIgnored && FX.isIgnored(a, FCFG));
   const actsAll = D.activities.map(([date, sport, name, km, sec, elev, info, desc]) => ({
@@ -1236,72 +1237,23 @@
     let level = R >= 70 ? 0 : R >= 50 ? 1 : R >= 33 ? 2 : 3;
     const notes = [];
     if (today.sleepScore != null && today.sleepScore < 50 && level < 2) { level = 2; notes.push("sehr schlechter Schlaf"); }
+    // Hohes Garmin-Belastungsverhältnis: mit readiness.loadRatioThrottle = false nur ein Hinweis (js/plan.js, loadCheck)
     const ratio = today.loadRatio ?? gLast("loadRatio")?.loadRatio;
-    if (ratio != null && ratio > 1.5 && level < 3) { level++; notes.push(`Belastung stark gestiegen (Verhältnis ${nf(ratio, 2)})`); }
-    return { R, level, factors: f, notes, source: today.readiness != null ? "Garmin Trainingsbereitschaft" : "aus Schlaf, HRV, Body Battery, Ruhepuls & Stress berechnet", date: parse(today.date), day: today.date };
+    const lc = PL.loadCheck({ level, ratio, throttle: (window.TRAINING.readiness || {}).loadRatioThrottle !== false });
+    level = lc.level;
+    if (lc.note) notes.push(lc.note);
+    const hints = lc.hint ? [lc.hint] : [];
+    if (lc.hint) add("Belastung", lc.hint, "ok", null);
+    return { R, level, factors: f, notes, hints, source: today.readiness != null ? "Garmin Trainingsbereitschaft" : "aus Schlaf, HRV, Body Battery, Ruhepuls & Stress berechnet", date: parse(today.date), day: today.date };
   }
 
-  /* ---------- Tagesvorschlag ---------- */
-  // Nur ohne Saison-Liste (oder ohne scale in der Liste): Faktor je Phase nach Kurzname
-  const PHASE_SCALE = { "Einstieg": 0.9, "Grundlage 1": 1, "Wiedereinstieg": 1, "Grundlage 2": 1.15, "Aufbau 1": 1.3, "Aufbau 2": 1.5, "Peak": 1.6, "Taper": 0.6 };
-  // Wiedereinstieg nach Flex: wie Grundlage, aber kürzer, keine Intervalle, Zone 2 nach Puls, 3× Schwimmtechnik, Gym 2–3×
-  const REENTRY_WEEK = [
-    { sport: "strength", title: "Kraft (reduziert) & Mobility", min: 45, type: "easy", detail: "Ganzkörper mit 1–2 Sätzen weniger als im Gym-Block, danach 10 min Mobility. Gym diese Woche 2–3×." },
-    { sport: "swim", title: "Schwimmen Technik", min: 40, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage), 8 × 50 m sauber, ruhige Atmung – kein Tempo." },
-    { sport: "bike", title: "Rad locker", min: 60, type: "easy", detail: "Nur Zone 2 nach Puls ({hr2}), Trittfrequenz 85–95, keine Intervalle." },
-    { sport: "swim", title: "Schwimmen Technik + lockerer Lauf", min: 70, type: "easy", detail: "35 min Technik-Schwimmen, danach 30 min Lauf nur in Zone 2 nach Puls ({hr2})." },
-    { sport: "strength", title: "Kraft (reduziert) oder Ruhetag", min: 40, type: "easy", detail: "Hatte die Woche schon 2–3× Gym: Ruhetag oder 20 min Mobility." },
-    { sport: "bike", title: "Rad Grundlage + Technik-Schwimmen", min: 105, type: "easy", detail: "75 min Rad ruhig in Zone 2 nach Puls ({hr2}), flach bis wellig. Dazu 30 min Technik-Schwimmen." },
-    { sport: "run", title: "Lauf locker", min: 45, type: "easy", detail: "Gleichmäßig in Zone 2 nach Puls ({hr2}) – lieber langsamer als zu schnell." },
-  ];
-  const REENTRY_ARRIVAL = { sport: "other", title: "Locker ankommen", min: 30, type: "easy", detail: "Nach dem Rückflug: 30 min ganz locker (Spaziergang, lockeres Rad oder Schwimmen), Mobility, viel trinken und früh schlafen. Kein Training nach Plan." };
-  // Wochenvorlage (Mo–So). hard = intensive Einheit, easy = locker, rest = Ruhetag
-  const WEEK = [
-    { sport: "strength", title: "Kraft & Mobility", min: 50, type: "easy", detail: "Beine & Rumpf, danach 15 min Dehnen. Kein Ausdauertraining." },
-    { sport: "bike", title: "Rad-Intervalle", min: 75, type: "hard", detail: "15 min einfahren, 3 × 12 min Sweet Spot (88–93 % FTP ≈ {ss} W), 5 min Pause, ausfahren." },
-    { sport: "swim", title: "Schwimmen Technik + lockerer Lauf", min: 85, type: "easy", detail: "45 min Schwimmen: Drills (Abschlag, Catch-up), 8 × 50 m sauber. Danach 40 min Lauf in Zone 2 ({z2})." },
-    { sport: "bike", title: "Rad Grundlage", min: 90, type: "easy", detail: "Ruhig in Zone 2 ({p2} W), Trittfrequenz 85–95. Optional 30 min Kraft." },
-    { sport: "swim", title: "Schwimmen Ausdauer", min: 50, type: "hard", detail: "Einschwimmen 300 m, 6 × 200 m zügig (20 s Pause), 200 m locker." },
-    { sport: "bike", title: "Lange Ausfahrt", min: 150, type: "easy", detail: "Zone 2 ({p2} W), gern hügelig – Ziel „schneller am Berg“: Anstiege gleichmäßig in Zone 3. Verpflegung üben." },
-    { sport: "run", title: "Langer Lauf", min: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}), letzte 10 min etwas zügiger." },
-  ];
-  const fillDetail = (t) => t
-    .replace("{ss}", `${Math.round(D.zones.ftp * 0.88)}–${Math.round(D.zones.ftp * 0.93)}`)
-    .replace("{p2}", `${D.zones.power[1][0]}–${D.zones.power[1][1]}`)
-    .replace("{z2}", `${mmss(1000 / D.zones.run[1][1])}–${mmss(1000 / D.zones.run[1][0])} /km`)
-    .replace("{hr2}", `${D.zones.hr[1][0]}–${D.zones.hr[1][1]} bpm`);
-  const roundMin = (m) => Math.max(20, Math.round(m / 5) * 5);
+  /* ---------- Tagesvorschlag (js/plan.js aus season.week in js/data.js) ---------- */
   const fmtMin = (m) => (m >= 90 ? `${hm(m * 60)} h` : `${m} min`);
-
+  // Plan des Tages (Phase, Termine, Vorlage) und Anpassung an die Bereitschaft – bis zu zwei Einheiten
   function suggestion(now, rd) {
-    const phase = currentPhase(now);
-    // Faktor aus der Saison-Liste (phase.scale), sonst wie bisher nach Kurzname; höchstens 1,6
-    let scale = Math.min(1.6, phase?.scale ?? PHASE_SCALE[phase?.short] ?? 1);
-    let base = WEEK[(now.getDay() + 6) % 7];
-    if (phase && phase.key === "reentry") {
-      // erste 2–3 Tage nach dem Rückflug nur locker, danach Umfang Woche für Woche steigern (80 %, 90 %, 100 %)
-      const day = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - phase.start) / DAY);
-      base = day < 3 ? REENTRY_ARRIVAL : REENTRY_WEEK[(now.getDay() + 6) % 7];
-      scale = Math.min(1, 0.8 + 0.1 * Math.floor(day / 7));
-    }
-    let s = { ...base, min: roundMin(base.min * (base.sport === "strength" ? 1 : scale)), detail: fillDetail(base.detail), changed: null };
-    const level = rd ? rd.level : 0;
-    if (level === 1 && s.type === "hard") {
-      s = { ...s, title: s.title.replace("Intervalle", "locker").replace("Ausdauer", "locker"), type: "easy", min: roundMin(s.min * 0.8),
-        detail: s.sport === "swim" ? "Lockeres Schwimmen mit Technikfokus, keine harten Serien." : `Gleiche Sportart, aber nur Zone 2 (${D.zones.power[1][0]}–${D.zones.power[1][1]} W) statt Intervallen.`,
-        changed: "Intensität raus, etwas kürzer" };
-    } else if (level === 1) {
-      s = { ...s, min: roundMin(s.min * 0.85), changed: "etwas kürzer" };
-    } else if (level === 2) {
-      s = { sport: s.sport === "run" ? "bike" : s.sport === "strength" ? "other" : s.sport, title: s.sport === "swim" ? "Lockeres Techniktraining" : s.sport === "strength" ? "Mobility statt Kraft" : "Lockere Regenerationseinheit",
-        min: s.sport === "strength" ? 25 : 40, type: "easy",
-        detail: s.sport === "swim" ? "30–40 min ruhig, nur Technik und Wasserlage." : s.sport === "strength" ? "20–25 min Dehnen, Faszienrolle, ruhige Atmung." : `40 min ganz locker in Zone 1 (unter ${D.zones.hr[1][0]} bpm), lieber Rad als Laufen.`,
-        changed: "deutlich entschärft" };
-    } else if (level === 3) {
-      s = { sport: "other", title: "Ruhetag", min: 20, type: "rest", detail: "Kein Training. Spaziergang, 20 min Mobility, früh schlafen, viel trinken.", changed: "Erholung hat Vorrang" };
-    }
-    s.phase = phase;
-    return s;
+    const day = PL.dayPlan(window.TRAINING.season || null, now);
+    const sessions = PL.adjust(day, rd ? rd.level : 0).map((x) => ({ ...x, detail: PL.fill(x.detail, D.zones) }));
+    return { day, sessions };
   }
 
   const LEVELS = [
@@ -1412,14 +1364,23 @@
         <div class="mini-title"${sg.week ? "" : ' style="margin-top:0"'}>Heute dran</div>
         <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}</ul></div>`;
     } else {
-      const s = suggestion(now, rd), cp = currentPhase(now);
+      const { day, sessions } = suggestion(now, rd), cp = currentPhase(now);
       const left = cp ? Math.ceil((cp.end - now) / DAY / 7) : 0;
-      const rows = [
-        { key: "session", cat: CATS[s.sport] ? s.sport : "other", label: s.type === "rest" ? "Ruhetag" : CATS[s.sport] ? CATS[s.sport].label : "Training",
-          value: s.type === "rest" ? esc(s.title) : `${esc(s.title)} · ${fmtMin(s.min)}`,
-          line: `${s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : "locker"}${s.changed ? ", angepasst" : ""}`,
-          detail: `<p>${esc(s.detail)}</p>${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` },
-      ];
+      const ev = day.event;
+      const rows = sessions.map((s, i) => {
+        const isEvent = s.sport === "event";
+        const label = s.type === "rest" ? (s.title === "Ruhetag" ? "Ruhetag" : "Erholung")
+          : isEvent ? (ev && ev.type === "main" ? "Rennen" : ev && ev.type === "training" ? "Termin" : "Wettkampf")
+          : CATS[s.sport] ? CATS[s.sport].label : "Training";
+        const kind = isEvent ? "heute" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : s.type === "strength" ? "im Gym" : "locker";
+        const note = i === 0 && day.note && day.kind === "plan" ? `<p class="due-note">${esc(day.note)}</p>` : "";
+        return { key: `session${i}`, cat: isEvent ? "activity" : CATS[s.sport] ? s.sport : "other", label,
+          value: s.min != null ? `${esc(s.title)} · ${fmtMin(s.min)}` : esc(s.title),
+          line: [kind, s.when, s.changed ? "angepasst" : ""].filter(Boolean).join(", "),
+          detail: `<p>${esc(s.detail || "")}</p>${note}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` };
+      });
+      if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: "Kein Plan für heute", line: "frei",
+        detail: "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
       if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: `noch ${left} ${left === 1 ? "Woche" : "Wochen"}`,
         detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
       main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}</ul></div>`;
@@ -1427,7 +1388,7 @@
     // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
     const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;
     // Form heute: eine Zeile „Bereitschaft 88 · Bereit ›“; die Einzelwerte stehen im Erholung-Tab
-    const formSub = rd ? [isOld ? `Garmin-Daten vom ${fmtDate(rd.date, { day: "2-digit", month: "2-digit" })}, nicht von heute` : "", rd.notes.length ? `Grund: ${rd.notes.join(", ")}` : ""].filter(Boolean).join(" · ") : "";
+    const formSub = rd ? [isOld ? `Garmin-Daten vom ${fmtDate(rd.date, { day: "2-digit", month: "2-digit" })}, nicht von heute` : "", rd.notes.length ? `Grund: ${rd.notes.join(", ")}` : "", ...(rd.hints || [])].filter(Boolean).join(" · ") : "";
     const formCard = rd
       ? `<div class="card list-card today-form"><ul class="ios-list ic"><li><a class="ios-row" href="#erholung-readiness">${rowIcon("activity")}
           <span class="row-main"><span class="row-title">Bereitschaft</span>${formSub ? `<span class="row-sub">${esc(formSub)}</span>` : ""}</span>
@@ -1460,7 +1421,6 @@
     acts, gymSessions: GYM_VIEW, garminDays: gDays, garminLoads: G_LOADS, today: now, weekStart,
     cfg: { weekly: WCFG, flex: FCFG, gym: GCFG, sinceLast: window.TRAINING.sinceLast || {} },
     equipment: FLEX.active ? loadEquipment() : null,
-    emphasizeLoad: PHASES.some((p) => p.key === "reentry" && p.start < addDays(weekStart, 7) && p.end > weekStart),
   });
   const wkDm = (iso) => fmtDate(parse(iso), { day: "2-digit", month: "2-digit" });
   // Heute: kompakte Karte – Highlight-Zeile und 3 große Werte; Antippen öffnet die ganze Woche (#heute-woche)

@@ -16,35 +16,75 @@ window.TRAINING = {
   },
 
   // Saisonplan als feste Liste: from und to jeweils einschließlich, lückenlos vom Anmeldetag bis zum Renntag.
-  // hours = Stundenziel pro Woche („frei“ = kein Ziel). scale = Faktor für die Dauer im Tagesvorschlag
-  // (höchstens 1,6; null = keiner). travel: true = Reise (Optik wie Flex auf der Zeitleiste).
-  // Namen ohne Länder – das Repo ist öffentlich. Stimmt etwas nicht, zeigt der Tab Plan eine Warnung.
+  // hours = Stundenziel pro Woche („frei“ = kein Ziel). ramp: "up" steigt über die Wochen der Phase von der
+  // unteren zur oberen Zahl, "down" fällt, ohne Angabe (flat) gilt die Mitte. rules: noHard (keine intensiven
+  // Einheiten), arrivalDays (so viele Tage nur „Locker ankommen“), noGym, noBike. travel: true = Reise (Optik
+  // wie Flex auf der Zeitleiste). Namen ohne Länder – das Repo ist öffentlich. Stimmt etwas nicht, zeigt der
+  // Tab Plan eine Warnung. Den Tagesvorschlag rechnet js/plan.js aus week (unten) und diesen Angaben.
   season: {
     phases: [
-      { from: "2026-06-27", to: "2026-09-06", key: "einstieg", name: "Einstieg & Sommer", short: "Einstieg", hours: "6–10 h", scale: 0.9,
+      { from: "2026-06-27", to: "2026-09-06", key: "einstieg", name: "Einstieg & Sommer", short: "Einstieg", hours: "6–10 h",
         focus: ["Anmeldung Ironman Frankfurt ✔", "Lange Ausfahrten & Alpenpässe", "Krafttraining etablieren", "Laufbasis aufbauen"] },
-      { from: "2026-09-07", to: "2026-10-26", key: "base1", name: "Grundlage 1", hours: "8–11 h", scale: 1,
+      { from: "2026-09-07", to: "2026-10-26", key: "base1", name: "Grundlage 1", hours: "8–11 h",
         focus: ["Schwimmtechnik (3×/Woche, Drills, Wasserlage)", "Viel lockere Zone 2 auf Rad & Lauf", "2–3× Krafttraining (Beine, Rumpf)", "FTP- und Laufbasis stabilisieren"] },
-      { from: "2026-10-27", to: "2027-01-11", key: "travel", name: "Reise", hours: "frei", scale: null, travel: true,
+      { from: "2026-10-27", to: "2027-01-11", key: "travel", name: "Reise", hours: "frei", travel: true,
         focus: ["Gym nach Lust", "Ausdauer, wenn es passt", "Kein Soll"] },
-      { from: "2027-01-12", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", scale: 1,
+      { from: "2027-01-12", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", ramp: "up", rules: { noHard: true, arrivalDays: 3 },
         focus: ["Nach dem Rückflug die ersten 2–3 Tage nur locker", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren", "Umfang Woche für Woche steigern"] },
-      { from: "2027-01-25", to: "2027-02-19", key: "base", name: "Grundlage", hours: "12–15 h", scale: 1.3,
+      { from: "2027-01-25", to: "2027-02-19", key: "base", name: "Grundlage", hours: "12–15 h", ramp: "up",
         focus: ["Viel Zone 2 auf Rad (Zwift) und Lauf", "4× Schwimmen", "2–3× Kraft, davon 2 Leg Days", "FTP-Test in der ersten Woche", "Langlauf ersetzt gern eine lockere Einheit"] },
-      { from: "2027-02-20", to: "2027-02-28", key: "camp", name: "Trainingslager", hours: "15–18 h", scale: 1.6,
+      { from: "2027-02-20", to: "2027-02-28", key: "camp", name: "Trainingslager", hours: "15–18 h", rules: { noGym: true },
         focus: ["Lange Fahrten mit echten Watt", "Abschnitte im Ironman-Tempo", "Eine Koppeleinheit"] },
-      { from: "2027-03-01", to: "2027-04-18", key: "build", name: "Aufbau", hours: "17,5–25 h", scale: 1.6,
+      { from: "2027-03-01", to: "2027-04-18", key: "build", name: "Aufbau", hours: "17,5–25 h", ramp: "up",
         focus: ["Umfangreichste Wochen, weil der Mai wegfällt", "Lange Fahrten 4–5 h", "Z2-Marathon im März", "Koppeleinheit alle 1–2 Wochen", "Jede 4. Woche leichter"] },
-      { from: "2027-04-19", to: "2027-04-30", key: "races", name: "Wettkampf", hours: "~10 h", scale: 0.9,
+      { from: "2027-04-19", to: "2027-04-30", key: "races", name: "Wettkampf", hours: "~10 h",
         focus: ["Konstanzer Triathlon (Sa 24.04., Sprint)", "Danach locker bis zur Abreise"] },
-      { from: "2027-05-01", to: "2027-05-31", key: "travel2", name: "Reise (Mai)", hours: "6–10 h", scale: 0.9, travel: true,
+      { from: "2027-05-01", to: "2027-05-31", key: "travel2", name: "Reise (Mai)", hours: "6–10 h", travel: true, rules: { noBike: true },
         focus: ["Erhaltung mit Laufen, Schwimmen, Gym", "Kein Rad eingeplant"] },
-      { from: "2027-06-01", to: "2027-06-13", key: "racespec", name: "Rennspezifisch", hours: "14–16 h", scale: 1.5,
+      { from: "2027-06-01", to: "2027-06-13", key: "racespec", name: "Rennspezifisch", hours: "14–16 h",
         focus: ["Radgefühl zurückholen", "Lange Fahrt im Renntempo", "Koppeleinheit", "Freiwasser mit Neo"] },
-      { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", scale: 0.6,
+      { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", ramp: "down",
         focus: ["Umfang −40–60 %, Intensität kurz halten", "Schlaf, Carb-Loading, Check-in"] },
     ],
-    // Termine – vorerst nur als Daten (angezeigt werden sie später). date null = Datum noch offen.
+    // Erholungswochen (Montag): Wochenziel = factor × Wochenziel der Vorwoche. Sie zählen nicht zur Rampe.
+    deload: { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 },
+    // Wochenvorlage Mo–So für den Tagesvorschlag (js/plan.js). min = Minuten in einer vollen Woche (zusammen 18,8 h),
+    // max = Obergrenze, wenn die Woche hochskaliert wird. type: easy = locker, hard = intensiv, strength = Kraft
+    // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
+    // mindestens 20 min. easy = Titel, wenn die Einheit locker statt intensiv sein soll; when = Tageszeit.
+    // Platzhalter: {ss} Sweet-Spot-Watt, {p2} Watt Zone 2, {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2.
+    week: [
+      { day: "Mo", note: "Puffertag – bei schlechter HRV Lauf 30 min, Leg Day nur Hauptübungen.", sessions: [
+        { sport: "run", title: "Lauf locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2})." },
+        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Ausfallschritte; danach 10 min Mobility." },
+      ] },
+      { day: "Di", sessions: [
+        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m zügig (20 s Pause), 200 m locker." },
+        { sport: "bike", title: "Rad Zone 2", min: 105, max: 180, type: "easy", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." },
+      ] },
+      { day: "Mi", sessions: [
+        { sport: "run", title: "Lauf-Intervalle", min: 60, max: 75, type: "hard", when: "morgens", easy: "Lauf locker", detail: "15 min einlaufen, 4 × 4 min zügig (3 min Trabpause), auslaufen." },
+        { sport: "bike", title: "Rad Zone 2", min: 75, max: 120, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2})." },
+      ] },
+      { day: "Do", sessions: [
+        { sport: "strength", title: "Leg Day leichter", min: 60, type: "strength", detail: "Wie Montag, aber leichter: 1–2 Wiederholungen Reserve, nichts bis zum Versagen." },
+        { sport: "swim", title: "Schwimmen Technik", min: 60, max: 75, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage), 8 × 50 m sauber, ruhige Atmung – kein Tempo." },
+      ] },
+      { day: "Fr", sessions: [
+        { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage." },
+        { sport: "strength", title: "Oberkörper Push/Pull + Core", min: 70, type: "strength", detail: "Drücken und Ziehen im Wechsel (Bankdrücken, Latzug, Rudern, Schulterdrücken), dazu 15 min Core." },
+      ] },
+      { day: "Sa", sessions: [
+        { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
+        { sport: "swim", title: "Technik-Schwimmen", min: 45, max: 60, type: "easy", detail: "Drills und lockere 50er, Fokus Atmung und Wasserlage." },
+      ] },
+      { day: "So", sessions: [
+        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W), darin 3 × 15 min Sweet Spot ({ss} W) mit 5 min locker dazwischen. Verpflegung üben." },
+        { sport: "run", title: "Koppellauf", min: 30, max: 75, type: "easy", detail: "Direkt nach dem Rad locker in Zone 2 ({z2}), kurze schnelle Schritte." },
+      ] },
+    ],
+    // Termine (außer camp): am Tag selbst ist der Termin der Vorschlag, am Tag davor 30 min locker mit
+    // 3 kurzen Steigerungen, die 2 Tage danach Erholung. Angezeigt werden sie später. date null = Datum noch offen.
     events: [
       { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp" },
       { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training" },
@@ -52,6 +92,10 @@ window.TRAINING = {
       { date: "2027-06-27", name: "Ironman Frankfurt", type: "main" },
     ],
   },
+
+  // Bereitschaft (Tagesvorschlag): loadRatioThrottle false = ein hohes Garmin-Belastungsverhältnis (über 1,5)
+  // senkt die Stufe nicht mehr, es steht nur als Hinweis da („im Plan eingeplant“). true = alte Regel.
+  readiness: { loadRatioThrottle: false },
 
   // Reise (früher Flex-Modus): flexibles Training unterwegs. Muss zur Phase „Reise“ oben passen (from/until).
   // Ist active false oder das Datum nach until, verhält sich die Seite wie bisher.
