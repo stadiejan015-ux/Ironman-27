@@ -14,9 +14,16 @@ Diese fünf Pakete kommen vor allen Etappen unten. Je Paket ein Pull Request.
 - [x] **2 · Auf Strava gelöschte Einheiten verschwinden** auch von der Website (bisher blieben sie stehen).
   Das Update holt die letzten 14 Tage und gleicht sie vollständig ab (`--since`). Dazu: Halbmarathon gestrichen,
   die Phase 19.–30.04. heißt „Wettkampf“ (Konstanzer Triathlon). Enthält B2.
-- [ ] **3 · Eigene Wochenvorlage, Soll/Ist je Woche, rote Garmin-Belastung nur als Hinweis statt Drosselung.**
-  Ersetzt den Faktor `scale` im Tagesvorschlag.
-- [ ] **4 · Termine anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon, Ironman).
+- [x] **3 · Eigene Wochenvorlage, Tagesvorschlag je Phase, rote Garmin-Belastung nur als Hinweis statt
+  Drosselung.** `season.week` in `js/data.js`, gerechnet in `js/plan.js`: bis zu zwei Einheiten pro Tag, Dauer
+  passend zum Wochenziel, Regeln je Phase, Erholungswochen, Tage um Termine. Ersetzt den Faktor `scale`. Das Soll je
+  Woche wird schon gerechnet (`weekTargets`), angezeigt wird es in Paket 4. Nachtrag: Erledigtes bekommt einen
+  Haken, langer Wintersport ersetzt offene Einheiten, nach 3 h Wintersport ist der Folgetag locker.
+- [ ] **4 · Termine und Soll/Ist anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon,
+  Ironman; Soll je Woche aus `weekTargets` neben dem Ist). Wintersport (Skitour, Langlauf, Rollski, Schneeschuh;
+  `PL.sportGroup` → `winter`) zählt im Soll/Ist zur Ausdauer insgesamt, als eigene Zeile, nicht bei Schwimmen,
+  Rad oder Lauf. Er bekommt im Kalender und in der Statistik eine eigene Farbe statt „Sonstiges“. Bei den
+  Triathlon-Stunden zählt er weiterhin nicht. Ski alpin und Snowboard sind keine Ausdauer.
 - [ ] **5 · Test-Datum per Link und Abnahme:** die Seite mit einem anderen Datum ansehen können, dann gemeinsame
   Abnahme vor dem 12.01.
 
@@ -91,12 +98,13 @@ betroffenen Tabs.
 
 - **Ziel:** Bereitschaft, Tagesvorschlag und die 4-Wochen-Werte werden reine, getestete Funktionen. Die Etappe C
   braucht genau diese Werte für die Hinweise und für die Zusammenfassung.
-- **Dateien:** neu `js/readiness.js`, neu `js/suggest.js`, neu `js/stats.js`, je eine Testdatei in `tests/`,
+- **Dateien:** neu `js/readiness.js`, neu `js/stats.js`, je eine Testdatei in `tests/`,
   `js/app.js`, `index.html`, `sw.js`.
 - **Umsetzung:**
   1. `readiness()` samt `gAvg` und `gLast` wandert nach `js/readiness.js` und bekommt die Garmin-Tage als
      Eingabe statt globaler Variablen.
-  2. `suggestion()` mit `WEEK`, `REENTRY_WEEK` und `PHASE_SCALE` wandert nach `js/suggest.js`.
+  2. Erledigt mit Paket 3: Die Rechnung des Tagesvorschlags steht schon in `js/plan.js` (mit Test). In
+     `js/app.js` bleibt nur `suggestion()` als kurzer Aufruf; `js/suggest.js` entfällt.
   3. Die Rechnungen aus `kpis()`, `disciplines()` und `raceReady()` wandern nach `js/stats.js`. Dabei werden
      leere Listen abgefangen: „–“ statt „NaN“ (erledigt S9).
   4. `js/app.js` ruft nur noch auf und zeichnet. Die Anzeige bleibt Zeichen für Zeichen gleich.
@@ -305,6 +313,9 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
 
 ### [ ] D1 · Wintersport zählt richtig
 
+- **Hinweis (Nachtrag Paket 3):** Die Regel hat sich geändert und wird mit Paket 4 umgesetzt: Skitour, Langlauf,
+  Rollski und Schneeschuh sind Ausdauer „Wintersport“ (eigene Zeile, eigene Farbe), zählen aber nicht zu den
+  Triathlon-Stunden. Ski alpin und Snowboard sind keine Ausdauer. Gilt vor den Punkten unten.
 - **Ziel:** Langlauf zählt als Ausdauer, Skifahren als Bewegung, beides ohne die Rad- und Laufzahlen zu
   verfälschen.
 - **Dateien:** `js/z2.js`, `js/app/core.js`, `js/flex.js`, `tests/z2.test.js`, `tests/flex.test.js`, `README.md`.

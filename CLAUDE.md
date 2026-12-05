@@ -36,9 +36,10 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 - `js/data.js`: persönliche Einstellungen (Rennen, Saison, Reise, Zonen, Ziele, Schwellen). Von Hand gepflegt.
   Die Saison steht als feste Liste in `season.phases` (Daten einschließlich, lückenlos). `flex` ist die Reise
   (sichtbar „Reise“, im Code „Flex“); `flex.from`/`until` müssen zur Phase „Reise“ passen, `minimum: null` heißt
-  kein Wochen-Minimum.
+  kein Wochen-Minimum. Die Wochenvorlage steht in `season.week` (Mo–So, `min` = Minuten in einer vollen Woche),
+  Erholungswochen in `season.deload`, Regeln je Phase in `ramp`/`rules`; den Tagesvorschlag rechnet `js/plan.js`.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
-  `phases`, `charts`, `metrics`, `native`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
+  `phases`, `plan`, `charts`, `metrics`, `native`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,
   den du brauchst.
 - **Automatisch erzeugt, nie von Hand ändern:** `js/strava-data.js`, `js/garmin-data.js`, `data/*.json`.

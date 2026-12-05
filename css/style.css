@@ -317,6 +317,9 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; margin: 0 0 8px; }   
 .due-detail { padding: 0 0 12px 42px; font-size: 15px; line-height: 20px; color: var(--text-2); }
 .due-detail p { margin: 0 0 6px; }
 .due-detail p:last-child { margin-bottom: 0; }
+/* Heute dran: geplante Einheit schon erledigt (grüner Haken wie in den Häkchenlisten) */
+.due-ok { color: var(--good-ink); font-weight: 600; white-space: nowrap; }
+.due-ok svg { vertical-align: -1px; margin-right: 2px; }
 .due-detail .gym-target { margin: 0; color: var(--text); }
 .due-focus { margin: 0; padding-left: 18px; }
 #equipBtn .row-title { font-weight: 400; }
