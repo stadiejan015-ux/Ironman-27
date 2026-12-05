@@ -142,7 +142,8 @@ Startbildschirm „Heute“ wie in Apple Fitness:
   Ringfarbe, darunter, was tatsächlich noch fehlt.
 - **Heute dran:** Während der Reise zwei kompakte Zeilen für Gym-Split und Ausdauer. Ab dem Wiedereinstieg
   (12.01.2027) eine Zeile je Einheit aus der Wochenvorlage, an Doppeltagen also zwei, darunter die Phase (siehe
-  „Tagesvorschlag“). Antippen klappt die Details auf.
+  „Tagesvorschlag“). Schon Erledigtes steht mit grünem Haken „erledigt“ unten, Offenes rückt nach oben; nach
+  langem Wintersport steht „ersetzt durch Skitour“ (bzw. Langlauf …). Antippen klappt die Details auf.
 - **Vor Ort:** Die Zeile öffnet ein Blatt mit Schaltern für die Ausstattung.
 - **Darunter:** „Zuletzt gemacht“, die kompakte Wochenkarte und eine Zeile „Bereitschaft 88 · Bereit ›“, die die
   Detailansicht öffnet. Ist die Garmin-Belastung hoch, steht darunter „Belastung hoch (Verhältnis 2,00) – im Plan
@@ -396,6 +397,22 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
 - **Garmin-Belastung:** Mit `readiness.loadRatioThrottle: false` (aktuell) senkt ein hohes Belastungsverhältnis
   (über 1,5) die Stufe nicht mehr. Es steht nur als Hinweis in der Zeile „Bereitschaft“. `true` stellt die alte
   Regel wieder her.
+- **Erledigt:** Ist heute schon eine Einheit derselben Sportart da (Strava oder Garmin), mindestens halb so lang
+  wie geplant, steht bei der geplanten Einheit ein grüner Haken „erledigt“ statt des Vorschlags. Bei zwei
+  Einheiten rückt die zweite nach oben. Neu erscheint das nach dem nächsten Daten-Update (Garmin stündlich,
+  Strava zweimal am Tag).
+- **Wintersport:** Skitour, Langlauf, Rollski und Schneeschuh (Strava `BackcountrySki`, `NordicSki`, `RollerSki`,
+  `Snowshoe` und die passenden Garmin-Typen) zählen als Ausdauer „Wintersport“. Ab 90 min an einem Tag gelten
+  alle noch offenen Einheiten als „ersetzt durch Skitour“ (bzw. Langlauf …), nachgeholt wird nichts. Ski alpin
+  und Snowboard (`AlpineSki`, `Snowboard`) ersetzen den Tag erst ab 3 h und zählen nicht als Ausdauer. Nach
+  mindestens 3 h Wintersport ist die harte Einheit am Folgetag locker, bei gleicher Dauer (z. B. „Lange Ausfahrt
+  locker“ ohne Sweet Spot).
+- **Strava und Garmin ohne Doppelte:** Eine Garmin-Einheit zählt nicht extra, wenn Strava dieselbe Einheit hat:
+  Start höchstens 20 min auseinander (dann gilt Stravas Sportart, z. B. Klettern statt Garmins „Krafttraining“)
+  oder gleiche Sportart und Dauer (±60 s) mit bis zu 12 h verschobenem Start (so führt Garmin Zwift-Fahrten).
+  Wintersport-Minuten eines Tages werden danach zusammengezählt.
+- **Schwellen (`season.dayRules`):** `doneShare` 0,5, `winterReplaceMin` 90, `alpineReplaceMin` 180,
+  `winterEasyNextDayMin` 180.
 - **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin und gesamt. Angezeigt
   wird es in einem späteren Schritt (Paket 4).
 
@@ -474,7 +491,7 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `commitDate` | Start der Vorbereitung (Anmeldung, ein Jahr vor dem Rennen) |
 | `goals` | Zielzeiten für Schwimmen, T1, Rad, T2, Laufen |
 | `gym` | Hauptübung je Split, Aliase, Progression, 1RM-Ziele, `perPlace` (leer = alles ortsübergreifend) |
-| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`) und Termine (`events`) |
+| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`), Schwellen für erledigt/Wintersport (`dayRules`) und Termine (`events`) |
 | `readiness` | `loadRatioThrottle`: ob eine hohe Garmin-Belastung die Bereitschaftsstufe senkt (`false` = nur Hinweis) |
 | `flex` | Reise-Zeitraum (`from`, `until`, `label`), Wochen-Minimum (`null` = keins), Zwift-Regel, Split-Rotation und -Erkennung |
 | `sinceLast` | Ampel-Schwellen (Tage) und Mindestdauern für „Zuletzt gemacht“ |

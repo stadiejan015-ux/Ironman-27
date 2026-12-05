@@ -17,9 +17,13 @@ Diese fünf Pakete kommen vor allen Etappen unten. Je Paket ein Pull Request.
 - [x] **3 · Eigene Wochenvorlage, Tagesvorschlag je Phase, rote Garmin-Belastung nur als Hinweis statt
   Drosselung.** `season.week` in `js/data.js`, gerechnet in `js/plan.js`: bis zu zwei Einheiten pro Tag, Dauer
   passend zum Wochenziel, Regeln je Phase, Erholungswochen, Tage um Termine. Ersetzt den Faktor `scale`. Das Soll je
-  Woche wird schon gerechnet (`weekTargets`), angezeigt wird es in Paket 4.
+  Woche wird schon gerechnet (`weekTargets`), angezeigt wird es in Paket 4. Nachtrag: Erledigtes bekommt einen
+  Haken, langer Wintersport ersetzt offene Einheiten, nach 3 h Wintersport ist der Folgetag locker.
 - [ ] **4 · Termine und Soll/Ist anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon,
-  Ironman; Soll je Woche aus `weekTargets` neben dem Ist).
+  Ironman; Soll je Woche aus `weekTargets` neben dem Ist). Wintersport (Skitour, Langlauf, Rollski, Schneeschuh;
+  `PL.sportGroup` → `winter`) zählt im Soll/Ist zur Ausdauer insgesamt, als eigene Zeile, nicht bei Schwimmen,
+  Rad oder Lauf. Er bekommt im Kalender und in der Statistik eine eigene Farbe statt „Sonstiges“. Bei den
+  Triathlon-Stunden zählt er weiterhin nicht. Ski alpin und Snowboard sind keine Ausdauer.
 - [ ] **5 · Test-Datum per Link und Abnahme:** die Seite mit einem anderen Datum ansehen können, dann gemeinsame
   Abnahme vor dem 12.01.
 
@@ -309,6 +313,9 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
 
 ### [ ] D1 · Wintersport zählt richtig
 
+- **Hinweis (Nachtrag Paket 3):** Die Regel hat sich geändert und wird mit Paket 4 umgesetzt: Skitour, Langlauf,
+  Rollski und Schneeschuh sind Ausdauer „Wintersport“ (eigene Zeile, eigene Farbe), zählen aber nicht zu den
+  Triathlon-Stunden. Ski alpin und Snowboard sind keine Ausdauer. Gilt vor den Punkten unten.
 - **Ziel:** Langlauf zählt als Ausdauer, Skifahren als Bewegung, beides ohne die Rad- und Laufzahlen zu
   verfälschen.
 - **Dateien:** `js/z2.js`, `js/app/core.js`, `js/flex.js`, `tests/z2.test.js`, `tests/flex.test.js`, `README.md`.

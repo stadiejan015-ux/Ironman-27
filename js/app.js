@@ -1249,11 +1249,15 @@
 
   /* ---------- Tagesvorschlag (js/plan.js aus season.week in js/data.js) ---------- */
   const fmtMin = (m) => (m >= 90 ? `${hm(m * 60)} h` : `${m} min`);
-  // Plan des Tages (Phase, Termine, Vorlage) und Anpassung an die Bereitschaft – bis zu zwei Einheiten
+  // Einheiten aus Strava und Garmin für „erledigt“ und „ersetzt“ (js/plan.js führt sie ohne Doppelte zusammen)
+  const pad2 = (x) => String(x).padStart(2, "0");
+  const startIso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const PLAN_ACTS = acts.map((a) => ({ start: startIso(a.date), sport: a.sport, sec: a.sec, src: "strava" }))
+    .concat((G_LOADS || []).map((l) => ({ start: l.start, sport: l.type, sec: l.sec, src: "garmin" })));
+  // Plan des Tages (Phase, Termine, Vorlage) mit dem, was heute schon da ist, angepasst an die Bereitschaft
   function suggestion(now, rd) {
-    const day = PL.dayPlan(window.TRAINING.season || null, now);
-    const sessions = PL.adjust(day, rd ? rd.level : 0).map((x) => ({ ...x, detail: PL.fill(x.detail, D.zones) }));
-    return { day, sessions };
+    const r = PL.todayPlan({ season: window.TRAINING.season || null, date: now, level: rd ? rd.level : 0, acts: PLAN_ACTS });
+    return { day: r.day, sessions: r.sessions.map((x) => ({ ...x, detail: PL.fill(x.detail, D.zones) })) };
   }
 
   const LEVELS = [
@@ -1374,7 +1378,15 @@
           : CATS[s.sport] ? CATS[s.sport].label : "Training";
         const kind = isEvent ? "heute" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : s.type === "strength" ? "im Gym" : "locker";
         const note = i === 0 && day.note && day.kind === "plan" ? `<p class="due-note">${esc(day.note)}</p>` : "";
-        return { key: `session${i}`, cat: isEvent ? "activity" : CATS[s.sport] ? s.sport : "other", label,
+        const cat = isEvent ? "activity" : CATS[s.sport] ? s.sport : "other";
+        // schon erledigt (gleiche Sportart, mindestens halb so lang) oder durch Wintersport ersetzt: Haken statt Vorschlag
+        if (s.status === "done") return { key: `session${i}`, cat, label, value: esc(s.title),
+          line: `<span class="due-ok">${CHECK} erledigt</span> · ${esc(s.by.label)} ${fmtMin(s.by.min)}`,
+          detail: `<p>Heute schon ${esc(s.by.label)} ${fmtMin(s.by.min)} – das zählt für „${esc(s.title)}“${s.min != null ? ` (geplant ${fmtMin(s.min)})` : ""}.</p>` };
+        if (s.status === "replaced") return { key: `session${i}`, cat, label, value: esc(s.title),
+          line: `ersetzt durch ${esc(s.by.label)}`,
+          detail: `<p>Heute ${fmtMin(s.by.min)} ${esc(s.by.label)} – das ersetzt „${esc(s.title)}“. Nachgeholt wird nichts.</p>` };
+        return { key: `session${i}`, cat, label,
           value: s.min != null ? `${esc(s.title)} · ${fmtMin(s.min)}` : esc(s.title),
           line: [kind, s.when, s.changed ? "angepasst" : ""].filter(Boolean).join(", "),
           detail: `<p>${esc(s.detail || "")}</p>${note}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` };

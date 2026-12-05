@@ -48,6 +48,12 @@ window.TRAINING = {
     ],
     // Erholungswochen (Montag): Wochenziel = factor × Wochenziel der Vorwoche. Sie zählen nicht zur Rampe.
     deload: { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 },
+    // Heute (js/plan.js, todayPlan): Eine geplante Einheit ist erledigt, wenn heute schon eine Einheit derselben
+    // Sportart da ist (Strava oder Garmin), mindestens doneShare × geplante Dauer. Wintersport (Skitour, Langlauf,
+    // Rollski, Schneeschuh) ab winterReplaceMin Minuten am Tag bzw. Ski alpin/Snowboard ab alpineReplaceMin: alle noch
+    // offenen Einheiten gelten als ersetzt, nachgeholt wird nichts. Ab winterEasyNextDayMin Minuten Wintersport ist
+    // die harte Einheit am Folgetag locker.
+    dayRules: { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 },
     // Wochenvorlage Mo–So für den Tagesvorschlag (js/plan.js). min = Minuten in einer vollen Woche (zusammen 18,8 h),
     // max = Obergrenze, wenn die Woche hochskaliert wird. type: easy = locker, hard = intensiv, strength = Kraft
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,

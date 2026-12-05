@@ -169,4 +169,134 @@ test("Garmin-Belastung: Verhältnis 2,0 ändert die Stufe nicht, steht aber als 
   assert.equal(T.readiness.loadRatioThrottle, false);
 });
 
+// ---------- Nachtrag: erledigt, ersetzt durch Wintersport, Folgetag locker ----------
+// Einheiten wie in der Seite: Strava (Sportart) und Garmin (Typ), Startzeit in Ortszeit, Dauer in Sekunden
+const st = (start, sport, min) => ({ start, sport, sec: Math.round(min * 60), src: "strava" });
+const ga = (start, sport, min) => ({ start, sport, sec: Math.round(min * 60), src: "garmin" });
+const today = (date, acts, level = 0) => PL.todayPlan({ season: SEASON, date, level, acts });
+const brief = (r) => r.sessions.map((s) => [s.title, s.status || null]);
+
+test("Sportarten: Strava und Garmin auf Gruppen abgebildet (Wintersport eigene Gruppe)", () => {
+  const g = (s) => { const x = PL.sportGroup(s); return x ? `${x.group}:${x.label}` : null; };
+  assert.equal(g("BackcountrySki"), "winter:Skitour");
+  assert.equal(g("backcountry_skiing"), "winter:Skitour");
+  assert.equal(g("backcountry_skiing_snowboarding_ws"), "winter:Skitour");
+  assert.equal(g("NordicSki"), "winter:Langlauf");
+  assert.equal(g("cross_country_skiing_ws"), "winter:Langlauf");
+  assert.equal(g("skate_skiing_ws"), "winter:Langlauf");
+  assert.equal(g("RollerSki"), "winter:Rollski");
+  assert.equal(g("Snowshoe"), "winter:Schneeschuh");
+  assert.equal(g("snow_shoe_ws"), "winter:Schneeschuh");
+  assert.equal(g("AlpineSki"), "alpine:Skifahren");
+  assert.equal(g("Snowboard"), "alpine:Snowboard");
+  assert.equal(g("resort_skiing_snowboarding_ws"), "alpine:Skifahren");
+  for (const s of ["Run", "TrailRun", "running", "treadmill_running"]) assert.equal(PL.sportGroup(s).group, "run", s);
+  for (const s of ["Ride", "VirtualRide", "virtual_ride", "indoor_cycling", "road_biking"]) assert.equal(PL.sportGroup(s).group, "bike", s);
+  for (const s of ["Swim", "lap_swimming", "open_water_swimming"]) assert.equal(PL.sportGroup(s).group, "swim", s);
+  for (const s of ["WeightTraining", "strength_training"]) assert.equal(PL.sportGroup(s).group, "strength", s);
+  for (const s of ["Hike", "hiking", "Yoga", "RockClimbing", "", null]) assert.equal(PL.sportGroup(s), null, String(s));
+});
+
+test("Samstag mit 4 h Skitour: Langer Lauf und Technik-Schwimmen „ersetzt“", () => {
+  // 06.02.2027 (Grundlage); dieselbe Tour in Strava und Garmin zählt nur einmal
+  const r = today("2027-02-06", [st("2027-02-06T09:00", "BackcountrySki", 240), ga("2027-02-06T09:00", "backcountry_skiing", 240)]);
+  assert.deepEqual(brief(r), [["Langer Lauf", "replaced"], ["Technik-Schwimmen", "replaced"]]);
+  for (const s of r.sessions) { assert.equal(s.by.label, "Skitour"); assert.equal(s.by.min, 240); }
+  // nachgeholt wird nichts: der Sonntag hat dieselben Minuten wie ohne Skitour
+  const sun = today("2027-02-07", [st("2027-02-06T09:00", "BackcountrySki", 240)]);
+  assert.deepEqual(sun.sessions.map((s) => s.min), day("2027-02-07").sessions.map((s) => s.min));
+});
+
+test("Mittwoch mit 70 min Lauf am Morgen: Intervalle erledigt, Rad am Abend bleibt offen und rückt nach", () => {
+  const plan = day("2027-03-10");
+  const r = today("2027-03-10", [st("2027-03-10T07:10", "Run", 70), ga("2027-03-10T07:10", "running", 70)]);
+  assert.deepEqual(brief(r), [["Rad Zone 2", null], ["Lauf-Intervalle", "done"]]);
+  assert.equal(r.sessions[0].min, plan.sessions[1].min, "Rad unverändert");
+  assert.equal(r.sessions[0].when, "abends");
+  assert.deepEqual(r.sessions[1].by, { label: "Lauf", min: 70 });
+  // mindestens halb so lang wie geplant (Intervalle 55 min → ab 27,5 min)
+  assert.equal(plan.sessions[0].min, 55);
+  assert.equal(today("2027-03-10", [st("2027-03-10T07:10", "Run", 27.5)]).sessions.find((s) => s.title === "Lauf-Intervalle").status, "done");
+  assert.equal(today("2027-03-10", [st("2027-03-10T07:10", "Run", 27.4)]).sessions.find((s) => s.title === "Lauf-Intervalle").status || null, null);
+  // andere Sportart zählt nicht; Garmin allein reicht; Wandern zählt nicht
+  assert.deepEqual(brief(today("2027-03-10", [ga("2027-03-10T18:00", "virtual_ride", 40)])), [["Lauf-Intervalle", null], ["Rad Zone 2", "done"]]);
+  assert.deepEqual(brief(today("2027-03-10", [st("2027-03-10T10:00", "Hike", 180)])), [["Lauf-Intervalle", null], ["Rad Zone 2", null]]);
+  // Einheit von gestern zählt nicht für heute
+  assert.deepEqual(brief(today("2027-03-10", [st("2027-03-09T19:00", "Run", 70)])), [["Lauf-Intervalle", null], ["Rad Zone 2", null]]);
+  // Zwift-Fahrt vom Vorabend, bei Garmin mit späterer Startzeit (nach Mitternacht): zählt nicht für heute
+  const zwift = [st("2027-03-09T19:30", "VirtualRide", 70), { ...ga("2027-03-10T01:30", "virtual_ride", 70), sec: 70 * 60 - 3 }];
+  assert.deepEqual(brief(today("2027-03-10", zwift)), [["Lauf-Intervalle", null], ["Rad Zone 2", null]]);
+  assert.equal(today("2027-03-09", zwift).sessions.find((s) => s.title === "Rad Zone 2").status, "done");
+});
+
+test("Strava und Garmin zusammenführen: gleiche Startzeit = dieselbe Einheit, Stravas Sportart gilt", () => {
+  // Klettern: Garmin „Krafttraining“, Strava „RockClimbing“ zur selben Minute → kein erledigter Leg Day
+  const climb = [st("2027-03-08T09:58", "RockClimbing", 310), ga("2027-03-08T09:58", "strength_training", 310)];
+  assert.deepEqual(PL.mergeActs(climb).map((a) => a.sport), ["RockClimbing"]);
+  assert.equal(today("2027-03-08", climb).sessions.find((s) => s.title === "Leg Day").status || null, null);
+  // Krafttraining nur bei Garmin zählt
+  assert.equal(today("2027-03-08", [ga("2027-03-08T17:00", "strength_training", 60)]).sessions.find((s) => s.title === "Leg Day").status, "done");
+  // bis 20 min Versatz ist es dieselbe Einheit (Laufband 18:37 bei Garmin, 18:55 bei Strava)
+  assert.equal(PL.mergeActs([st("2027-03-09T18:55", "Run", 26), ga("2027-03-09T18:37", "treadmill_running", 31)]).length, 1);
+  // gleiche Dauer, aber 24 h auseinander: zwei Einheiten (kein Zwilling über die Tagesgrenze)
+  const two = [st("2027-03-09T07:00", "Run", 30), ga("2027-03-10T07:00", "treadmill_running", 30)];
+  assert.equal(PL.mergeActs(two).length, 2);
+  assert.equal(today("2027-03-10", two).sessions.find((s) => s.title === "Lauf-Intervalle").status, "done");
+  // jede Strava-Einheit hat höchstens einen Garmin-Zwilling, der nächstgelegene gewinnt
+  const brick = [st("2027-03-07T08:00", "Ride", 240), st("2027-03-07T12:05", "Run", 30),
+    ga("2027-03-07T12:05", "running", 30), ga("2027-03-07T08:00", "road_biking", 239)];
+  assert.deepEqual(PL.mergeActs(brick).map((a) => a.src), ["strava", "strava"]);
+});
+
+test("Sonntag nach 4 h Skitour am Samstag: lange Ausfahrt locker, ohne Sweet Spot, gleiche Dauer", () => {
+  const plan = day("2027-02-07");
+  assert.equal(plan.sessions[0].type, "hard");
+  const r = today("2027-02-07", [st("2027-02-06T09:00", "BackcountrySki", 240)]);
+  const ride = r.sessions[0];
+  assert.equal(ride.title, "Lange Ausfahrt locker");
+  assert.equal(ride.type, "easy");
+  assert.equal(ride.min, plan.sessions[0].min);
+  assert.doesNotMatch(ride.detail, /\{ss\}|3 × 15/);
+  assert.match(ride.changed, /Wintersport/);
+  assert.equal(r.sessions[1].title, "Koppellauf");
+  // Grenze 3 h: 2:59 h ändert nichts, 3 h Langlauf schon; Ski alpin zählt nicht als Ausdauer
+  assert.equal(today("2027-02-07", [st("2027-02-06T09:00", "BackcountrySki", 179)]).sessions[0].type, "hard");
+  assert.equal(today("2027-02-07", [ga("2027-02-06T09:00", "cross_country_skiing_ws", 180)]).sessions[0].type, "easy");
+  assert.equal(today("2027-02-07", [st("2027-02-06T09:00", "AlpineSki", 300)]).sessions[0].type, "hard");
+});
+
+test("Wintersport-Grenzen: ab 90 min ersetzt, Ski alpin ab 3 h, nichts doppelt gezählt", () => {
+  const D = "2027-02-06";
+  assert.deepEqual(brief(today(D, [st(`${D}T09:00`, "NordicSki", 89)])), [["Langer Lauf", null], ["Technik-Schwimmen", null]]);
+  assert.deepEqual(brief(today(D, [st(`${D}T09:00`, "NordicSki", 90)])), [["Langer Lauf", "replaced"], ["Technik-Schwimmen", "replaced"]]);
+  assert.equal(today(D, [st(`${D}T09:00`, "NordicSki", 90)]).sessions[0].by.label, "Langlauf");
+  // zwei Einheiten an einem Tag zählen zusammen
+  assert.equal(today(D, [st(`${D}T09:00`, "NordicSki", 45), st(`${D}T15:00`, "Snowshoe", 45)]).sessions[0].status, "replaced");
+  // dieselbe Einheit in Strava und Garmin (auch mit anderer Startzeit) zählt nur einmal
+  assert.equal(today(D, [st(`${D}T09:00`, "NordicSki", 60), ga(`${D}T15:00`, "cross_country_skiing_ws", 60)]).sessions[0].status || null, null);
+  // Ski alpin: ersetzt erst ab 3 h, Beschriftung „Skifahren“
+  assert.equal(today(D, [st(`${D}T09:00`, "AlpineSki", 179)]).sessions[0].status || null, null);
+  const alp = today(D, [st(`${D}T09:00`, "AlpineSki", 180)]);
+  assert.deepEqual(brief(alp), [["Langer Lauf", "replaced"], ["Technik-Schwimmen", "replaced"]]);
+  assert.equal(alp.sessions[0].by.label, "Skifahren");
+  // schon Erledigtes bleibt erledigt, nur Offenes wird ersetzt
+  const mix = today("2027-03-10", [st("2027-03-10T07:10", "Run", 60), st("2027-03-10T13:00", "BackcountrySki", 120)]);
+  assert.deepEqual(brief(mix), [["Lauf-Intervalle", "done"], ["Rad Zone 2", "replaced"]]);
+});
+
+test("Bereitschaft gilt nur für offene Einheiten; Termine bleiben", () => {
+  const acts = [st("2027-03-10T07:10", "Run", 70)];
+  const l2 = today("2027-03-10", acts, 2);
+  assert.deepEqual(brief(l2), [["Lockere Regenerationseinheit", null], ["Lauf-Intervalle", "done"]]);
+  const l3 = today("2027-03-10", acts, 3);
+  assert.deepEqual(brief(l3), [["Ruhetag", null], ["Lauf-Intervalle", "done"]]);
+  // alles erledigt: kein zusätzlicher Ruhetag
+  const all = today("2027-03-10", [...acts, st("2027-03-10T18:00", "VirtualRide", 70)], 3);
+  assert.deepEqual(brief(all), [["Lauf-Intervalle", "done"], ["Rad Zone 2", "done"]]);
+  // ohne Einheiten genau wie bisher
+  assert.deepEqual(today("2027-03-10", [], 1).sessions, PL.adjust(day("2027-03-10"), 1));
+  // Wettkampftag: Termin bleibt
+  assert.deepEqual(brief(today("2027-04-24", [st("2027-04-24T10:00", "Run", 30)])), [["Konstanzer Triathlon, Sprint", null]]);
+});
+
 console.log(`\n${n} Tests bestanden.`);

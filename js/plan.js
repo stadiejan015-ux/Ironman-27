@@ -20,6 +20,15 @@
  *   fill(text, zones) → Platzhalter {ss} {p2} {z2} {hr2} {hr1} ersetzen
  *   loadCheck({ level, ratio, throttle }) → { level, note, hint } – hohes Garmin-Belastungsverhältnis
  *   templateHours(week) → Stunden der Vorlage je Disziplin
+ *   todayPlan({ season, date, level, acts }) → { day, sessions, winter } – der Plan des Tages mit dem, was schon da ist:
+ *     acts = Einheiten aus Strava und Garmin [{ start: "YYYY-MM-DDTHH:MM", sport, sec, src: "strava" | "garmin" }].
+ *     status "done": heute schon eine Einheit derselben Sportart, mindestens dayRules.doneShare × geplante Dauer.
+ *     status "replaced": Wintersport ab winterReplaceMin (Ski alpin ab alpineReplaceMin) ersetzt alle offenen
+ *     Einheiten, nachgeholt wird nichts. Gestern ab winterEasyNextDayMin Wintersport → harte Einheit heute locker.
+ *     Offene Einheiten stehen vorn (die zweite rückt nach) und werden an die Bereitschaft angepasst.
+ *   mergeActs(acts) → Strava und Garmin ohne Doppelte: Garmin-Einheit fällt weg, wenn Strava sie auch hat
+ *     (Start ±20 min, egal welche Sportart; oder gleiche Gruppe, Dauer ±60 s, Start ±12 h). Stravas Sportart gilt.
+ *   sportGroup(sport) → { group: swim|bike|run|strength|winter|alpine, label } für Strava-Sportarten und Garmin-Typen
  * Datum: "YYYY-MM-DD" oder Date (Ortszeit). Gerechnet wird in ganzen Kalendertagen, unabhängig von der Zeitzone.
  * Läuft im Browser (window.Plan) und in Node (require("./js/plan.js")).
  */
@@ -197,7 +206,7 @@
     if (level === 2) return [{ ...regen(list[0]), changed: "deutlich entschärft" }];
     return list.map((s) => {
       if (s.type === "hard") return { ...easyVersion(s), min: roundMin(s.min * 0.8), changed: "Intensität raus, etwas kürzer" };
-      if (s.min != null && s.type !== "rest") return { ...s, min: roundMin(s.min * 0.85), changed: "etwas kürzer" };
+      if (s.min != null && s.type !== "rest") return { ...s, min: roundMin(s.min * 0.85), changed: [s.changed, "etwas kürzer"].filter(Boolean).join(", ") };
       return s;
     });
   }
@@ -233,5 +242,88 @@
     return t;
   }
 
-  return { dayPlan, weekGoal, weekTargets, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours };
+  // ---------- Was heute schon da ist: erledigt, ersetzt durch Wintersport, Folgetag locker ----------
+  const RULES = { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 };
+  const GROUP_LABEL = { swim: "Schwimmen", bike: "Rad", run: "Lauf", strength: "Kraft" };
+  const STRAVA = {
+    Swim: ["swim"], Run: ["run"], TrailRun: ["run"], VirtualRun: ["run"],
+    Ride: ["bike"], VirtualRide: ["bike"], GravelRide: ["bike"], MountainBikeRide: ["bike"], EBikeRide: ["bike"], EMountainBikeRide: ["bike"],
+    WeightTraining: ["strength"],
+    BackcountrySki: ["winter", "Skitour"], NordicSki: ["winter", "Langlauf"], RollerSki: ["winter", "Rollski"], Snowshoe: ["winter", "Schneeschuh"],
+    AlpineSki: ["alpine", "Skifahren"], Snowboard: ["alpine", "Snowboard"],
+  };
+  // Garmin-Typen (activityType.typeKey), Reihenfolge zählt
+  const GARMIN = [
+    [/backcountry/, "winter", "Skitour"], [/roller_?ski/, "winter", "Rollski"],
+    [/cross_country_ski|skate_ski|nordic_ski/, "winter", "Langlauf"], [/snow_?shoe/, "winter", "Schneeschuh"],
+    [/resort_ski|^skiing|downhill/, "alpine", "Skifahren"], [/snowboard/, "alpine", "Snowboard"],
+    [/swim/, "swim"], [/run/, "run"], [/cycl|bik|virtual_ride/, "bike"], [/strength/, "strength"],
+  ];
+  function sportGroup(sport) {
+    if (!sport) return null;
+    const hit = STRAVA[sport] || (GARMIN.find(([re]) => re.test(String(sport).toLowerCase())) || []).slice(1);
+    return hit && hit[0] ? { group: hit[0], label: hit[1] || GROUP_LABEL[hit[0]] } : null;
+  }
+  const hmin = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} h`;
+  // Strava und Garmin zusammenführen: Eine Garmin-Einheit fällt weg, wenn Strava dieselbe Einheit hat.
+  //   1. Start höchstens 20 min auseinander, egal welche Sportart (Stravas Sportart gilt: Klettern steht bei Garmin
+  //      als Krafttraining, bei Strava als RockClimbing).
+  //   2. Sonst: gleiche Gruppe, Dauer ±60 s, Start höchstens 12 h auseinander (Garmin führt Zwift-Fahrten mit um
+  //      Stunden verschobener Startzeit).
+  // Jede Strava-Einheit hat höchstens einen Zwilling, der zeitlich nächste gewinnt.
+  const minOf = (x) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(x || ""));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : NaN;
+  };
+  function mergeActs(acts) {
+    const list = (acts || []).filter(Boolean)
+      .map((a) => ({ ...a, sec: Number(a.sec) || 0, g: sportGroup(a.sport), n: dn(String(a.start || "").slice(0, 10)), t: minOf(a.start) }))
+      .filter((a) => !isNaN(a.n));
+    const gi = [], si = [];
+    list.forEach((a, i) => (a.src === "garmin" ? gi : si).push(i));
+    const drop = new Set(), taken = new Set(), dt = (a, b) => Math.abs(a.t - b.t);
+    const pair = (ok) => {
+      const cand = [];
+      for (const i of gi) if (!drop.has(i)) for (const j of si) if (!taken.has(j) && ok(list[i], list[j])) cand.push([dt(list[i], list[j]), i, j]);
+      cand.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+      for (const [, i, j] of cand) if (!drop.has(i) && !taken.has(j)) { drop.add(i); taken.add(j); }
+    };
+    pair((a, b) => dt(a, b) <= 20);
+    pair((a, b) => !!(a.g && b.g) && a.g.group === b.g.group && dt(a, b) <= 720 && Math.abs(a.sec - b.sec) <= 60);
+    return list.filter((_, i) => !drop.has(i));
+  }
+  const actsOn = (list, n) => list.filter((a) => a.n === n && a.g);
+  // Minuten einer Gruppe an einem Tag (nach dem Zusammenführen), Beschriftung der längsten Einheit
+  function groupDay(list, group) {
+    let sec = 0, best = null;
+    for (const a of list) if (a.g.group === group) { sec += a.sec; if (!best || a.sec > best.sec) best = a; }
+    return { sec, min: Math.round(sec / 60), label: best ? best.g.label : null };
+  }
+
+  function todayPlan({ season, date, level = 0, acts = [] } = {}) {
+    const R = { ...RULES, ...((season && season.dayRules) || {}) };
+    const n = dn(date), day = dayPlan(season, date);
+    const all = mergeActs(acts), now = actsOn(all, n), prev = groupDay(actsOn(all, n - 1), "winter");
+    let sessions = day.sessions.map((s) => ({ ...s }));
+    if (day.kind === "plan" && prev.sec >= R.winterEasyNextDayMin * 60) {
+      sessions = sessions.map((s) => (s.type === "hard"
+        ? { ...easyVersion(s), changed: `locker nach ${hmin(prev.min)} Wintersport gestern (${prev.label})` } : s));
+    }
+    const closed = new Map(), used = new Set();
+    sessions.forEach((s, i) => {      // erledigt: längste passende Einheit derselben Sportart
+      if (s.min == null || !GROUP_LABEL[s.sport]) return;
+      let k = -1;
+      now.forEach((a, j) => { if (!used.has(j) && a.g.group === s.sport && a.sec >= s.min * 60 * R.doneShare && (k < 0 || a.sec > now[k].sec)) k = j; });
+      if (k >= 0) { used.add(k); closed.set(i, { ...s, status: "done", by: { label: GROUP_LABEL[s.sport], min: Math.round(now[k].sec / 60) } }); }
+    });
+    const w = groupDay(now, "winter"), al = groupDay(now, "alpine");
+    const rep = w.sec >= R.winterReplaceMin * 60 ? w : al.sec >= R.alpineReplaceMin * 60 ? al : null;
+    if (rep && day.kind !== "event") sessions.forEach((s, i) => {
+      if (!closed.has(i) && s.min != null) closed.set(i, { ...s, status: "replaced", by: { label: rep.label, min: rep.min } });
+    });
+    const open = adjust({ ...day, sessions: sessions.filter((_, i) => !closed.has(i)) }, level);
+    return { day, sessions: open.concat(sessions.map((_, i) => closed.get(i)).filter(Boolean)), winter: { today: w, alpine: al, yesterday: prev } };
+  }
+
+  return { dayPlan, weekGoal, weekTargets, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs };
 });
