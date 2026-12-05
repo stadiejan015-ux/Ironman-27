@@ -38,6 +38,10 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   (sichtbar „Reise“, im Code „Flex“); `flex.from`/`until` müssen zur Phase „Reise“ passen, `minimum: null` heißt
   kein Wochen-Minimum. Die Wochenvorlage steht in `season.week` (Mo–So, `min` = Minuten in einer vollen Woche),
   Erholungswochen in `season.deload`, Regeln je Phase in `ramp`/`rules`; den Tagesvorschlag rechnet `js/plan.js`.
+  Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten), ein Soll gibt es
+  erst ab `season.weekFrom`. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`.
+- Kategorien: `swim`, `bike`, `run`, `strength`, `winter` (Wintersport, erkannt über `Plan.sportGroup`), `other`.
+  Wintersport zählt in „Gesamt“, nie in den Triathlon-Stunden; Ski alpin und Snowboard sind keine Ausdauer.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
   `phases`, `plan`, `charts`, `metrics`, `native`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,

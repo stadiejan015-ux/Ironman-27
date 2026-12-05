@@ -46,6 +46,8 @@ window.TRAINING = {
       { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", ramp: "down",
         focus: ["Umfang −40–60 %, Intensität kurz halten", "Schlaf, Carb-Loading, Check-in"] },
     ],
+    // Ab diesem Tag gibt es die Wochenvorlage (Soll/Ist, Tagesvorschlag). Davor kein Soll, auch nicht rückwirkend.
+    weekFrom: "2027-01-12",
     // Erholungswochen (Montag): Wochenziel = factor × Wochenziel der Vorwoche. Sie zählen nicht zur Rampe.
     deload: { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 },
     // Heute (js/plan.js, todayPlan): Eine geplante Einheit ist erledigt, wenn heute schon eine Einheit derselben
@@ -86,16 +88,18 @@ window.TRAINING = {
       ] },
       { day: "So", sessions: [
         { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W), darin 3 × 15 min Sweet Spot ({ss} W) mit 5 min locker dazwischen. Verpflegung üben." },
-        { sport: "run", title: "Koppellauf", min: 30, max: 75, type: "easy", detail: "Direkt nach dem Rad locker in Zone 2 ({z2}), kurze schnelle Schritte." },
+        { sport: "run", title: "Koppellauf", min: 30, max: 75, type: "easy", brick: true, detail: "Direkt nach dem Rad locker in Zone 2 ({z2}), kurze schnelle Schritte." },
       ] },
     ],
     // Termine (außer camp): am Tag selbst ist der Termin der Vorschlag, am Tag davor 30 min locker mit
-    // 3 kurzen Steigerungen, die 2 Tage danach Erholung. Angezeigt werden sie später. date null = Datum noch offen.
+    // 3 kurzen Steigerungen, die 2 Tage danach Erholung. date null = Datum noch offen (zählt nirgends, steht in der
+    // Liste als „Datum offen“). durationH = Dauer in Stunden, zählt ins Soll des Tages; "goals" = Summe der
+    // Zielzeiten unten (wie „Ziel vs. Prognose“). Der Heute-Kopf zählt die Tage bis zum nächsten Termin.
     events: [
       { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp" },
-      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training" },
-      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race" },
-      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main" },
+      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training", durationH: 4 },
+      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25 },
+      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals" },
     ],
   },
 

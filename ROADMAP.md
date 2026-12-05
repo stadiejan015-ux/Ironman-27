@@ -19,13 +19,17 @@ Diese fünf Pakete kommen vor allen Etappen unten. Je Paket ein Pull Request.
   passend zum Wochenziel, Regeln je Phase, Erholungswochen, Tage um Termine. Ersetzt den Faktor `scale`. Das Soll je
   Woche wird schon gerechnet (`weekTargets`), angezeigt wird es in Paket 4. Nachtrag: Erledigtes bekommt einen
   Haken, langer Wintersport ersetzt offene Einheiten, nach 3 h Wintersport ist der Folgetag locker.
-- [ ] **4 · Termine und Soll/Ist anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon,
-  Ironman; Soll je Woche aus `weekTargets` neben dem Ist). Wintersport (Skitour, Langlauf, Rollski, Schneeschuh;
-  `PL.sportGroup` → `winter`) zählt im Soll/Ist zur Ausdauer insgesamt, als eigene Zeile, nicht bei Schwimmen,
-  Rad oder Lauf. Er bekommt im Kalender und in der Statistik eine eigene Farbe statt „Sonstiges“. Bei den
-  Triathlon-Stunden zählt er weiterhin nicht. Ski alpin und Snowboard sind keine Ausdauer.
+- [x] **4 · Termine und Soll/Ist anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon,
+  Ironman; Soll je Woche aus `weekTargets` neben dem Ist). Heute-Kopf „Noch X Tage bis … · Y bis Frankfurt“,
+  Termine auf der Zeitleiste und als Liste im Tab Plan. Wochenkarte „Ist / Soll“, im Wochenblatt je Disziplin ein
+  Balken mit Strich „Soll bis heute“. Termine haben eine Dauer (`durationH`, Ironman = Summe der Zielzeiten), ein
+  Soll gibt es erst ab 12.01.2027 (`season.weekFrom`), ohne Rad wird der Koppellauf zu „Lauf locker“. Wintersport
+  ist eine eigene Kategorie (Lila) in Kalender, Wochenumfang, Aktivitäten und Belastung; im Soll/Ist zählt er zur
+  Ausdauer gesamt, nie zu Schwimmen, Rad oder Lauf, und nie zu den Triathlon-Stunden. Ski alpin und Snowboard
+  stehen dort mit, sind aber keine Ausdauer.
 - [ ] **5 · Test-Datum per Link und Abnahme:** die Seite mit einem anderen Datum ansehen können, dann gemeinsame
-  Abnahme vor dem 12.01.
+  Abnahme vor dem 12.01. Beim Test-Datum alte Garmin-Werte nicht für die Bereitschaft nutzen (sonst steht überall
+  „angepasst“).
 
 ## Deine Saison und was bis wann stehen muss
 
@@ -313,9 +317,10 @@ Das ist der Kern für den Start des strukturierten Trainings am 11.01.
 
 ### [ ] D1 · Wintersport zählt richtig
 
-- **Hinweis (Nachtrag Paket 3):** Die Regel hat sich geändert und wird mit Paket 4 umgesetzt: Skitour, Langlauf,
-  Rollski und Schneeschuh sind Ausdauer „Wintersport“ (eigene Zeile, eigene Farbe), zählen aber nicht zu den
-  Triathlon-Stunden. Ski alpin und Snowboard sind keine Ausdauer. Gilt vor den Punkten unten.
+- **Hinweis (Nachtrag Paket 3, umgesetzt mit Paket 4):** Skitour, Langlauf, Rollski und Schneeschuh sind Ausdauer
+  „Wintersport“ (eigene Zeile im Ist/Soll, eigene Farbe), zählen aber nicht zu den Triathlon-Stunden. Ski alpin und
+  Snowboard sind keine Ausdauer. Gilt vor den Punkten unten. Noch offen: ob Langlauf im Wochen-Minimum der Reise
+  (`js/flex.js`) als Ausdauer zählt.
 - **Ziel:** Langlauf zählt als Ausdauer, Skifahren als Bewegung, beides ohne die Rad- und Laufzahlen zu
   verfälschen.
 - **Dateien:** `js/z2.js`, `js/app/core.js`, `js/flex.js`, `tests/z2.test.js`, `tests/flex.test.js`, `README.md`.

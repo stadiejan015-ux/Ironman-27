@@ -180,12 +180,36 @@ test("Belastung: Summe Mo–So, Vergleich mit der Vorwoche, Aufteilung nach Ausd
   assert.equal(s.load.sum, 412);
   assert.equal(s.load.prevSum, 356);
   assert.equal(s.load.diffPct, 16);
-  assert.deepEqual(s.load.byCat, { strength: 30, endurance: 342, other: 40 });
+  assert.deepEqual(s.load.byCat, { strength: 30, endurance: 342, winter: 0, other: 40 });
   assert.equal(s.load.n, 4);
   // Wochenreihe fürs Diagramm: 8 Wochen, neueste zuerst; Zielwoche = Index 1
   assert.equal(s.load.weeks.length, 8); assert.equal(s.load.index, 1);
   assert.equal(s.load.weeks[1].monday, "2026-11-02"); assert.equal(Math.round(s.load.weeks[1].total), 412);
   assert.equal(s.load.weeks[0].total, 999);
+});
+
+test("Wintersport: eigene Kategorie in Sportarten und Belastung (Ski alpin wird dort mit angezeigt)", () => {
+  const acts = [act("2026-11-02T18:00", "run", "Lauf", 45),
+    act("2026-11-07T09:00", "winter", "Skitour", 240, "BackcountrySki"),
+    act("2026-11-08T09:00", "winter", "Piste", 180, "AlpineSki"),       // App: cat("AlpineSki") = winter
+    act("2026-11-04T10:00", "other", "Klettern", 120, "RockClimbing")];
+  const garminLoads = [
+    gl("2026-11-02T18:01", "running", 80),
+    gl("2026-11-07T09:02", "backcountry_skiing", 210),          // zu Strava zugeordnet → Wintersport
+    gl("2026-11-05T09:00", "cross_country_skiing_ws", 90),      // nur Garmin: Langlauf → Wintersport
+    gl("2026-11-06T09:00", "skate_skiing_ws", 60),              // nur Garmin: Skating → Wintersport
+    gl("2026-11-08T09:01", "resort_skiing_snowboarding_ws", 50), // Ski alpin → Wintersport (keine Ausdauer)
+    gl("2026-11-09T09:00", "resort_skiing_snowboarding_ws", 70), // nur Garmin, nächste Woche
+    gl("2026-11-03T09:00", "snowboarding", 20),                  // nur Garmin → Wintersport
+    gl("2026-11-04T10:02", "strength_training", 40),             // Klettern → Sonstiges
+  ];
+  const s = sum({ acts, garminLoads, today: d("2026-11-10T12:00"), weekStart: d("2026-11-02T00:00") });
+  assert.deepEqual(s.sports.map((x) => [x.cat, x.count, x.sec / 60]), [["run", 1, 45], ["winter", 2, 420], ["other", 1, 120]]);
+  assert.deepEqual(s.load.byCat, { strength: 0, endurance: 80, winter: 430, other: 40 });
+  assert.equal(s.load.sum, 550);
+  assert.deepEqual(W.LOAD_CATS, ["strength", "endurance", "winter", "other"]);
+  const wk = s.load.weeks[1];
+  assert.equal(wk.winter, 430); assert.equal(wk.total, 550); assert.equal(s.load.weeks[0].winter, 70);
 });
 
 test("Belastung: Einheiten ohne Garmin-Wert werden gezählt, nicht geschätzt", () => {
