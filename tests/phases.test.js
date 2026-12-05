@@ -93,4 +93,113 @@ test("„Aktuelle Phase“ vor, während und nach Flex", () => {
   assert.equal(P.currentPhase(r.phases, d("2026-06-01")), null);
 });
 
+
+/* ---------- Saison als feste Liste (season.phases in js/data.js) ---------- */
+const fs = require("node:fs"), path = require("node:path");
+const TRAINING = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(__dirname, "../js/data.js"), "utf8"))(w); return w.TRAINING; })();
+const SEASON = TRAINING.season;
+const fromData = () => P.buildPhases({ race: TRAINING.race.date, planStart: TRAINING.commitDate, flex: TRAINING.flex, plan: TRAINING.plan, season: SEASON });
+const nextDay = (s) => ymd(new Date(d(s).getFullYear(), d(s).getMonth(), d(s).getDate() + 1));
+
+test("Saison aus data.js: lückenlos, ohne Überschneidung, vom Anmeldetag bis zum Renntag", () => {
+  assert.ok(SEASON && Array.isArray(SEASON.phases) && SEASON.phases.length === 11, "season.phases fehlt");
+  const list = SEASON.phases;
+  assert.equal(list[0].from, TRAINING.commitDate);
+  assert.equal(list[list.length - 1].to, TRAINING.race.date);
+  for (let i = 1; i < list.length; i++) assert.equal(list[i].from, nextDay(list[i - 1].to), `Lücke/Überschneidung vor ${list[i].name}`);
+  const r = fromData();
+  assert.equal(r.warning, null);
+  contiguous(r);
+  assert.equal(r.phases.length, 11);
+});
+
+test("Saison aus der Liste: Daten genau so, ohne Montags-Raster", () => {
+  assert.deepEqual(table(fromData()), [
+    "Einstieg 2026-06-27–2026-09-06", "Grundlage 1 2026-09-07–2026-10-26", "Reise 2026-10-27–2027-01-11",
+    "Wiedereinstieg 2027-01-12–2027-01-24", "Grundlage 2027-01-25–2027-02-19", "Trainingslager 2027-02-20–2027-02-28",
+    "Aufbau 2027-03-01–2027-04-18", "Wettkämpfe 2027-04-19–2027-04-30", "Reise (Mai) 2027-05-01–2027-05-31",
+    "Rennspezifisch 2027-06-01–2027-06-13", "Taper & Rennen 2027-06-14–2027-06-27",
+  ]);
+  const re = fromData().phases.find((p) => p.key === "reentry");
+  assert.equal(re.start.getDay(), 2);   // Dienstag 12.01. – kein Montags-Raster
+});
+
+test("„Aktuelle Phase“ aus der Liste", () => {
+  const ps = fromData().phases;
+  const cur = (s) => (P.currentPhase(ps, d(s)) || {}).short;
+  assert.equal(cur("2026-12-05"), "Reise");
+  assert.equal(cur("2027-01-11"), "Reise");
+  assert.equal(cur("2027-01-12"), "Wiedereinstieg");
+  assert.equal(cur("2027-02-22"), "Trainingslager");
+  assert.equal(cur("2027-03-15"), "Aufbau");
+  assert.equal(cur("2027-04-24"), "Wettkämpfe");
+  assert.equal(cur("2027-05-10"), "Reise (Mai)");
+  assert.equal(cur("2027-06-27"), "Taper & Rennen");
+  assert.equal(P.currentPhase(ps, d("2027-06-28")), null);
+  // Uhrzeit spielt keine Rolle: 11.01. kurz vor Mitternacht noch Reise, 12.01. kurz nach Mitternacht Wiedereinstieg
+  assert.equal(P.currentPhase(ps, new Date(2027, 0, 11, 23, 59)).short, "Reise");
+  assert.equal(P.currentPhase(ps, new Date(2027, 0, 12, 0, 1)).short, "Wiedereinstieg");
+});
+
+test("Reise-Phasen: Flex-Optik, kein Faktor; flex.until passt zum Ende der Reise", () => {
+  const ps = fromData().phases;
+  assert.deepEqual(ps.filter((p) => p.flex).map((p) => p.short), ["Reise", "Reise (Mai)"]);
+  const travel = SEASON.phases.find((p) => p.name === "Reise");
+  assert.equal(TRAINING.flex.until, travel.to);
+  assert.equal(TRAINING.flex.from, travel.from);
+  assert.equal(TRAINING.flex.label, "Reise");
+  assert.equal(TRAINING.flex.minimum, null);
+  assert.equal(ps.find((p) => p.short === "Reise").scale, null);
+  ps.filter((p) => p.short !== "Reise").forEach((p) => assert.ok(p.scale > 0 && p.scale <= 1.6, `${p.short}: scale ${p.scale}`));
+  assert.deepEqual(ps.map((p) => p.hours), ["6–10 h", "8–11 h", "frei", "10–12 h", "12–15 h", "15–18 h", "17,5–25 h", "~10 h", "6–10 h", "14–16 h", "6–9 h"]);
+  assert.deepEqual(ps.map((p) => p.scale), [0.9, 1, null, 1, 1.3, 1.6, 1.6, 0.9, 0.9, 1.5, 0.6]);
+});
+
+test("Fokuspunkte: Einstieg, Grundlage 1, Taper wie bisher; Wiedereinstieg mit 3–4× Schwimmen", () => {
+  const ps = fromData().phases, by = (k) => ps.find((p) => p.key === k);
+  const base = Object.fromEntries(P.BASE.map((b) => [b.key, b.focus]));
+  assert.deepEqual(by("einstieg").focus, base.einstieg);
+  assert.deepEqual(by("base1").focus, base.base1);
+  assert.deepEqual(by("taper").focus, base.taper);
+  assert.deepEqual(by("reentry").focus, P.REENTRY.focus.map((f) => (f === "3× Schwimmtechnik pro Woche" ? "3–4× Schwimmen, Technik" : f)));
+  ps.forEach((p) => assert.ok(p.focus.length > 0, `${p.short} ohne Fokus`));
+  // keine Ländernamen (Repo ist öffentlich)
+  const text = JSON.stringify(SEASON);
+  for (const land of ["Thailand", "Bali", "Indonesien", "Malaysia", "Vietnam", "Mallorca", "Spanien"]) assert.ok(!text.includes(land), land);
+});
+
+test("Termine in season.events (nur Daten)", () => {
+  const ev = SEASON.events;
+  assert.ok(Array.isArray(ev) && ev.length === 5);
+  assert.deepEqual(ev.map((e) => e.type), ["camp", "training", "race", "race", "main"]);
+  assert.deepEqual(ev.map((e) => e.date), ["2027-02-20", null, "2027-04-24", "2027-04-25", "2027-06-27"]);
+  assert.equal(ev[0].to, "2027-02-27");
+});
+
+test("Kaputte Liste: Warnung statt stillem Fehler", () => {
+  const ok = SEASON.phases;
+  const build = (phases) => P.buildPhases({ race: RACE, planStart: START, season: { phases } });
+  // Lücke: ein Tag fehlt zwischen Grundlage 1 und Reise
+  const gap = build(ok.map((p) => (p.name === "Reise" ? { ...p, from: "2026-10-28" } : p)));
+  assert.ok(gap.warning, "keine Warnung bei Lücke");
+  assert.match(gap.warning.text, /Lücke/);
+  assert.match(gap.warning.text, /Grundlage 1/);
+  assert.equal(P.currentPhase(gap.phases, d("2026-10-27")), null);
+  // Überschneidung
+  const over = build(ok.map((p) => (p.name === "Trainingslager" ? { ...p, from: "2027-02-18" } : p)));
+  assert.match(over.warning.text, /überschne/i);
+  // unsortiert: Warnung, angezeigt wird trotzdem chronologisch
+  const shuffled = ok.slice(); [shuffled[3], shuffled[4]] = [shuffled[4], shuffled[3]];
+  const uns = build(shuffled);
+  assert.match(uns.warning.text, /Reihenfolge/);
+  assert.deepEqual(table(uns), table(build(ok)));
+  // Beginn/Ende passen nicht zum Anmelde- bzw. Renntag, Datum kaputt
+  assert.match(build(ok.slice(1)).warning.text, /Anmeldetag/);
+  assert.match(build(ok.slice(0, -1)).warning.text, /Renntag/);
+  assert.match(build(ok.map((p, i) => (i === 2 ? { ...p, to: "2026-10-01" } : p))).warning.text, /Datum/);
+  // ohne season (oder leere Liste) wie bisher
+  assert.deepEqual(table(P.buildPhases({ race: RACE, planStart: START, flex: FLEX, season: null })), table(P.buildPhases({ race: RACE, planStart: START, flex: FLEX })));
+  assert.deepEqual(table(P.buildPhases({ race: RACE, planStart: START, season: { phases: [] } })), table(P.buildPhases({ race: RACE, planStart: START })));
+});
+
 console.log(`\n${n} Tests bestanden.`);

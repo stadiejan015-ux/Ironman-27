@@ -5,6 +5,20 @@ Stand: 14.11.2026. Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prü
 Die App soll drei Dinge können: alle Daten aus Strava und Garmin im Überblick zeigen, deinen Trainingsstand
 ehrlich einordnen und eine realistische Zielzeit nennen. Ohne KI-Coach und ohne laufende Kosten.
 
+## Reihenfolge bis 12.01.2027 (Landung)
+
+Diese fünf Pakete kommen vor allen Etappen unten. Je Paket ein Pull Request.
+
+- [x] **1 · Saison als feste Liste:** Phasen stehen in `js/data.js` (`season.phases`), „Reise“ bis 11.01. ohne
+  Wochen-Minimum, ab 12.01. zeigen Heute und Plan die richtige Phase mit Stundenziel.
+- [ ] **2 · Auf Strava gelöschte Einheiten verschwinden** auch von der Website (bisher bleiben sie stehen).
+- [ ] **3 · Eigene Wochenvorlage, Soll/Ist je Woche, rote Garmin-Belastung nur als Hinweis statt Drosselung.**
+  Ersetzt den Faktor `scale` im Tagesvorschlag.
+- [ ] **4 · Termine anzeigen** (`season.events`: Trainingslager, Marathon, Konstanzer Triathlon, Halbmarathon,
+  Ironman).
+- [ ] **5 · Test-Datum per Link und Abnahme:** die Seite mit einem anderen Datum ansehen können, dann gemeinsame
+  Abnahme vor dem 12.01.
+
 ## Deine Saison und was bis wann stehen muss
 
 | Zeitraum | Was bei dir ansteht | Was die App bis dahin können muss | Etappe |

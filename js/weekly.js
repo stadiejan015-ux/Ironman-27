@@ -9,7 +9,7 @@
  * Nutzt die vorhandenen Bausteine statt eigener Logik:
  *   Calendar.buildCalendar  – Wochenraster Mo–So, Stunden, Einheiten, Flex-Wochen
  *   Gym.splitCounts / exerciseHistory – Splits und PRs der Hauptübungen
- *   Flex.mergeActs / weekMinimum / lastWhere / flexState / SINCE_DEFAULTS – Minimum, Schwimmen, Flex
+ *   Flex.mergeActs / weekMinimum / lastWhere / flexState / SINCE_DEFAULTS – Minimum, Schwimmen, Reise (Flex)
  * cfg = { weekly, flex, gym, sinceLast } (aus js/data.js)
  * Läuft im Browser (window.Weekly) und in Node (require("./js/weekly.js")).
  */
@@ -134,13 +134,11 @@
     const avg4Sec = prevSecs.length === 4 && prevSecs.some(Boolean) ? avg(prevSecs) : null;
     const totalDiffPct = avg4Sec ? Math.round((week.totalSec / avg4Sec - 1) * 100) : null;
 
-    // Wochen-Minimum (gibt es nur im Flex-Zeitraum)
+    // Wochen-Minimum (gibt es nur im Flex-Zeitraum und nur, wenn flex.minimum nicht null ist)
     const merged = Flex.mergeActs(acts, gymSessions);
     let minimum = null;
-    if (week.flex) {
-      const wm = Flex.weekMinimum(merged, mon, flexCfg);
-      minimum = { ok: wm.ok, items: wm.items, missing: wm.items.filter((x) => !x.ok).map((x) => `${x.need - x.have}× ${MIN_NAMES[x.key] || x.key}`) };
-    }
+    const wm = week.flex ? Flex.weekMinimum(merged, mon, flexCfg) : null;
+    if (wm) minimum = { ok: wm.ok, items: wm.items, missing: wm.items.filter((x) => !x.ok).map((x) => `${x.need - x.have}× ${MIN_NAMES[x.key] || x.key}`) };
 
     // Erholung (Garmin): Wochenschnitt vs. Vorwoche
     const prevMonIso = ymd(addDays(mon, -7)), prevSunIso = ymd(addDays(mon, -1));
@@ -194,7 +192,7 @@
     }
     if (load && load.avg4 && load.sum != null && load.sum > c.loadFactor * load.avg4) {
       // im Wiedereinstieg nach Flex besonders sichtbar: ganz oben und hervorgehoben
-      if (emphasizeLoad) hints.unshift({ key: "load", strong: true, text: "Belastung deutlich gestiegen. Umfang langsam aufbauen – gerade im Wiedereinstieg nach der Flex-Phase." });
+      if (emphasizeLoad) hints.unshift({ key: "load", strong: true, text: "Belastung deutlich gestiegen. Umfang langsam aufbauen – gerade im Wiedereinstieg nach der Reise." });
       else hints.push({ key: "load", text: "Belastung deutlich gestiegen. Umfang langsam aufbauen." });
     }
     if (stagnant.length) {
@@ -211,8 +209,8 @@
     }
     if (week.flex && flexCfg.until) {
       const left = Math.ceil(Math.round((parseDay(flexCfg.until) - sun) / DAY) / 7);
-      if (left > 0) hints.push({ key: "flex", text: `Noch ${left} ${left === 1 ? "Woche" : "Wochen"} bis zum Ende der Flex-Phase.` });
-      else hints.push({ key: "flex", text: "Letzte Woche der Flex-Phase." });
+      if (left > 0) hints.push({ key: "flex", text: `Noch ${left} ${left === 1 ? "Woche" : "Wochen"} bis zum Ende der Reise.` });
+      else hints.push({ key: "flex", text: "Letzte Woche der Reise." });
     }
 
     return {

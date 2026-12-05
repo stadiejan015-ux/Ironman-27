@@ -205,4 +205,36 @@ test("Wochen-Minimum ohne Schwimmen (swim: 0) und mit kürzerer Mindestdauer", (
   assert.equal(F.minimumRest(F.weekMinimum(week.slice(0, 4), d("2026-11-06T12:00"), cfg)), "2× lockere Ausdauer");
 });
 
+
+test("Reise ohne Minimum (minimum: null): kein Wochen-Minimum, kein Minimum-Satz im Vorschlag", () => {
+  const travel = { ...cfg, label: "Reise", minimum: null };
+  const week = [act("2026-11-02T08:00", "strength", "Push"), act("2026-11-03T08:00", "run", "Lauf", 45)];
+  assert.equal(F.weekMinimum(week, d("2026-11-05T12:00"), travel), null);
+  assert.equal(F.hasMinimum(travel), false);
+  assert.equal(F.hasMinimum(cfg), true);
+  assert.equal(F.hasMinimum({ ...cfg, minimum: undefined }), true);   // Schlüssel fehlt: Standard-Minimum wie bisher
+  // nur sichtbare Texte prüfen (title, detail, notes) – nicht Feldnamen wie forMinimum
+  const noMin = (o) => JSON.stringify(o, (k, v) => (k === "forMinimum" ? undefined : v)).match(/[Mm]inimum/);
+  // Ausdauer offen
+  const open = F.suggestFlex({ now: d("2026-11-05T08:00"), acts: week, equipment: ["gym", "pool", "runOutside"], level: 0, cfg: travel, zones });
+  assert.equal(open.week, null);
+  assert.equal(open.endurance.forMinimum, false);
+  assert.equal(open.gym.title, "Pull");
+  assert.equal(noMin({ gym: open.gym, endurance: open.endurance, notes: open.notes }), null);
+  // Ausdauer erledigt (lang und kurz)
+  const done = F.suggestFlex({ now: d("2026-11-03T20:00"), acts: week, equipment: ["treadmill"], level: 0, cfg: travel, zones });
+  assert.equal(done.endurance.done, true);
+  assert.equal(noMin(done.endurance), null);
+  const short = F.suggestFlex({ now: d("2026-11-03T20:00"), acts: [act("2026-11-03T08:00", "run", "kurz", 10)], equipment: ["treadmill"], level: 0, cfg: travel, zones });
+  assert.equal(noMin(short.endurance), null);
+  // Standard-Label heißt Reise
+  assert.equal(F.flexState({ ...cfg, label: undefined }, d("2026-11-05T10:00")).label, "Reise");
+});
+
+test("Zuletzt gemacht während der Reise: lange Einheiten nur Info, Hinweis ohne „Flex“", () => {
+  const s = Object.fromEntries(F.sinceLast({ now: d("2026-11-10T09:00"), acts: [], flexActive: true, equipment: ["gym"] }).map((x) => [x.key, x]));
+  assert.equal(s.longRun.state, "info");
+  assert.ok(!/Flex/.test(s.longRun.note), s.longRun.note);
+});
+
 console.log(`\n${n} Tests bestanden.`);

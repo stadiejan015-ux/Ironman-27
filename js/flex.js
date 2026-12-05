@@ -1,12 +1,13 @@
 /*
- * Flex-Modus („Gym-Block & Reisen“) – reine Funktionen (kein DOM, kein Date.now()).
+ * Flex-Modus (angezeigt als „Reise“) – reine Funktionen (kein DOM, kein Date.now()).
  * -----------------------------------------------------------------------------------
  *   flexState(cfg, date)                    → ist der Flex-Zeitraum aktiv, Tage bis Ende, Wiedereinstieg?
  *   isIgnored({ date, sport, name }, cfg)   → Zwift-Fahrt im Flex-Zeitraum, die nicht zählt (flex.ignoreVirtualRides)
  *   splitOf(text, cfg)                      → "Push" | "Pull" | "Legs" | null
  *   gymSessions(acts, cfg)                  → Krafteinheiten mit erkanntem Split
  *   nextSplit(sessions, cfg)                → nächster Split der Rotation
- *   weekMinimum(acts, weekStart, cfg)       → Stand des Wochen-Minimums
+ *   hasMinimum(cfg)                         → gibt es ein Wochen-Minimum? (minimum: null = nein; Schlüssel fehlt = Standard)
+ *   weekMinimum(acts, weekStart, cfg)       → Stand des Wochen-Minimums, null ohne Minimum
  *   suggestFlex({ now, acts, equipment, level, cfg, zones, paceHint }) → Tagesvorschlag
  *   sinceLast({ now, acts, cfg, splitCfg, flexActive, equipment }) → „Zuletzt gemacht“-Kacheln
  *   lastWhere(acts, pred, now)              → letzte passende Einheit + Tage seitdem (gemeinsam genutzt)
@@ -37,7 +38,7 @@
     const day = parseDay(ymd(date)), until = parseDay(cfg.until), from = cfg.from ? parseDay(cfg.from) : null;
     if (day > until || (from && day < from)) return { active: false };
     const daysLeft = Math.round((until - day) / DAY);
-    return { active: true, from, until, daysLeft, reentry: daysLeft <= (cfg.reentryDays ?? 14), label: cfg.label || "Flex-Phase" };
+    return { active: true, from, until, daysLeft, reentry: daysLeft <= (cfg.reentryDays ?? 14), label: cfg.label || "Reise" };
   }
 
   // Zwift-Fahrt im Flex-Zeitraum, die nicht zählt (flex.ignoreVirtualRides). a = { date (Date oder ISO), sport, name }:
@@ -111,7 +112,7 @@
         : lastWhere(acts, (a) => a.cat === r.cat && (a.sec || 0) >= minSec, now);
       const days = hit ? hit.days : null;
       let state = days == null ? "bad" : days <= c.green ? "good" : days <= c.yellow ? "warn" : "bad", note = "";
-      if (flexActive && r.long) { state = "info"; note = "Info im Flex"; }
+      if (flexActive && r.long) { state = "info"; note = "nur Info (Reise)"; }
       else if (flexActive && equipment && !r.needs.some((k) => eq.has(k))) { state = "na"; note = "nicht verfügbar"; }
       return { key, label: c.label, days, text: agoText(days), state, note, last: hit ? hit.act : null, minMinutes: r.long ? c.minMinutes : null };
     });
@@ -141,7 +142,10 @@
   }
 
   /* ---------- Wochen-Minimum ---------- */
+  // minimum: null (oder false) = ausdrücklich kein Minimum; fehlt der Schlüssel, gilt das Standard-Minimum wie bisher
+  const hasMinimum = (cfg) => !(cfg && (cfg.minimum === null || cfg.minimum === false));
   function weekMinimum(acts, weekStart, cfg) {
+    if (!hasMinimum(cfg)) return null;
     const min = (cfg && cfg.minimum) || { gym: 4, endurance: 2, enduranceMinMinutes: 30, swim: 1 };
     const start = mondayOf(weekStart);
     const days = new Set(Array.from({ length: 7 }, (_, i) => ymd(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))));
@@ -200,25 +204,26 @@
     else if (gymToday.length) gym = { title: `${gymToday[gymToday.length - 1].split || "Gym"} erledigt`, detail: `Als Nächstes dran: ${next.split}.`, done: true };
     else gym = { title: next.split, detail: level === 2 ? "Leichter Tag: Technik, 1 Satz weniger, nicht ans Limit." : `Rotation ${((cfg.rotation) || ["Push", "Pull", "Legs"]).join(" → ")}${next.basis ? `, zuletzt ${next.basis.split}` : ""}.` };
 
-    // Ausdauer – heute schon erledigt? Sonst bevorzugt, was beim Minimum fehlt
+    // Ausdauer – heute schon erledigt? Sonst bevorzugt, was beim Minimum fehlt (ohne Minimum: alles optional)
     let endurance = null;
     const minMin = ((cfg && cfg.minimum) || {}).enduranceMinMinutes ?? 30;
+    const missing = week ? week.missing : [];
     const enduToday = acts.filter((a) => ["swim", "bike", "run"].includes(a.cat) && ymd(a.date) === today);
     if (enduToday.length) {
       const main = enduToday.reduce((x, y) => (y.sec > x.sec ? y : x));
       const total = Math.round(enduToday.reduce((s, a) => s + a.sec, 0) / 60);
       const counts = enduToday.some((a) => a.sec >= minMin * 60);
-      const it = week.items.find((x) => x.key === "endurance");
+      const it = week ? week.items.find((x) => x.key === "endurance") : null;
       const label = { swim: "Schwimmen", bike: "Radfahren", run: "Laufen" }[main.cat];
       endurance = {
         type: main.cat, title: `${label} erledigt`, minutes: total, done: true, forMinimum: false,
-        detail: `${enduToday.map((a) => a.name).filter(Boolean).join(", ") || label}. `
-          + (!counts ? `Zählt erst ab ${minMin} min fürs Wochen-Minimum.`
-            : it && !it.ok ? `Zählt fürs Wochen-Minimum (${it.have}/${it.need}) – noch ${it.need - it.have}× an einem anderen Tag.`
-              : "Ausdauer-Minimum für diese Woche erfüllt."),
+        detail: `${enduToday.map((a) => a.name).filter(Boolean).join(", ") || label}.`
+          + (!week ? "" : !counts ? ` Zählt erst ab ${minMin} min fürs Wochen-Minimum.`
+            : it && !it.ok ? ` Zählt fürs Wochen-Minimum (${it.have}/${it.need}) – noch ${it.need - it.have}× an einem anderen Tag.`
+              : " Ausdauer-Minimum für diese Woche erfüllt."),
       };
     } else if (level < 3) {
-      const needSwim = week.missing.includes("swim"), needEndu = week.missing.includes("endurance");
+      const needSwim = missing.includes("swim"), needEndu = missing.includes("endurance");
       const opts = [];
       if (eq.has("pool")) opts.push("swim");
       if (eq.has("bike")) opts.push("bike");
@@ -248,5 +253,5 @@
     return { gym, endurance, week, next, afterLegs, notes };
   }
 
-  return { flexState, isIgnored, splitOf, gymSessions, mergeActs, nextSplit, weekMinimum, minimumRest, suggestFlex, sinceLast, lastWhere, daysBetween, agoText, mondayOf, EQUIPMENT, SINCE_DEFAULTS };
+  return { flexState, isIgnored, splitOf, gymSessions, mergeActs, nextSplit, hasMinimum, weekMinimum, minimumRest, suggestFlex, sinceLast, lastWhere, daysBetween, agoText, mondayOf, EQUIPMENT, SINCE_DEFAULTS };
 });

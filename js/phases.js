@@ -1,7 +1,11 @@
 /*
  * Saisonplan – reine Funktionen (kein DOM, kein Date.now()).
  * ----------------------------------------------------------
- *   buildPhases({ race, planStart, flex, plan, base }) → { phases, warning }
+ *   buildPhases({ race, planStart, flex, plan, season }) → { phases, warning }
+ *     Mit season.phases (feste Liste in js/data.js): genau diese Phasen, from und to jeweils einschließlich,
+ *     ohne Montags-Raster. Ist die Liste unsortiert, lückenhaft, überschneidet sich, beginnt nicht am
+ *     Anmeldetag oder endet nicht am Renntag, gibt es eine Warnung (angezeigt wird trotzdem chronologisch).
+ *   Ohne season.phases wie bisher:
  *     Phasen im Montags-Raster (wie Kalender und Wochenkarte): die Renntagswoche (Mo–So) ist die letzte
  *     Woche, jede Phase beginnt an einem Montag (Ausnahme: Einstieg am Anmeldetag, Flex an flex.from).
  *     Ohne Flex: alle Phasen rückwärts vom Renntag (Wochen vor dem Rennen, wie bisher).
@@ -9,7 +13,8 @@
  *     Wiedereinstieg, Grundlage 2, Aufbau 1 und Aufbau 2 (= Rest bis zum Peak). Peak und Taper bleiben
  *     rückwärts vom Renntag. Bleiben für Aufbau 2 weniger als plan.minBuild2Weeks, gibt es eine Warnung.
  *   currentPhase(phases, date) → Phase, in der date liegt (start ≤ date < end), sonst null
- * Phase = { key, name, short, hours, focus, start: Date, end: Date (exklusiv), flex? }
+ * Phase = { key, name, short, hours, focus, start: Date, end: Date (exklusiv), flex?, scale? }
+ *   flex: Reise-Phase (Optik auf der Zeitleiste) · scale: Faktor für die Dauer im Tagesvorschlag (null = keiner)
  * Läuft im Browser (window.Phases) und in Node (require("./js/phases.js")).
  */
 (function (root, factory) {
@@ -52,8 +57,39 @@
     }));
   }
 
-  function buildPhases({ race, planStart, flex = null, plan = {} }) {
+  // Feste Saison-Liste aus js/data.js (season.phases) → Phasen + Warnung bei Lücken, Überschneidungen usw.
+  const validDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) && !isNaN(parseDay(s));
+  const dmy = (d) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+  function listPhases(list, raceD, startD) {
+    const issues = [];
+    const rows = [];
+    list.forEach((p, i) => {
+      const name = (p && (p.name || p.short)) || `Phase ${i + 1}`;
+      if (!p || !validDay(p.from) || !validDay(p.to) || parseDay(p.to) < parseDay(p.from)) { issues.push(`„${name}“ hat kein gültiges Datum (from/to)`); return; }
+      const scale = p.scale == null || p.scale === "" ? null : Number(p.scale);
+      rows.push({
+        key: p.key || `phase${i + 1}`, name, short: p.short || name, hours: p.hours || "", focus: (p.focus || []).slice(),
+        start: parseDay(p.from), end: addDays(parseDay(p.to), 1), flex: !!p.travel, travel: !!p.travel,
+        scale: Number.isFinite(scale) && scale > 0 ? scale : null, idx: i,
+      });
+    });
+    if (rows.some((r, i) => i > 0 && r.start < rows[i - 1].start)) issues.push("Die Phasen stehen nicht in zeitlicher Reihenfolge");
+    rows.sort((a, b) => a.start - b.start || a.idx - b.idx);
+    for (let i = 1; i < rows.length; i++) {
+      const a = rows[i - 1], b = rows[i];
+      if (b.start > a.end) issues.push(`Lücke zwischen „${a.name}“ (bis ${dmy(addDays(a.end, -1))}) und „${b.name}“ (ab ${dmy(b.start)})`);
+      else if (b.start < a.end) issues.push(`„${a.name}“ und „${b.name}“ überschneiden sich (${dmy(b.start)} – ${dmy(addDays(new Date(Math.min(a.end, b.end)), -1))})`);
+    }
+    if (rows.length && rows[0].start.getTime() !== startD.getTime()) issues.push(`Die erste Phase beginnt am ${dmy(rows[0].start)}, nicht am Anmeldetag ${dmy(startD)}`);
+    const lastEnd = rows.length ? rows[rows.length - 1].end : null;
+    if (lastEnd && lastEnd.getTime() !== addDays(raceD, 1).getTime()) issues.push(`Die letzte Phase endet am ${dmy(addDays(lastEnd, -1))}, nicht am Renntag ${dmy(raceD)}`);
+    const phases = rows.map(({ idx, ...r }) => r);
+    return { phases, warning: issues.length ? { weeks: null, issues, text: `Saisonplan in js/data.js (season.phases) prüfen: ${issues.join(" · ")}.` } : null };
+  }
+
+  function buildPhases({ race, planStart, flex = null, plan = {}, season = null }) {
     const raceD = parseDay(race), startD = parseDay(planStart);
+    if (season && Array.isArray(season.phases) && season.phases.length) return listPhases(season.phases, raceD, startD);
     const base = basePhases(raceD, startD);
     const useFlex = !!(flex && flex.active && flex.from && flex.until);
     if (!useFlex) return { phases: base, warning: null };

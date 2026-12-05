@@ -15,16 +15,57 @@ window.TRAINING = {
     swimKm: 3.8, bikeKm: 180, runKm: 42.2,
   },
 
-  // Flex-Modus: flexibles Training auf Reisen, Schwerpunkt Gym, Ausdauer zur Erhaltung.
+  // Saisonplan als feste Liste: from und to jeweils einschließlich, lückenlos vom Anmeldetag bis zum Renntag.
+  // hours = Stundenziel pro Woche („frei“ = kein Ziel). scale = Faktor für die Dauer im Tagesvorschlag
+  // (höchstens 1,6; null = keiner). travel: true = Reise (Optik wie Flex auf der Zeitleiste).
+  // Namen ohne Länder – das Repo ist öffentlich. Stimmt etwas nicht, zeigt der Tab Plan eine Warnung.
+  season: {
+    phases: [
+      { from: "2026-06-27", to: "2026-09-06", key: "einstieg", name: "Einstieg & Sommer", short: "Einstieg", hours: "6–10 h", scale: 0.9,
+        focus: ["Anmeldung Ironman Frankfurt ✔", "Lange Ausfahrten & Alpenpässe", "Krafttraining etablieren", "Laufbasis aufbauen"] },
+      { from: "2026-09-07", to: "2026-10-26", key: "base1", name: "Grundlage 1", hours: "8–11 h", scale: 1,
+        focus: ["Schwimmtechnik (3×/Woche, Drills, Wasserlage)", "Viel lockere Zone 2 auf Rad & Lauf", "2–3× Krafttraining (Beine, Rumpf)", "FTP- und Laufbasis stabilisieren"] },
+      { from: "2026-10-27", to: "2027-01-11", key: "travel", name: "Reise", hours: "frei", scale: null, travel: true,
+        focus: ["Gym nach Lust", "Ausdauer, wenn es passt", "Kein Soll"] },
+      { from: "2027-01-12", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", scale: 1,
+        focus: ["Nach dem Rückflug die ersten 2–3 Tage nur locker", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren", "Umfang Woche für Woche steigern"] },
+      { from: "2027-01-25", to: "2027-02-19", key: "base", name: "Grundlage", hours: "12–15 h", scale: 1.3,
+        focus: ["Viel Zone 2 auf Rad (Zwift) und Lauf", "4× Schwimmen", "2–3× Kraft, davon 2 Leg Days", "FTP-Test in der ersten Woche", "Langlauf ersetzt gern eine lockere Einheit"] },
+      { from: "2027-02-20", to: "2027-02-28", key: "camp", name: "Trainingslager", hours: "15–18 h", scale: 1.6,
+        focus: ["Lange Fahrten mit echten Watt", "Abschnitte im Ironman-Tempo", "Eine Koppeleinheit"] },
+      { from: "2027-03-01", to: "2027-04-18", key: "build", name: "Aufbau", hours: "17,5–25 h", scale: 1.6,
+        focus: ["Umfangreichste Wochen, weil der Mai wegfällt", "Lange Fahrten 4–5 h", "Z2-Marathon im März", "Koppeleinheit alle 1–2 Wochen", "Jede 4. Woche leichter"] },
+      { from: "2027-04-19", to: "2027-04-30", key: "races", name: "Wettkämpfe", hours: "~10 h", scale: 0.9,
+        focus: ["Konstanzer Triathlon und Halbmarathon", "Danach locker bis zur Abreise"] },
+      { from: "2027-05-01", to: "2027-05-31", key: "travel2", name: "Reise (Mai)", hours: "6–10 h", scale: 0.9, travel: true,
+        focus: ["Erhaltung mit Laufen, Schwimmen, Gym", "Kein Rad eingeplant"] },
+      { from: "2027-06-01", to: "2027-06-13", key: "racespec", name: "Rennspezifisch", hours: "14–16 h", scale: 1.5,
+        focus: ["Radgefühl zurückholen", "Lange Fahrt im Renntempo", "Koppeleinheit", "Freiwasser mit Neo"] },
+      { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", scale: 0.6,
+        focus: ["Umfang −40–60 %, Intensität kurz halten", "Schlaf, Carb-Loading, Check-in"] },
+    ],
+    // Termine – vorerst nur als Daten (angezeigt werden sie später). date null = Datum noch offen.
+    events: [
+      { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp" },
+      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training" },
+      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race" },
+      { date: "2027-04-25", name: "Halbmarathon", type: "race" },
+      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main" },
+    ],
+  },
+
+  // Reise (früher Flex-Modus): flexibles Training unterwegs. Muss zur Phase „Reise“ oben passen (from/until).
   // Ist active false oder das Datum nach until, verhält sich die Seite wie bisher.
   flex: {
     active: true,
     from: "2026-10-27",
-    until: "2027-01-10",
-    label: "Gym-Block & Reisen",
-    focus: "Gym-Block, Ausdauer zur Erhaltung",   // ersetzt im Header den Strava-Fokus, solange Flex läuft
-    ignoreVirtualRides: true,   // Zwift-Fahrten im Flex-Zeitraum nicht werten (fährt jemand anderes über den Account); nur mit „Zwift“ im Namen
-    minimum: { gym: 4, endurance: 2, enduranceMinMinutes: 20, swim: 0 },   // pro Woche (Mo–So); swim: 0 = Schwimmen keine Pflicht
+    until: "2027-01-11",        // Landung am 12.01. um 7 Uhr
+    label: "Reise",
+    focus: "Gym-Block, Ausdauer zur Erhaltung",   // ersetzt im Header den Strava-Fokus, solange die Reise läuft
+    ignoreVirtualRides: true,   // Zwift-Fahrten in der Reisezeit nicht werten (fährt jemand anderes über den Account); nur mit „Zwift“ im Namen
+    // Wochen-Minimum pro Woche (Mo–So), z. B. { gym: 4, endurance: 2, enduranceMinMinutes: 20, swim: 0 }.
+    // null = kein Minimum: keine Ringe, keine Häkchen, kein Soll.
+    minimum: null,
     rotation: ["Push", "Pull", "Legs"],
     legDayHours: 48,            // so lange nach Leg Day kein harter Lauf
     reentryDays: 14,            // Hinweis zum Wiedereinstieg vor dem Ende
@@ -66,7 +107,8 @@ window.TRAINING = {
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
   },
 
-  // Saisonplan nach einem Flex-Zeitraum: Wochen je Phase zwischen Flex-Ende und Peak (Aufbau 2 = Rest bis zum Peak).
+  // Nur ohne season (oben) gebraucht: dann rechnet die Seite die Phasen um den Flex-Zeitraum herum.
+  // Wochen je Phase zwischen Flex-Ende und Peak (Aufbau 2 = Rest bis zum Peak).
   // Bleiben für Aufbau 2 weniger als minBuild2Weeks, zeigt der Saisonplan eine Warnung.
   plan: {
     reentryWeeks: 2,    // Wiedereinstieg (6–9 h/Woche)

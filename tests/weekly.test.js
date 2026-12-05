@@ -130,9 +130,9 @@ test("Hinweis Flex: Wochen bis zum Ende, nur in Flex-Wochen; höchstens 3 Hinwei
   const today = d("2026-11-10T12:00"), weekStart = d("2026-11-02T00:00");
   const s = W.weeklySummary({ today, weekStart, cfg: { flex }, equipment: ["gym", "pool"] });
   assert.deepEqual(hintKeys(s), ["legs", "swim", "flex"]);
-  assert.equal(s.hints[2].text, "Noch 9 Wochen bis zum Ende der Flex-Phase.");   // 08.11. → 10.01.
+  assert.equal(s.hints[2].text, "Noch 9 Wochen bis zum Ende der Reise.");   // 08.11. → 10.01.
   const last = W.weeklySummary({ today: d("2027-01-12T12:00"), weekStart: d("2027-01-04T00:00"), cfg: { flex }, equipment: ["gym"] });
-  assert.equal(last.hints.find((x) => x.key === "flex").text, "Letzte Woche der Flex-Phase.");
+  assert.equal(last.hints.find((x) => x.key === "flex").text, "Letzte Woche der Reise.");
   assert.ok(!hintKeys(W.weeklySummary({ today: d("2027-01-20T12:00"), weekStart: d("2027-01-11T00:00"), cfg: { flex } })).includes("flex"));
   // mit Erholungs-Hinweis sind es 4 Kandidaten → nur 3, Flex fällt weg
   const base = Array.from({ length: 28 }, (_, i) => { const x = new Date(2026, 9, 5 + i); return day(`2026-10-${String(x.getDate()).padStart(2, "0")}`, { hrv: 80, sleepH: 8 }); });
@@ -251,6 +251,22 @@ test("Wiedereinstieg: Belastungs-Hinweis steht ganz oben und ist hervorgehoben",
   assert.match(re.hints[0].text, /Wiedereinstieg/);
   // ohne gestiegene Belastung kein Hinweis, auch im Wiedereinstieg
   assert.ok(!hintKeys(W.weeklySummary({ ...opts, emphasizeLoad: true, garminLoads: base4.concat([gl("2026-11-04T10:00", "running", 300)]) })).includes("load"));
+});
+
+
+test("Reise ohne Minimum: kein Minimum, kein Minimum-Highlight, kein Minimum-Text", () => {
+  const travel = { ...flex, label: "Reise", minimum: null };
+  const today = d("2026-11-10T12:00"), weekStart = d("2026-11-02T00:00");
+  const acts = [act("2026-11-03T08:00", "swim", "Meer", 40), act("2026-11-05T08:00", "run", "Lauf", 45)];
+  const g = gymSess([["2026-11-02T08:00", "Push", 60], ["2026-11-03T18:00", "Pull", 60], ["2026-11-04T08:00", "Legs", 60], ["2026-11-06T08:00", "Push", 60]]);
+  const s = W.weeklySummary({ acts, gymSessions: g, today, weekStart, cfg: { flex: travel }, equipment: ["gym", "pool"] });
+  assert.equal(s.flex, true);
+  assert.equal(s.minimum, null);
+  assert.notEqual(s.highlight.type, "minimum");
+  assert.equal(JSON.stringify(s.hints).match(/Minimum|Flex/), null);
+  assert.equal(s.hints.find((x) => x.key === "flex").text, "Noch 9 Wochen bis zum Ende der Reise.");
+  // mit Minimum (wie bisher) gibt es das Minimum weiterhin
+  assert.ok(W.weeklySummary({ acts, gymSessions: g, today, weekStart, cfg: { flex } }).minimum);
 });
 
 console.log(`\n${n} Tests bestanden.`);
