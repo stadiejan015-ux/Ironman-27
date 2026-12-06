@@ -29,8 +29,10 @@
 
   /* ---------- Offline-Badge ---------- */
   function dataStamp() {
-    const F = window.Freshness, S = window.STRAVA || {}, G = window.GARMIN;
+    const F = window.Freshness, S = window.STRAVA || {}, G = window.GARMIN, C = window.Clock && window.Clock.current;
+    if (C && C.test) return "";   // Testansicht (?heute=…, js/clock.js): kein Datenstand
     if (!F) return S.snapshotDate || "";
+    // Alter der Daten: echte Zeit (nicht das Test-Datum)
     const f = F.freshness({ now: new Date(), strava: { snapshotAt: S.snapshotAt, snapshotDate: S.snapshotDate }, garmin: G ? { updated: G.updated } : null, cfg: (window.TRAINING || {}).freshness || {} });
     return f.footer;
   }

@@ -39,11 +39,15 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   kein Wochen-Minimum. Die Wochenvorlage steht in `season.week` (Mo–So, `min` = Minuten in einer vollen Woche),
   Erholungswochen in `season.deload`, Regeln je Phase in `ramp`/`rules`; den Tagesvorschlag rechnet `js/plan.js`.
   Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten), ein Soll gibt es
-  erst ab `season.weekFrom`. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`.
+  erst ab `season.weekFrom`. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`; Gesamt-Soll = Summe
+  der Zeilen (Schwimmen, Rad, Laufen, Kraft, Wettkampf), „Locker ankommen“ und Ruhetage zählen nicht.
+- „Jetzt“ kommt nur aus `js/clock.js` (in `js/app.js` `nowDate()`), nie `new Date()` ohne Argument. Mit
+  `?heute=JJJJ-MM-TT` zeigt die Seite einen anderen Tag (Testansicht, 09:00 Uhr, ohne Garmin-Bereitschaft, Ist nur bis
+  zu diesem Tag). Nur das Alter der Daten (Datenstand) rechnet mit der echten Zeit (`realNow()`).
 - Kategorien: `swim`, `bike`, `run`, `strength`, `winter` (Wintersport, erkannt über `Plan.sportGroup`), `other`.
   Wintersport zählt in „Gesamt“, nie in den Triathlon-Stunden; Ski alpin und Snowboard sind keine Ausdauer.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
-  `phases`, `plan`, `charts`, `metrics`, `native`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
+  `phases`, `plan`, `charts`, `metrics`, `native`, `clock`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,
   den du brauchst.
 - **Automatisch erzeugt, nie von Hand ändern:** `js/strava-data.js`, `js/garmin-data.js`, `data/*.json`.
@@ -63,6 +67,9 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 
 - Alle Tests: `for f in tests/*.test.js; do node "$f" || break; done`, `python3 tests/update_garmin_test.py` und
   `python3 tests/update_strava_test.py`.
+- Abnahme im Browser (nicht im normalen Testlauf, braucht Playwright): `node tests/browser/abnahme.mjs` öffnet jeden
+  Stichtag aus README „Abnahme vor dem 12.01.“ nur über den Link `?heute=…`. Bei Abweichung die Ursache suchen,
+  nicht die Erwartung ändern.
 - Neue Logik bekommt einen Test, der vor der Änderung scheitert.
 - Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): iPhone und iPad, hoch und quer, hell
   und dunkel, auch im Home-Bildschirm-Modus.
