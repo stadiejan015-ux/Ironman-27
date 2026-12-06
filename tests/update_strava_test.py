@@ -171,7 +171,18 @@ def t_cli():
         assert data["snapshotDate"] == "2026-12-07"
 
 
+def t_gym_desc():
+    # Oberkörper und Beinstrecker sind gym-relevant wie Push/Pull/Legs (Zeilen ohne Zahlen bleiben sonst weg)
+    assert us.gym_desc("Oberkörper") == "Oberkörper"
+    assert us.gym_desc("Upper body") == "Upper body"
+    assert us.gym_desc("Beinstrecker") == "Beinstrecker"
+    assert us.gym_desc("Leg extension") == "Leg extension"
+    assert us.gym_desc("Legs 4x10x200\nBeinstrecker 3x12x60 mit Max\nSchön war's") == "Legs 4x10x200 · Beinstrecker 3x12x60"
+    assert us.gym_desc("Erste mal wieder sport seit 2 wochen") == ""
+
+
 for name, fn in [
+    ("Beschreibung: nur gym-relevante Zeilen, auch Oberkörper und Beinstrecker", t_gym_desc),
     ("--since löscht fehlende Einheiten ab dem Datum, ältere bleiben", t_since_deletes_only_window),
     ("Nachträglich hochgeladene Einheit kommt dazu", t_late_upload_is_added),
     ("Geänderte Sportart ersetzt statt zu doppeln", t_sport_change_replaces),

@@ -7,7 +7,7 @@
  *     aufgeteilt in Kraft / Ausdauer / Wintersport / Sonstiges – nur echte Garmin-Werte, nichts geschätzt
  * Nutzt die vorhandenen Bausteine statt eigener Logik:
  *   Calendar.buildCalendar  – Wochenraster Mo–So, Stunden, Einheiten, Flex-Wochen
- *   Gym.splitCounts / exerciseHistory – Splits und PRs der Hauptübungen
+ *   Gym.splitCounts / exerciseHistory – Splits, Einträge und PRs (gym.lifts und Hauptübungen)
  *   Flex.mergeActs / weekMinimum / lastWhere / flexState / SINCE_DEFAULTS – Minimum, Schwimmen, Reise (Flex)
  * cfg = { weekly, flex, gym, sinceLast } (aus js/data.js)
  * Läuft im Browser (window.Weekly) und in Node (require("./js/weekly.js")).
@@ -106,23 +106,28 @@
     const [week, ...prev4] = cal.weeks.slice(back, back + 5);
     const items = week.days.flatMap((d) => d.items);
 
-    // Gym: Splits (Gym.splitCounts) und Einträge der Hauptübungen
+    // Gym: Splits (Gym.splitCounts) und alle Einträge jeder Einheit (z. B. Beinpresse und Beinstrecker am Leg Day)
     const splits = Gym.splitCounts(gymSessions, monIso, sunIso);
-    const lifts = items.filter((x) => x.cat === "strength" && x.exercise && x.entry)
-      .map((x) => ({ exercise: x.exercise, date: x.day, text: `${x.exercise} ${entryText(x.entry)}${x.entry.place ? " @" + x.entry.place : ""}` }));
+    const lifts = items.filter((x) => x.cat === "strength" && x.entry).flatMap((x) => (x.entries && x.entries.length ? x.entries : [{ ...x.entry, exercise: x.exercise }])
+      .filter((e) => e.exercise)
+      .map((e) => ({ exercise: e.exercise, date: x.day, text: `${e.exercise} ${entryText(e)}${x.entry.place ? " @" + x.entry.place : ""}` })));
 
-    // PRs der Hauptübungen in dieser Woche (Gym.exerciseHistory)
-    const exercises = [...new Set(Object.values(gymCfg.mainExercise || Gym.DEFAULTS.mainExercise))];
-    const prs = exercises.flatMap((ex) => Gym.exerciseHistory(gymSessions, ex, gymCfg)
+    // Übungen mit Karte (gym.lifts) und die übrigen Hauptübungen; Maschinen-Vergleichsort zum Stichtag dieser Woche
+    // (laufende Woche: heute, vergangene Woche: ihr Sonntag)
+    const gymAt = { ...gymCfg, today: running ? todayIso : sunIso };
+    const exercises = [...new Set([...(gymCfg.lifts || []), ...Object.values(gymCfg.mainExercise || Gym.DEFAULTS.mainExercise)])];
+
+    // PRs dieser Übungen in dieser Woche (Gym.exerciseHistory)
+    const prs = exercises.flatMap((ex) => Gym.exerciseHistory(gymSessions, ex, gymAt)
       .filter((h) => h.pr && h.date >= monIso && h.date <= sunIso).map((h) => ({ ...h, exercise: ex })))
       .sort((a, b) => a.start.localeCompare(b.start));
 
     // Ziele der Hauptübungen (Gym.targetChecks): Einträge der Woche, die ein Ziel aus dem Eintrag davor hatten
-    const checks = exercises.flatMap((ex) => Gym.targetChecks(gymSessions, ex, gymCfg).filter((e) => e.target && e.date >= monIso && e.date <= sunIso));
+    const checks = exercises.flatMap((ex) => Gym.targetChecks(gymSessions, ex, gymAt).filter((e) => e.target && e.date >= monIso && e.date <= sunIso));
     const goals = checks.length ? { reached: checks.filter((e) => e.reached).length, total: checks.length } : null;
     // Stagnation zum Wochenende (Gym.liftPlan mit den Einheiten bis Sonntag)
     const upToSun = gymSessions.filter((g) => String(g.start).slice(0, 10) <= sunIso);
-    const stagnant = exercises.filter((ex) => Gym.liftPlan(upToSun, ex, gymCfg).stagnation);
+    const stagnant = exercises.filter((ex) => Gym.liftPlan(upToSun, ex, gymAt).stagnation);
 
     // Ausdauer, Wintersport & Sonstiges je Sportart
     const sports = ["swim", "bike", "run", "winter", "other"].map((cat) => {

@@ -1,13 +1,13 @@
 # Roadmap: vom Dashboard zum Trainings-Cockpit
 
-Stand: 05.12.2026 (Pakete 1–5 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
+Stand: 06.12.2026 (Pakete 1–6 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
 
 Die App soll drei Dinge können: alle Daten aus Strava und Garmin im Überblick zeigen, deinen Trainingsstand
 ehrlich einordnen und eine realistische Zielzeit nennen. Ohne KI-Coach und ohne laufende Kosten.
 
 ## Reihenfolge bis 12.01.2027 (Landung)
 
-Diese fünf Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle fünf sind fertig.
+Diese sechs Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle sechs sind fertig.
 
 - [x] **1 · Saison als feste Liste:** Phasen stehen in `js/data.js` (`season.phases`), „Reise“ bis 11.01. ohne
   Wochen-Minimum, ab 12.01. zeigen Heute und Plan die richtige Phase mit Stundenziel.
@@ -32,6 +32,11 @@ Diese fünf Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request.
   ohne Hinweise zum Datenstand, Ist nur bis zu diesem Tag, auch offline aus dem Service Worker. Im Wochenblatt ist
   Gesamt-Soll = Summe der Zeilen: „Locker ankommen“ zählt nicht, Termine haben eine eigene Zeile „Wettkampf“.
   Abnahme-Liste mit Links in `README.md`, dieselbe Prüfung automatisch in `tests/browser/abnahme.mjs`.
+- [x] **6 · Gym: Oberkörper + 2× Legs:** Ab 12.01. Mo und Do Leg Day (beide hart, je 70 min), Fr Oberkörper. Der
+  Gym-Tracker erkennt „Oberkörper“ und mehrere Einträge pro Einheit (z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“),
+  Karten nur noch für Bankdrücken, Beinpresse und Beinstrecker. Ohne @Ort gilt ab 12.01. „Konstanz“ (nicht in Reise
+  und Trainingslager), Maschinen werden nur dort verglichen. Unter „Heute dran“ stehen die Ziele der Gym-Einheit,
+  Split-Verteilung Oberkörper/Legs mit Hinweis „Legs kommen zu kurz“. Neues Soll: Vorlage 19 h statt 18,8 h.
 
 
 ## Deine Saison
@@ -170,7 +175,8 @@ um. Sag mir vorher kurz deinen Plan.“
 - **Kleinigkeiten aus den Paketen:** Die Wochenkarte zeigt montags und dienstags die Vorwoche (Absicht, als
   Rückblick); das Wort „Erholungswoche“ steht nirgends, nur das kleinere Soll zeigt sie; im Taper bleiben die
   Kraft-Minuten voll; auf Strava gelöschte Fahrten zählen im Ist über Garmin weiter; Filterknöpfe unter „Alle
-  Aktivitäten“ sind 32 px hoch.
+  Aktivitäten“ sind 32 px hoch; seit Paket 6 steht auch in Rennwochen donnerstags ein harter Leg Day (22.04. zwei
+  Tage vor dem Sprint, 24.06. drei Tage vor dem Ironman), gehört zu den Taper-Regeln (G2).
 
 ## Wo die „Später“-Punkte aus dem Audit gelandet sind
 

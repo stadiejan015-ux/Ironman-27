@@ -25,15 +25,15 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 // ---------- Erwartung je Stichtag (Werte ohne Bereitschafts-Anpassung) ----------
 // sessions: Titel · Dauer wie in „Heute dran“; soll: Gesamt-Soll der Woche im Wochenblatt; event: Zeile „Wettkampf“
 const CASES = [
-  { date: "2027-01-12", sessions: ["Locker ankommen · 30 min"], soll: "4,9" },
+  { date: "2027-01-12", sessions: ["Locker ankommen · 30 min"], soll: "4,8" },
   { date: "2027-01-20", sessions: ["Lauf locker · 35 min", "Rad Zone 2 · 40 min"], soll: "12", noHard: true },
-  { date: "2027-02-18", sessions: ["Leg Day leichter · 60 min", "Schwimmen Technik · 45 min"], soll: "17,3", head: "Noch 2 Tage bis Trainingslager" },
+  { date: "2027-02-18", sessions: ["Leg Day · 70 min", "Schwimmen Technik · 45 min"], soll: "17,3", head: "Noch 2 Tage bis Trainingslager" },
   { date: "2027-02-22", sessions: ["Lauf locker · 65 min"], soll: "16,5", noSport: "Kraft" },
   { date: "2027-03-10", sessions: ["Lauf-Intervalle · 55 min", "Rad Zone 2 · 70 min"], soll: "17,5" },
-  { date: "2027-03-30", sessions: ["Schwimmen Serie · 45 min", "Rad Zone 2 · 75 min"], soll: "14,8" },
-  { date: "2027-04-24", head: "Heute: Konstanzer Triathlon", soll: "6,8", event: "1,3" },
+  { date: "2027-03-30", sessions: ["Schwimmen Serie · 45 min", "Rad Zone 2 · 75 min"], soll: "14,9" },
+  { date: "2027-04-24", head: "Heute: Konstanzer Triathlon", soll: "6,9", event: "1,3" },
   { date: "2027-05-16", sessions: ["Lauf locker · 20 min"], soll: "8", noSport: "Rad" },
-  { date: "2027-06-27", head: "Heute: Ironman Frankfurt", soll: "17,8", event: "11,7" },
+  { date: "2027-06-27", head: "Heute: Ironman Frankfurt", soll: "18", event: "11,7" },
 ];
 if (process.env.ABNAHME_NUR) CASES.splice(0, CASES.length, ...CASES.filter((c) => c.date === process.env.ABNAHME_NUR));
 const WD = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];

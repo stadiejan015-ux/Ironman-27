@@ -148,7 +148,9 @@ Startbildschirm „Heute“ wie in Apple Fitness:
 - **Heute dran:** Während der Reise zwei kompakte Zeilen für Gym-Split und Ausdauer. Ab dem Wiedereinstieg
   (12.01.2027) eine Zeile je Einheit aus der Wochenvorlage, an Doppeltagen also zwei, darunter die Phase (siehe
   „Tagesvorschlag“). Schon Erledigtes steht mit grünem Haken „erledigt“ unten, Offenes rückt nach oben; nach
-  langem Wintersport steht „ersetzt durch Skitour“ (bzw. Langlauf …). Antippen klappt die Details auf.
+  langem Wintersport steht „ersetzt durch Skitour“ (bzw. Langlauf …). Antippen klappt die Details auf. Unter einer
+  offenen Gym-Einheit stehen dort die Ziele: beim Leg Day für Beinpresse und Beinstrecker, beim Oberkörper für
+  Bankdrücken (während der Reise für den nächsten Split).
 - **Vor Ort:** Die Zeile öffnet ein Blatt mit Schaltern für die Ausstattung.
 - **Darunter:** „Zuletzt gemacht“, die kompakte Wochenkarte und eine Zeile „Bereitschaft 88 · Bereit ›“, die die
   Detailansicht öffnet. Ist die Garmin-Belastung hoch, steht darunter „Belastung hoch (Verhältnis 2,00) – im Plan
@@ -253,15 +255,15 @@ noch die Vorwoche; dann im Wochenblatt oben einmal auf → tippen.
 
 | Tag | Erwartung |
 |-----|-----------|
-| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | „Locker ankommen · 30 min“ · Woche Soll 4,9 h |
+| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | „Locker ankommen · 30 min“ · Woche Soll 4,8 h |
 | [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 35 min + Rad Zone 2 40 min (keine Intervalle) · Soll 12 h |
-| [18.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-18#heute) | Leg Day leichter 60 min + Schwimmen Technik 45 min · Soll 17,3 h · Kopf „Noch 2 Tage bis Trainingslager“ |
+| [18.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-18#heute) | Leg Day 70 min + Schwimmen Technik 45 min · Soll 17,3 h · Kopf „Noch 2 Tage bis Trainingslager“ |
 | [22.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-22#heute) | Trainingslager, Lauf locker 65 min, kein Gym · Soll 16,5 h |
 | [10.03.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-03-10#heute) | Lauf-Intervalle 55 min + Rad Zone 2 70 min · Soll 17,5 h |
-| [30.03.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-03-30#heute) | Erholungswoche: Schwimmen Serie 45 min + Rad Zone 2 75 min · Soll 14,8 h |
-| [24.04.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-04-24#heute) | „Heute: Konstanzer Triathlon“ · Soll 6,8 h, davon Zeile Wettkampf 1,3 h |
+| [30.03.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-03-30#heute) | Erholungswoche: Schwimmen Serie 45 min + Rad Zone 2 75 min · Soll 14,9 h |
+| [24.04.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-04-24#heute) | „Heute: Konstanzer Triathlon“ · Soll 6,9 h, davon Zeile Wettkampf 1,3 h |
 | [16.05.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-05-16#heute) | Lauf locker 20 min, kein Rad · Soll 8 h |
-| [27.06.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-06-27#heute) | „Heute: Ironman Frankfurt“ · Soll 17,8 h, davon Zeile Wettkampf 11,7 h |
+| [27.06.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-06-27#heute) | „Heute: Ironman Frankfurt“ · Soll 18 h, davon Zeile Wettkampf 11,7 h |
 | [30.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-30#heute) | Streifen „Test-Datum ungültig“, sonst der echte heutige Tag |
 
 Dasselbe prüft Claude automatisch im Browser (iPhone und iPad, hell und dunkel, nur über die Links, dazu ungültiges
@@ -303,7 +305,8 @@ Darstellung und Bedienung:
 Register und Berechnungen stehen in [`js/metrics.js`](js/metrics.js): Zeitraumfilter,
 Durchschnitt/Median/Min/Max/Summe/letzter Wert/Bestwert, eigene Rechnung je Kennzahl (zeitgewichteter Z1–2-Anteil),
 Vorzeitraum, fehlende Tage, erlaubte Zeiträume, Standard-Zeitraum und Achsengrenzen. Die 1RM-Kennzahlen trägt die
-Seite für jede Hauptübung zur Laufzeit ein (`Metrics.liftMetric`, `Metrics.register`). Tests: `node tests/metrics.test.js`.
+Seite für jede Übung aus `gym.lifts` und jede Hauptübung zur Laufzeit ein, auch ohne Karte (z. B. Klimmzüge unter
+`#training-1rm-weighted-pull-ups`; `Metrics.liftMetric`, `Metrics.register`). Tests: `node tests/metrics.test.js`.
 
 **Wie weit die Daten zurückreichen** (Stand 06.11.2026):
 
@@ -438,7 +441,8 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   (`min`, Minuten in einer vollen Woche), optional eine Obergrenze (`max`), die Art (`hard` intensiv, `easy` locker,
   `strength` Kraft), bei harten Einheiten eine lockere Variante (`easy`), optional die Tageszeit (`when`) und eine
   Beschreibung. In der Beschreibung werden `{z2}`, `{p2}`, `{ss}` und `{hr2}` durch deine Zonen ersetzt. Die
-  Vorlage hat 18,8 h (Lauf 4,75, Rad 7, Schwimmen 3,75, Kraft 3,33).
+  Vorlage hat 19 h (Lauf 4,75, Rad 7, Schwimmen 3,75, Kraft 3,5: Mo und Do Leg Day, Fr Oberkörper, je 70 min).
+  Jede Gym-Einheit nennt ein Titelbeispiel für Garmin (siehe „Gym-Tracker“).
 - **Wochenziel:** Aus dem Stundenziel der Phase (`hours`). `ramp: "up"` steigt Woche für Woche von der unteren zur
   oberen Zahl (Wiedereinstieg, Grundlage, Aufbau), `"down"` fällt (Taper), sonst gilt die Mitte. Beispiele: Woche
   ab 25.01. 12 h, ab 08.03. 17,5 h, ab 12.04. 25 h.
@@ -481,9 +485,9 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
 - **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin (Schwimmen, Rad, Laufen,
   Kraft), Termine (`event`, Zeile „Wettkampf“) und gesamt, Tag für Tag aus dem Vorschlag oben. Gesamt ist immer die
   Summe dieser Zeilen. „Locker ankommen“, Ruhetage und Erholungstage sind kein Training nach Plan und zählen nicht
-  (Woche ab 11.01.: 4,9 h, nur Fr–So). Ein Soll gibt es erst ab `season.weekFrom` (12.01.2027, Wiedereinstieg);
-  davor und in Wochen ganz ohne Plan (Reise) ist es `null`. Beispiele: Woche ab 15.02. 17,25 h (angezeigt 17,3),
-  ab 19.04. 6,8 h inkl. 1,25 h Triathlon, ab 21.06. 17,8 h inkl. 11:40 h Ironman. Mit `{ until: heute }` rechnet es
+  (Woche ab 11.01.: 4,8 h, nur Fr–So). Ein Soll gibt es erst ab `season.weekFrom` (12.01.2027, Wiedereinstieg);
+  davor und in Wochen ganz ohne Plan (Reise) ist es `null`. Beispiele: Woche ab 15.02. 17,33 h (angezeigt 17,3),
+  ab 19.04. 6,9 h inkl. 1,25 h Triathlon, ab 21.06. 18 h inkl. 11:40 h Ironman. Mit `{ until: heute }` rechnet es
   das Soll bis einschließlich heute.
 - **Ist je Woche:** `weekActual(acts, montag, season)` zählt Strava und Garmin ohne Doppelte (wie oben) je Gruppe:
   Schwimmen, Rad, Laufen, Kraft, Wintersport, Wettkampf, Sonstiges. Wettkampf ist alles am Tag eines Termins (außer
@@ -496,28 +500,57 @@ Tests: `node tests/plan.test.js`.
 
 ## Gym-Tracker
 
-Titel der Krafteinheit in Garmin Connect: `Push 6x100`, `Pull 5x20` (Klimmzüge mit 20 kg Zusatz), `Legs 3x10x180`,
-`Push 6x100 @Bali` (mit Gym-Ort) oder nur `Push` (Einheit ohne Eintrag). „kg“ ist optional,
-Komma-Dezimalen (82,5) sind erlaubt, auch die Beschreibung wird geprüft. `scripts/update_garmin.py`
-speichert dafür Titel und Beschreibung der Krafteinheiten; [`js/gym.js`](js/gym.js) erkennt Split,
-Übung, Wiederholungen, Gewicht, Sätze und Ort und berechnet das 1RM nach Epley. Alle Hauptübungen werden
-ortsübergreifend verglichen (PRs, bestes 1RM, Ziele; im Diagramm der Detailansicht eine Linie, Punkte nach Ort gefärbt). Wer einzelne
-Übungen nur am selben Ort vergleichen will (z. B. Maschinen), trägt sie in `gym.perPlace` ein – dann zählen dafür nur
-Einträge vom aktuellen Ort (letzte Einheit mit @Ort). Zuordnung Split → Hauptübung und Aliase: `gym` in `js/data.js`.
-**Hauptübungen:** Push = Bankdrücken, Pull = Weighted Pull-ups (Klimmzüge mit Zusatzgewicht), Legs = Beinpresse.
+**Ab 12.01.2027:** 1× Oberkörper und 2× Legs pro Woche, beide Leg Days hart (Wochenvorlage: Mo und Do Leg Day,
+Fr Oberkörper). Gemessen wird der Fortschritt bei Bankdrücken (Oberkörper), Beinpresse und Beinstrecker (Leg Days).
+
+**Titel der Krafteinheit in Garmin Connect** (Beispiele):
+
+| Einheit | Titel | bedeutet |
+|---|---|---|
+| Leg Day | `Legs 4x10x200 + Beinstrecker 3x12x60` | Beinpresse 4 Sätze × 10 Wdh. × 200 kg, Beinstrecker 3 × 12 × 60 kg |
+| Oberkörper | `Oberkörper 4x6x80` | Bankdrücken 4 Sätze × 6 Wdh. × 80 kg |
+| unterwegs | `Legs 4x10x200 @Hotel Gym` | mit Gym-Ort (unterwegs nötig; ohne @Ort gilt ab 12.01. Konstanz) |
+| ohne Zahlen | `Legs` oder `Oberkörper` | Einheit ohne Eintrag (zählt nur im Split) |
+
+So liest der Tracker den Titel ([`js/gym.js`](js/gym.js), `Gym.parseGym`): Titel und Beschreibung werden an `+`,
+`;`, `|`, `·` und Zeilenumbrüchen geteilt, nicht am Komma (das ist ein Dezimalzeichen, z. B. `82,5`). Jeder Teil mit
+Zahlen ist ein Eintrag. Die Übung steht im Teil, sonst gilt die Hauptübung des Splits (Legs → Beinpresse,
+Oberkörper → Bankdrücken). Ein Teil mit einer anderen Übung (z. B. `Rudern 3x10x50`) wird unter diesem Namen
+gespeichert und zählt nie als Bankdrücken. `@Ort` gilt für die ganze Einheit, „kg“ ist optional, `x` und `×` gehen
+beide. Erkannt werden „Oberkörper“, „Oberkoerper“, „Upper body“ und „Upper“, für den Beinstrecker „Beinstrecker“,
+„Beinstrecken“, „Leg extension(s)“ und „Leg ext.“. Ältere Titel gelten weiter: `Push 6x100`, `Pull 5x20`
+(Klimmzüge mit 20 kg Zusatz), `Pull · Latzug 8x90`, `Push 6x100 @Bali`; Push und Pull zählen zum Oberkörper.
+`scripts/update_garmin.py` speichert Titel und Beschreibung der Krafteinheiten, aus Strava-Beschreibungen übernimmt
+`scripts/update_strava.py` nur Gym-Zeilen (Split, Übung, Zahlen, @Ort – jetzt auch „Oberkörper“ und „Beinstrecker“).
+Aus jedem Eintrag rechnet der Tracker das 1RM nach Epley.
+
+**Ort:** Ohne @Ort gilt ab 12.01.2027 „Konstanz“ (`gym.defaultPlace`), aber nicht in der Reise (Mai) und im
+Trainingslager (aus `season.phases`); dort heißt es ohne @Ort „unbekannt“. Ältere Einträge behalten ihren Ort (Bali).
+**Maschinen** (`gym.perPlace`: Beinpresse, Beinstrecker) werden nur an einem Ort verglichen: ab 12.01. nur in
+Konstanz (bester Wert, nächstes Ziel, Stagnation, Fortschritt zum Ziel, in der Detailansicht „Bestes 1RM in
+Konstanz“; das Diagramm dort zeigt weiter alle Orte, Punkte nach Ort gefärbt), vorher am aktuellen Ort (letzte
+Einheit mit @Ort). Bankdrücken und Klimmzüge werden ortsübergreifend verglichen (PRs, bestes
+1RM, Ziele; im Diagramm der Detailansicht eine Linie, Punkte nach Ort gefärbt).
+**Karten im Tab Training** (`gym.lifts`): Bankdrücken (Oberkörper), Beinpresse und Beinstrecker (Legs).
+**Hauptübungen** (`gym.mainExercise`, Eintrag ohne Übungsnamen): Legs = Beinpresse, Oberkörper und Push =
+Bankdrücken, Pull = Weighted Pull-ups (Klimmzüge mit Zusatzgewicht; erkannt und mit Detailansicht, aber ohne Karte).
+**Gym diese Woche und Split-Verteilung (4 Wochen):** Oberkörper (mit älteren Push- und Pull-Einheiten), Legs und
+ohne Split. Hinweis „Legs kommen zu kurz“, wenn es in den 4 Wochen weniger Legs als Oberkörper waren (Plan 2:1).
 Für die Klimmzüge steht im Titel das Zusatzgewicht. Das 1RM rechnet das Körpergewicht mit, und zwar den neueren Wert
 aus Garmin-Waage und eigenem Eintrag (`gym.bodyWeight`, zurzeit 75 kg vom 11.11.):
 (Körpergewicht + Zusatz) × (1 + Wdh. ÷ 30) − Körpergewicht. Angezeigt wird wieder das Zusatzgewicht. Beispiel:
 5 Wdh. mit 20 kg bei 75 kg ergeben rund 36 kg statt 23 kg. Erkannt werden auch „Pull ups“, „Pull-ups“ und
 „Klimmzüge“. Ein „Latzug“ im Titel zählt weiter als eigene Übung und nicht als Klimmzug (`gym.bodyweight`, `gym.aliases`).
 **Nächstes Ziel** nach doppelter Progression (`gym.progression`: Bankdrücken 6–8 Wdh./+2,5 kg, Weighted Pull-ups
-5–8 Wdh./+2,5 kg, Beinpresse 5–8 Wdh./+10 kg): oberes Ende erreicht → schwerer und zurück aufs untere Ende, im Bereich →
+5–8 Wdh./+2,5 kg, Beinpresse 5–8 Wdh./+10 kg, Beinstrecker 10–15 Wdh./+5 kg): oberes Ende erreicht → schwerer und zurück aufs untere Ende, im Bereich →
 1 Wdh. mehr, darunter → unteres Ende; bei Sätzen pro Satz. Badge „Wdh.-Ziel ✓“, wenn das letzte Wiederholungsziel
 geschafft ist (nicht zu verwechseln mit dem 1RM-Ziel), und Hinweis bei Stagnation (3 Einträge ohne neues bestes 1RM).
-**1RM-Ziel** je Hauptübung (`gym.goals`: Bankdrücken 100 kg, Weighted Pull-ups 50 kg Zusatzgewicht, Beinpresse 300 kg):
+**1RM-Ziel** je Übung (`gym.goals`: Bankdrücken 100 kg, Weighted Pull-ups 50 kg Zusatzgewicht, Beinpresse 300 kg;
+Beinstrecker ohne Ziel):
 kleiner Fortschrittsring neben dem 1RM (bestes geschätztes 1RM) und gestrichelte Ziellinie im Diagramm.
 **Übungskarte:** oben einmal der große 1RM-Wert, daneben der Ring mit Prozent und Ziel. Darunter eine Mini-Linie des
-1RM-Verlaufs und eine Liste mit letztem Eintrag, bestem Satz und nächstem Ziel, ohne Kästen. Die Karte öffnet die
+1RM-Verlaufs und eine Liste mit letztem Eintrag, bestem Satz und nächstem Ziel, ohne Kästen (bei Maschinen am
+Vergleichsort, z. B. „1RM geschätzt (Konstanz)“). Leere Karten zeigen das passende Titelbeispiel. Die Karte öffnet die
 Detailansicht mit dem kompletten 1RM-Verlauf und allen Einträgen.
 **Namen in Listen:** In der Aktivitäten-Liste steht bei Krafteinheiten der Garmin-Titel,
 wenn er als Gym-Titel erkannt wird (z. B. „Push 5×70kg @Bali“). Sonst steht dort der Strava-Name, etwa wenn Garmin
@@ -558,7 +591,8 @@ Schwellen: `weekly` in `js/data.js`. Tests: `node tests/weekly.test.js`.
 
 Die letzten 10 Wochen als Raster Mo–So (neueste oben, [`js/calendar.js`](js/calendar.js)): Farbe nach
 Sportart, mehrere Sportarten als Streifen (max. 3, Rest „+“), kräftiger bei längerer Tagesdauer
-(< 45 / 45–90 / > 90 min), Gym-Split als Kürzel (Pu/Pl/L). Wintersport hat eine eigene Farbe (Lila). Kraft kommt nur aus den zusammengeführten
+(< 45 / 45–90 / > 90 min), Gym-Split als Kürzel (O = Oberkörper, L = Legs, ältere Einträge Pu/Pl). Antippen eines Tages zeigt alle Einträge
+einer Krafteinheit (z. B. „Beinpresse 4×10×200 kg, Beinstrecker 3×12×60 kg @Konstanz“). Wintersport hat eine eigene Farbe (Lila). Kraft kommt nur aus den zusammengeführten
 Gym-Einheiten, damit nichts doppelt zählt. Antippen eines Tages zeigt die Einheiten darunter.
 Tests: `node tests/calendar.test.js`.
 
@@ -571,7 +605,7 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `race` | Name, Datum und Ort deines Rennens (aktuell 27.06.2027 laut Presseberichten – offizielle Bestätigung prüfen) |
 | `commitDate` | Start der Vorbereitung (Anmeldung, ein Jahr vor dem Rennen) |
 | `goals` | Zielzeiten für Schwimmen, T1, Rad, T2, Laufen |
-| `gym` | Hauptübung je Split, Aliase, Progression, 1RM-Ziele, `perPlace` (leer = alles ortsübergreifend) |
+| `gym` | Hauptübung je Split, Aliase, Karten (`lifts`), Progression, 1RM-Ziele, Maschinen nur am selben Ort (`perPlace`), Ort ohne @Ort ab Datum (`defaultPlace`) |
 | `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`), Schwellen für erledigt/Wintersport (`dayRules`) und Termine (`events`) |
 | `readiness` | `loadRatioThrottle`: ob eine hohe Garmin-Belastung die Bereitschaftsstufe senkt (`false` = nur Hinweis) |
 | `flex` | Reise-Zeitraum (`from`, `until`, `label`), Wochen-Minimum (`null` = keins), Zwift-Regel, Split-Rotation und -Erkennung |

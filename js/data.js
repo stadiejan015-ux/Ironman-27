@@ -56,7 +56,7 @@ window.TRAINING = {
     // offenen Einheiten gelten als ersetzt, nachgeholt wird nichts. Ab winterEasyNextDayMin Minuten Wintersport ist
     // die harte Einheit am Folgetag locker.
     dayRules: { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 },
-    // Wochenvorlage Mo–So für den Tagesvorschlag (js/plan.js). min = Minuten in einer vollen Woche (zusammen 18,8 h),
+    // Wochenvorlage Mo–So für den Tagesvorschlag (js/plan.js). min = Minuten in einer vollen Woche (zusammen 19 h),
     // max = Obergrenze, wenn die Woche hochskaliert wird. type: easy = locker, hard = intensiv, strength = Kraft
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
     // mindestens 20 min. easy = Titel, wenn die Einheit locker statt intensiv sein soll; when = Tageszeit.
@@ -64,7 +64,7 @@ window.TRAINING = {
     week: [
       { day: "Mo", note: "Puffertag – bei schlechter HRV Lauf 30 min, Leg Day nur Hauptübungen.", sessions: [
         { sport: "run", title: "Lauf locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2})." },
-        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Ausfallschritte; danach 10 min Mobility." },
+        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
       ] },
       { day: "Di", sessions: [
         { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m zügig (20 s Pause), 200 m locker." },
@@ -75,12 +75,12 @@ window.TRAINING = {
         { sport: "bike", title: "Rad Zone 2", min: 75, max: 120, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2})." },
       ] },
       { day: "Do", sessions: [
-        { sport: "strength", title: "Leg Day leichter", min: 60, type: "strength", detail: "Wie Montag, aber leichter: 1–2 Wiederholungen Reserve, nichts bis zum Versagen." },
+        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
         { sport: "swim", title: "Schwimmen Technik", min: 60, max: 75, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage), 8 × 50 m sauber, ruhige Atmung – kein Tempo." },
       ] },
       { day: "Fr", sessions: [
         { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage." },
-        { sport: "strength", title: "Oberkörper Push/Pull + Core", min: 70, type: "strength", detail: "Drücken und Ziehen im Wechsel (Bankdrücken, Latzug, Rudern, Schulterdrücken), dazu 15 min Core." },
+        { sport: "strength", title: "Oberkörper", min: 70, type: "strength", detail: "Bankdrücken als Hauptübung, dazu Ziehen (Latzug, Rudern) und 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“." },
       ] },
       { day: "Sa", sessions: [
         { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
@@ -174,27 +174,40 @@ window.TRAINING = {
   // Gym-Tracker: Titel der Krafteinheit in Garmin Connect, z. B. „Push 6x100“, „Pull 5x20“ (Klimmzüge, 20 kg Zusatz),
   // „Legs 3x10x180“, „Push 6x100 @Bali“. Nur „Push“ = Einheit ohne Eintrag.
   gym: {
-    mainExercise: { Push: "Bankdrücken", Pull: "Weighted Pull-ups", Legs: "Beinpresse" },
+    // Hauptübung je Split (Eintrag ohne Übungsnamen). Ab 12.01.: 1× Oberkörper (Bankdrücken), 2× Legs (Beinpresse und
+    // Beinstrecker). Push und Pull bleiben für alte Einträge erkannt und zählen zum Oberkörper.
+    // Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“ oder „Oberkörper 4x6x80“ (Teile trennen mit + ; | ·)
+    mainExercise: { Push: "Bankdrücken", Pull: "Weighted Pull-ups", Legs: "Beinpresse", Oberkörper: "Bankdrücken" },
     aliases: {
       "Bankdrücken": ["bankdrücken", "bankdruecken", "bench press", "bench"],
       "Weighted Pull-ups": ["weighted pull-ups", "weighted pull ups", "weighted pullups", "pull-ups", "pull ups", "pullups", "pull-up", "pull up", "klimmzüge", "klimmzuege", "klimmzug"],
       "Latzug": ["latzug", "lat pulldown", "pulldown", "lat"],   // keine Hauptübung mehr, aber erkannt: Latzug-Sätze zählen so nicht als Klimmzüge
       "Beinpresse": ["beinpresse", "leg press"],
+      "Beinstrecker": ["beinstrecker", "beinstrecken", "leg extension", "leg extensions", "leg ext."],   // zählt zum Leg Day
     },
-    splitKeywords: { Push: ["push"], Pull: ["pull"], Legs: ["leg day", "legday", "legs", "leg", "beine"] },
+    splitKeywords: {
+      Push: ["push"], Pull: ["pull"], Legs: ["leg day", "legday", "legs", "leg", "beine"],
+      Oberkörper: ["oberkörper", "oberkoerper", "upper body", "upper"],
+    },
+    // Karten im Tab Training; Klimmzüge bleiben erkannt und in der Detailansicht, aber ohne Karte
+    lifts: ["Bankdrücken", "Beinpresse", "Beinstrecker"],
     // Übungen mit Körpergewicht: Im Titel steht das Zusatzgewicht („Pull 5x20“ = 5 Klimmzüge mit 20 kg),
     // das 1RM rechnet das aktuelle Körpergewicht (Garmin) mit und zeigt wieder das Zusatzgewicht
     bodyweight: ["Weighted Pull-ups"],
     bodyWeight: { kg: 75, date: "2026-11-11" },   // eigenes Körpergewicht dafür; ein neuerer Garmin-Wert (Waage) ersetzt es
-    perPlace: [],   // Übungen, die nur am selben Gym-Ort verglichen werden, z. B. ["Beinpresse"]; leer = alle ortsübergreifend
+    perPlace: ["Beinpresse", "Beinstrecker"],   // Maschinen: nur am selben Gym-Ort vergleichen; leer = alle ortsübergreifend
+    // Ort einer Einheit ohne @Ort ab from – nicht in der Reise und im Trainingslager (aus season.phases). Ab from werden
+    // die Maschinen nur noch hier verglichen (Bestwert, nächstes Ziel, Stagnation).
+    defaultPlace: { place: "Konstanz", from: "2027-01-12" },
     // Nächstes Ziel nach doppelter Progression: Wiederholungsbereich [unten, oben] und Gewichtsschritt in kg
     progression: {
       "Bankdrücken": { reps: [6, 8], step: 2.5 },
       "Weighted Pull-ups": { reps: [5, 8], step: 2.5 },
       "Beinpresse":  { reps: [5, 8], step: 10 },
+      "Beinstrecker": { reps: [10, 15], step: 5 },
       stagnation: 3,   // so viele Einträge ohne neues bestes 1RM → Hinweis „kein Fortschritt“
     },
-    // Zielwert je Hauptübung als geschätztes 1RM in kg (Übung weglassen = kein Ziel anzeigen)
+    // Zielwert je Übung als geschätztes 1RM in kg (Übung weglassen = kein Ziel anzeigen, z. B. Beinstrecker)
     goals: { "Bankdrücken": 100, "Weighted Pull-ups": 50, "Beinpresse": 300 },   // Klimmzüge: 1RM-Zusatzgewicht
   },
 

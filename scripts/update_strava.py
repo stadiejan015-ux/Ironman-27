@@ -68,7 +68,7 @@ def commit_date():
 # Nur gym-relevante Zeilen aus Beschreibungen speichern (das Repo ist öffentlich –
 # z. B. Namen von Trainingspartnern sollen nicht übernommen werden).
 GYM_LINE = re.compile(
-    r"\b(push|pull|legs?|leg day|legday|beine?|bankdr\w*|bench|lat|latzug|pulldown|beinpresse|leg press)\b"
+    r"\b(push|pull|legs?|leg day|legday|beine?|oberk(?:ö|oe)rper|upper|bankdr\w*|bench|lat|latzug|pulldown|beinpresse|leg press|beinstreck\w*)\b"
     r"|\d+\s*[x×*]\s*\d+|@\s*\w", re.I)
 
 
