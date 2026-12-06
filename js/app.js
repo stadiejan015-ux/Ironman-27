@@ -75,7 +75,9 @@
   const GYM = window.Gym, GCFG0 = window.TRAINING.gym || {};
   const BODY = GYM ? GYM.currentBodyKg((GARMIN && GARMIN.days) || [], GCFG0.bodyWeight, S.athlete && S.athlete.weightKg) : null;
   const BODY_KG = BODY ? BODY.kg : null;
-  const GCFG = { ...GCFG0, bodyKg: BODY_KG };
+  const ymdLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // phases: kein Standard-Ort (gym.defaultPlace) in Reise und Trainingslager; today: Stichtag für den Vergleichsort der Maschinen
+  const GCFG = { ...GCFG0, bodyKg: BODY_KG, phases: (window.TRAINING.season && window.TRAINING.season.phases) || [], today: ymdLocal(nowDate()) };
   const isBodyweight = (ex) => (GCFG.bodyweight || []).includes(ex);
   const GYM_SESS = GYM ? GYM.gymSessions((GARMIN && GARMIN.activities) || [], acts.filter((a) => a.cat === "strength"), GCFG, acts.filter((a) => a.cat !== "strength")) : [];
   // Für den Flex-Modus: Ausdauer aus Strava, Kraft aus den zusammengeführten Einheiten
@@ -933,7 +935,7 @@
   const infoBtn = (key, title) => `<button type="button" class="info-btn" data-info="${key}" aria-label="Info: ${esc(title)}" aria-haspopup="dialog">${INFO_ICON}</button>`;
   // Texte für Karten, die per JS gezeichnet werden; Abschnitts-Untertitel holt setupHelp() direkt aus der Seite
   const HELP = {
-    gymSplit: { title: "Split-Verteilung", html: () => "Gezählt werden die Krafteinheiten der letzten 4 Wochen nach Split. „Ohne Split“: Titel ohne Push, Pull oder Legs, z. B. „Gym Bali“. Quelle: der Titel in Garmin Connect, sonst der Name in Strava." },
+    gymSplit: { title: "Split-Verteilung", html: () => "Gezählt werden die Krafteinheiten der letzten 4 Wochen: Oberkörper (dazu zählen auch ältere Push- und Pull-Einheiten), Legs und ohne Split. Der Plan ab 12.01. sieht pro Woche 2× Legs und 1× Oberkörper vor. „Legs kommen zu kurz“ erscheint, wenn es in den 4 Wochen weniger Legs als Oberkörper waren. „Ohne Split“: Titel ohne Oberkörper, Legs, Push oder Pull, z. B. „Gym Bali“. Quelle: der Titel in Garmin Connect, sonst der Name in Strava." },
     load: { title: "Belastung (Garmin)", html: () => "Garmin berechnet die Trainingsbelastung jeder Einheit aus dem Puls. Krafttraining wird dabei nur schwach abgebildet. Akut = letzte 7 Tage, chronisch = 28 Tage; liegt akut deutlich über chronisch, steigt das Überlastungsrisiko." },
   };
   function setupHelp() {
@@ -978,27 +980,35 @@
   const GYM_PLACES = [];
   GYM_SESS.forEach((x) => { const p = x.parsed && x.parsed.entry && x.parsed.place; if (p && !GYM_PLACES.includes(p)) GYM_PLACES.push(p); });
   const placeColor = (p) => (p === "unbekannt" || !p ? "var(--other)" : PLACE_COLORS[GYM_PLACES.indexOf(p) % PLACE_COLORS.length]);
+  // Titelbeispiel für Garmin (wie in der Wochenvorlage js/data.js); Klimmzüge wie bisher
+  const gymExample = (split) => (split === "Legs" ? "Legs 4x10x200 + Beinstrecker 3x12x60" : split === "Pull" ? "Pull 5x20" : "Oberkörper 4x6x80");
+  // 1RM-Kennzahl einer Übung ins Register (Detailansicht #training-1rm-…)
+  const liftMetricOf = (ex, gp = GYM.goalProgress(GYM_SESS, ex, GCFG)) => (MX ? MX.register(MX.liftMetric(ex, gp ? gp.goal : null, isBodyweight(ex) ? BODY_KG : null)) : null);
   function gymSection() {
     if (!GYM) { $("#gym").hidden = true; return; }
     const now = nowDate(), todayIso = ymdLocal(now), mon = ymdLocal(monday(now));
     const wk = GYM.splitCounts(GYM_SESS, mon, todayIso);
     $("#gymWeek").innerHTML = htile({
       cat: "strength", label: "Gym diese Woche", time: `seit ${dmS(monday(now))}`, value: `${wk.total}<small>×</small>`,
-      sub: `<div class="ht-split">${["Push", "Pull", "Legs"].map((k) => `<span><b>${wk[k]}</b>${k}</span>`).join("")}${wk.ohne ? `<span><b>${wk.ohne}</b>ohne Split</span>` : ""}</div>${wk.Legs ? "" : `<div class="ht-note">Noch kein Leg Day diese Woche.</div>`}`,
+      sub: `<div class="ht-split">${[["Oberkörper", wk.Oberkörper], ["Legs", wk.Legs]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join("")}${wk.ohne ? `<span><b>${wk.ohne}</b>ohne Split</span>` : ""}</div>${wk.Legs ? "" : `<div class="ht-note">Noch kein Leg Day diese Woche.</div>`}`,
     });
 
-    const lifts = Object.entries(GCFG.mainExercise || GYM.DEFAULTS.mainExercise);
-    $("#gymLifts").innerHTML = lifts.map(([split, ex]) => {
+    // Karten: gym.lifts (Bankdrücken, Beinpresse, Beinstrecker), sonst die Hauptübungen; Kürzel = Oberkörper bzw. Legs
+    const mains = [...new Set(Object.values(GCFG.mainExercise || GYM.DEFAULTS.mainExercise))];
+    const lifts = GCFG.lifts || mains;
+    $("#gymLifts").innerHTML = lifts.map((ex) => {
+      const raw = GYM.splitOfExercise(ex, GCFG), split = GYM.groupOf(raw) || "";
       const h = GYM.exerciseHistory(GYM_SESS, ex, GCFG);
       const gp = GYM.goalProgress(GYM_SESS, ex, GCFG);
-      const lm = MX ? MX.register(MX.liftMetric(ex, gp ? gp.goal : null, isBodyweight(ex) ? BODY_KG : null)) : null;   // Detailansicht #training-1rm-…
-      if (!h.length) return `<div class="card lift c-strength"><div class="lift-head"><span class="lift-name">${icon("strength", 15)}${esc(ex)} <span class="lift-split">${split}</span></span></div><p class="muted" style="margin:0;font-size:15px">Noch keine Einträge. Titel in Garmin Connect z. B. „${split} ${split === "Legs" ? "3x10x180" : split === "Pull" ? "5x20" : "6x100"} @Ort“.</p>${gp ? `<p class="muted" style="margin:6px 0 0;font-size:13px">Ziel ${nf(gp.goal)} kg ${isBodyweight(ex) ? "Zusatzgewicht für eine Wiederholung" : "(geschätztes 1RM)"}</p>` : ""}</div>`;
+      const lm = liftMetricOf(ex, gp);   // Detailansicht #training-1rm-…
+      if (!h.length) return `<div class="card lift c-strength"><div class="lift-head"><span class="lift-name">${icon("strength", 15)}${esc(ex)} <span class="lift-split">${split}</span></span></div><p class="muted" style="margin:0;font-size:15px">Noch keine Einträge. Titel in Garmin Connect z. B. „${esc(gymExample(raw))}“ (unterwegs mit @Ort).</p>${gp ? `<p class="muted" style="margin:6px 0 0;font-size:13px">Ziel ${nf(gp.goal)} kg ${isBodyweight(ex) ? "Zusatzgewicht für eine Wiederholung" : "(geschätztes 1RM)"}</p>` : ""}</div>`;
       const last = h[h.length - 1];
       const machine = (GCFG.perPlace || []).includes(ex);
-      const scope = machine ? h.filter((e) => e.place === last.place) : h;
-      const best = scope.reduce((m, e) => (e.e1rm > m.e1rm ? e : m), scope[0]);
       const plan = GYM.liftPlan(GYM_SESS, ex, GCFG), pr = plan.prog;
-      const tag = lm ? "a" : "div", at = machine ? ` (${esc(last.place)})` : "";
+      // Maschinen: Bestwert und Verlauf nur am Vergleichsort (ab 12.01. Konstanz), wie Ziel und Stagnation (Gym.liftPlan)
+      const scope = machine ? h.filter((e) => e.place === plan.place) : h;
+      const best = scope.length ? scope.reduce((m, e) => (e.e1rm > m.e1rm ? e : m), scope[0]) : null;
+      const tag = lm ? "a" : "div", at = machine && plan.place ? ` (${esc(plan.place)})` : "";
       const dmy = (e) => fmtDate(parse(e.date), { day: "2-digit", month: "2-digit" });
       // oben einmal der große 1RM-Wert, daneben ein kleiner Ring zum Block-Ziel und das Ziel
       const goal = gp ? `<div class="lift-goalring">${C.rings({ size: 48, stroke: 6, gap: 0,
@@ -1008,22 +1018,24 @@
       const next = plan.target ? { val: setTxt(plan.target), sub: `zuletzt ${setTxt(plan.last, false)} · ${pr.reps[0]}–${pr.reps[1]} Wdh., +${kgTxt(pr.step)} kg` }
         : plan.noEntryAtPlace ? { val: "–", sub: `Noch kein Eintrag in ${esc(plan.place)} – Startgewicht frei wählen` } : { val: "–", sub: "" };
       return `<${tag} class="card lift c-strength${lm ? " tile-link" : ""}"${lm ? ` href="#${metricHash(lm)}"` : ""}>
-        <div class="lift-head"><span class="lift-name">${icon("strength", 15)}${esc(ex)} <span class="lift-split">${split}</span></span>${last.pr ? `<span class="badge good">PR</span>` : ""}${plan.reached ? `<span class="badge good">Wdh.-Ziel ✓</span>` : ""}${lm ? CHEV_R : ""}</div>
+        <div class="lift-head"><span class="lift-name">${icon("strength", 15)}${esc(ex)} <span class="lift-split">${split}</span></span>${last.pr && (!machine || last.place === plan.place) ? `<span class="badge good">PR</span>` : ""}${plan.reached ? `<span class="badge good">Wdh.-Ziel ✓</span>` : ""}${lm ? CHEV_R : ""}</div>
         <div class="lift-top">
-          <div class="lift-main"><div class="lift-label">${isBodyweight(ex) ? "1RM Zusatzgewicht" : "1RM geschätzt"}${at}</div><div class="lift-val">${nf(best.e1rm, 1)}<small>kg</small></div></div>
+          <div class="lift-main"><div class="lift-label">${isBodyweight(ex) ? "1RM Zusatzgewicht" : "1RM geschätzt"}${at}</div><div class="lift-val">${best ? `${nf(best.e1rm, 1)}<small>kg</small>` : "–"}</div></div>
           ${goal}
         </div>
         <div class="lift-spark" data-spark="${scope.map((e) => e.e1rm.toFixed(1)).join(" ")}"></div>
         <ul class="ios-list lift-rows">
           ${irow({ title: "Letzter Eintrag", sub: `${dmy(last)} ${placeTxt(last.place)}`, val: `<b>${setTxt(last)}</b>` })}
-          ${irow({ title: `Bester Satz${at}`, sub: dmy(best), val: `<b>${setTxt(best)}</b>` })}
+          ${irow({ title: `Bester Satz${at}`, sub: best ? dmy(best) : `noch kein Eintrag${plan.place ? ` in ${esc(plan.place)}` : ""}`, val: `<b>${best ? setTxt(best) : "–"}</b>` })}
           ${irow({ title: `Nächstes Ziel${plan.perPlace && plan.place ? ` (${esc(plan.place)})` : ""}`, sub: next.sub, val: `<b>${next.val}</b>` })}
         </ul>
         ${plan.stagnation ? `<p class="lift-note">${STAG_TXT(pr.stagnation)}</p>` : ""}
         ${lm ? `<span class="sr-only">, 1RM-Verlauf und alle Einträge öffnen</span>` : ""}
       </${tag}>`;
     }).join("");
-    // Mini-Linie des 1RM-Verlaufs (bei Maschinen nur am selben Ort) in voller Kartenbreite, gezeichnet sobald die Breite bekannt ist
+    // Übungen ohne Karte (z. B. Klimmzüge): Detailansicht bleibt über #training-1rm-… erreichbar
+    mains.filter((ex) => !lifts.includes(ex)).forEach((ex) => liftMetricOf(ex));
+    // Mini-Linie des 1RM-Verlaufs (bei Maschinen nur am Vergleichsort) in voller Kartenbreite, gezeichnet sobald die Breite bekannt ist
     $("#gymLifts").querySelectorAll("[data-spark]").forEach((box) => {
       const vals = box.dataset.spark.split(" ").map(Number);
       if (vals.length < 2) { box.remove(); return; }
@@ -1032,28 +1044,27 @@
 
     // Split-Verteilung der letzten 4 Wochen
     const c4 = GYM.splitCounts(GYM_SESS, ymdLocal(addDays(now, -27)), todayIso);
-    const maxN = Math.max(1, c4.Push, c4.Pull, c4.Legs, c4.ohne);
-    const avgPP = (c4.Push + c4.Pull) / 2;
-    const short = c4.Legs < avgPP * 0.6 && avgPP >= 2;
+    const maxN = Math.max(1, c4.Oberkörper, c4.Legs, c4.ohne);
+    const short = c4.Legs < c4.Oberkörper;   // Plan ab 12.01.: 2× Legs, 1× Oberkörper pro Woche
     $("#gymSplit").innerHTML = `<h3>Split-Verteilung der letzten 4 Wochen ${infoBtn("gymSplit", "Split-Verteilung")}${short ? ` <span class="badge warn">Legs kommen zu kurz</span>` : ""}</h3>
-      <div class="split-bars">${[["Push", c4.Push], ["Pull", c4.Pull], ["Legs", c4.Legs], ["ohne Split", c4.ohne]].map(([k, v]) => `<div class="split-row"><span>${k}</span><div class="ready-track"><div class="ready-fill" style="width:${(v / maxN) * 100}%;background:${k === "ohne Split" ? "var(--other)" : "var(--strength)"}"></div></div><b>${v}×</b></div>`).join("")}</div>
+      <div class="split-bars">${[["Oberkörper", c4.Oberkörper], ["Legs", c4.Legs], ["ohne Split", c4.ohne]].map(([k, v]) => `<div class="split-row"><span>${k}</span><div class="ready-track"><div class="ready-fill" style="width:${(v / maxN) * 100}%;background:${k === "ohne Split" ? "var(--other)" : "var(--strength)"}"></div></div><b>${v}×</b></div>`).join("")}</div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">${c4.total} Krafteinheiten seit dem ${fmtDate(addDays(now, -27), { day: "2-digit", month: "2-digit" })}</p>`;
   }
-  const ymdLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   /* ---------- Nächstes Ziel (doppelte Progression, Gym.liftPlan) ---------- */
   const kgTxt = (w) => nf(w, w % 1 ? 1 : 0);
   const setTxt = (e, unit = true) => `${e.sets > 1 ? e.sets + "×" : ""}${e.reps}×${kgTxt(e.weight)}${unit ? " kg" : ""}`;
   const STAG_TXT = (n) => `Seit ${n} Einheiten kein Fortschritt. Optionen: Gewicht ca. 10 % runter und neu aufbauen, Wiederholungsbereich wechseln oder auf Erholung achten.`;
-  // Zeile unter „Heute“ für die Hauptübung des nächsten Splits
+  // Zeilen unter „Heute“: Ziel je Übung des Splits (Gym.liftsFor – Leg Day: Beinpresse und Beinstrecker, Oberkörper: Bankdrücken)
   function targetLine(split) {
-    const ex = GYM && split && (GCFG.mainExercise || GYM.DEFAULTS.mainExercise)[split];
-    if (!ex) return "";
-    const p = GYM.liftPlan(GYM_SESS, ex, GCFG);
-    const txt = p.target ? `Ziel ${esc(ex)}: <b>${setTxt(p.target)}</b> <span class="muted">(zuletzt ${setTxt(p.last, false)})</span>`
-      : p.noEntryAtPlace ? `Ziel ${esc(ex)}: <span class="muted">Noch kein Eintrag in ${esc(p.place)} – Startgewicht frei wählen.</span>`
-        : `<span class="muted">Noch kein Eintrag für ${esc(ex)} – z. B. „${split} ${split === "Legs" ? "3x10x180" : split === "Pull" ? "5x20" : "6x100"} @Ort“ als Titel.</span>`;
-    return `<p class="gym-target">${txt}</p>`;
+    if (!GYM || !split) return "";
+    return GYM.liftsFor(split, GCFG).map((ex) => {
+      const p = GYM.liftPlan(GYM_SESS, ex, GCFG);
+      const txt = p.target ? `Ziel ${esc(ex)}: <b>${setTxt(p.target)}</b> <span class="muted">(zuletzt ${setTxt(p.last, false)})</span>`
+        : p.noEntryAtPlace ? `Ziel ${esc(ex)}: <span class="muted">Noch kein Eintrag in ${esc(p.place)} – Startgewicht frei wählen.</span>`
+          : `<span class="muted">Noch kein Eintrag für ${esc(ex)} – z. B. „${esc(gymExample(split))}“ als Titel, unterwegs mit @Ort.</span>`;
+      return `<p class="gym-target">${txt}</p>`;
+    }).join("");
   }
   // Legende unter dem 1RM-Diagramm (Detailansicht): Orte nur, wenn es mehrere gibt (dann farbige Punkte), PR-Ring
   function liftLegend(h, placeColor, machine) {
@@ -1092,8 +1103,10 @@
       const head = `<b>${WD_LONG[d.weekday]}, ${fmtDate(parse(d.date), { day: "2-digit", month: "2-digit", year: "numeric" })}</b>${d.items.length ? `<div class="muted">${durTxt(d.totalSec)} in ${d.items.length} ${d.items.length === 1 ? "Einheit" : "Einheiten"}</div>` : ""}`;
       if (!d.items.length) return `<div class="cal-detail" role="region" aria-live="polite">${head}<p class="muted" style="margin:4px 0 0">${d.future ? "Noch keine Einheiten." : "Ruhetag."}</p></div>`;
       return `<div class="cal-detail" role="region" aria-live="polite">${head}<ul>${d.items.map((it) => {
-        const lift = it.cat === "strength" && it.exercise
-          ? `, ${esc(it.exercise)}${it.entry ? ` ${it.entry.sets > 1 ? it.entry.sets + "×" : ""}${it.entry.reps}×${nf(it.entry.weight, it.entry.weight % 1 ? 1 : 0)} kg${it.entry.place ? " @" + esc(it.entry.place) : ""}` : ""}` : "";
+        // alle Einträge der Einheit („Beinpresse 4×10×200 kg, Beinstrecker 3×12×60 kg @Konstanz“), ohne Eintrag die Hauptübung
+        const ents = it.entries && it.entries.length ? it.entries : [];
+        const lift = it.cat === "strength" && (ents.length || it.exercise)
+          ? `, ${ents.length ? ents.map((e) => `${esc(e.exercise)} ${setTxt(e)}`).join(", ") : esc(it.exercise)}${it.entry && it.entry.place ? " @" + esc(it.entry.place) : ""}` : "";
         return `<li><i class="swatch" style="background:${(CATS[it.cat] || CATS.other).color}"></i><span><b>${esc(itemLabel(it))}</b><br><span class="muted">${esc(it.name || "")}${lift}</span></span><span class="muted">${durTxt(it.sec)}</span></li>`;
       }).join("")}</ul></div>`;
     };
@@ -1411,6 +1424,8 @@
         <button type="button" class="switch" role="switch" aria-checked="${eq.includes(k)}" aria-labelledby="eqlbl-${k}" data-eq="${k}"><span class="knob"></span></button></li>`).join("");
   }
 
+  // Ziel-Zeilen zu einer geplanten Gym-Einheit: Split aus dem Titel („Leg Day“, „Oberkörper“)
+  const gymTargets = (title) => { const p = GYM ? GYM.parseGymTitle(title, "", GCFG) : null; return p ? targetLine(p.split) : ""; };
   function today() {
     const now = nowDate();
     const rd = readiness();
@@ -1458,7 +1473,7 @@
         return { key: `session${i}`, cat, label,
           value: s.min != null ? `${esc(s.title)} · ${fmtMin(s.min)}` : esc(s.title),
           line: [kind, s.when, s.changed ? "angepasst" : ""].filter(Boolean).join(", "),
-          detail: `<p>${esc(s.detail || "")}</p>${note}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` };
+          detail: `<p>${esc(s.detail || "")}</p>${s.sport === "strength" ? gymTargets(s.title) : ""}${note}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` };
       });
       if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: "Kein Plan für heute", line: "frei",
         detail: "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
@@ -1571,7 +1586,7 @@
     const s = weekSummary(now, addDays(thisMon, -7 * wkOffset));
     const dm = wkDm;
     const sp = s.gym.splits;
-    const splitTxt = ["Push", "Pull", "Legs"].filter((k) => sp[k]).map((k) => `${sp[k]} ${k}`).concat(sp.ohne ? [`${sp.ohne} ohne Split`] : []).join(", ");
+    const splitTxt = [["Oberkörper", sp.Oberkörper], ["Legs", sp.Legs]].filter(([, v]) => v).map(([k, v]) => `${v} ${k}`).concat(sp.ohne ? [`${sp.ohne} ohne Split`] : []).join(", ");
     const sport = (x) => `<span class="wk-sport"><i class="swatch" style="background:${CATS[x.cat].color}"></i>${CATS[x.cat].label} ${x.count}×, ${durTxt(x.sec)}</span>`;
     const endu = s.sports.filter((x) => x.cat !== "other"), other = s.sports.find((x) => x.cat === "other");
     const pct = s.totalDiffPct;
@@ -1770,7 +1785,10 @@
     const filter = m.chart === "zones" ? zoneFilterHtml() : "";
     if (!md.period) { body.innerHTML = filter + C.empty("Noch keine Daten.") + about; bindDetail(body); return; }
     const w = MX.windowOf(md.period, today, pts[0].date), inW = MX.inWindow(pts, w);
-    const c = { m, pts, w, inW, st: MX.stats(inW), value: MX.summarizeMetric(m, inW), ch: MX.change(pts, w, m, md.period), pw: MX.previousWindow(w) };
+    // Maschinen (gym.perPlace): Bestwert und Veränderung nur am Vergleichsort wie auf der Karte; Diagramm und Liste mit allen Orten
+    const ref = m.chart === "lift" && GYM && (GCFG.perPlace || []).includes(m.exercise) ? GYM.liftPlan(GYM_SESS, m.exercise, GCFG).place : null;
+    const atRef = (arr) => (ref ? arr.filter((p) => p.e.place === ref) : arr);
+    const c = { m, pts, w, inW, ref, st: MX.stats(atRef(inW)), value: MX.summarizeMetric(m, atRef(inW)), ch: MX.change(atRef(pts), w, m, md.period), pw: MX.previousWindow(w) };
     body.innerHTML = `
       <div class="segmented seg-wide md-periods" role="group" aria-label="Zeitraum">${MX.PERIODS.filter((p) => periods.includes(p.key)).map((p) => `<button type="button" data-period="${p.key}" aria-pressed="${p.key === md.period}">${p.label}</button>`).join("")}</div>
       ${filter}<div class="chart md-chart" id="mdChart"></div>${legendHtml(c)}${statsHtml(c)}${extraHtml(c)}${about}`;
@@ -1827,10 +1845,12 @@
     const chRow = irow({ title: "Veränderung", sub: ch ? `zum Vorzeitraum ${wLabel(pw)}` : md.period === "all" ? "bei „Alle“ kein Vorzeitraum" : "keine Daten im Vorzeitraum", val: b(diffTxt(m, ch)) });
     let rows;
     if (m.chart === "lift") {
-      const es = inW.map((p) => p.e), best = es.reduce((a, e) => (e.e1rm > a.e1rm ? e : a), es[0]), last = es[es.length - 1];
+      // Maschinen: Bestwert nur am Vergleichsort (c.ref); letzter Eintrag von überall
+      const es = inW.map((p) => p.e), atRef = c.ref ? es.filter((e) => e.place === c.ref) : es, last = es[es.length - 1];
+      const best = atRef.length ? atRef.reduce((a, e) => (e.e1rm > a.e1rm ? e : a), atRef[0]) : null;
       const gp = GYM.goalProgress(GYM_SESS, m.exercise, GCFG);
       rows = [
-        irow({ title: "Bestes 1RM", sub: `${dWeek(best.date)} · ${setTxt(best)} ${placeTxt(best.place)}`, val: b(mVal(m, best.e1rm)) }),
+        irow({ title: `Bestes 1RM${c.ref ? ` in ${esc(c.ref)}` : ""}`, sub: best ? `${dWeek(best.date)} · ${setTxt(best)} ${placeTxt(best.place)}` : "noch kein Eintrag in diesem Zeitraum", val: b(best ? mVal(m, best.e1rm) : "–") }),
         irow({ title: "Letzter Eintrag", sub: `${dWeek(last.date)} · ${setTxt(last)} ${placeTxt(last.place)}`, val: b(mVal(m, last.e1rm)) }),
         gp ? irow({ title: "Ziel", sub: gp.current == null ? "noch kein Eintrag" : gp.reached ? "erreicht" : `${gp.pct} % erreicht${gp.perPlace && gp.place ? ` in ${esc(gp.place)}` : ""}`, val: b(hv(nf(gp.goal), "kg")) }) : "",
         chRow,
@@ -1873,8 +1893,8 @@
   }
   // Diagramm erst beim Öffnen zeichnen (dann ist die echte Breite bekannt)
   function drawMetricChart(c) {
-    const { m, w, value } = c;
-    const summary = { label: m.summaryLabel || MX.SUMMARY_LABEL[m.summary], value: mVal(m, value), period: wLabel(w) };
+    const { m, w, value, ref } = c;
+    const summary = { label: `${m.summaryLabel || MX.SUMMARY_LABEL[m.summary]}${ref ? ` in ${esc(ref)}` : ""}`, value: mVal(m, value), period: wLabel(w) };
     const o = { color: CAT_COLOR[m.cat] || "var(--text-2)", refs: m.refs || [], summary, aria: `${metricName(m)}, ${wLabel(w)}: ${summary.label} ${mTxt(m, value)}` };
     (DRAW[m.chart] || DRAW.line)($("#mdChart"), c, o);
   }

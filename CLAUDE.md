@@ -46,6 +46,10 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   zu diesem Tag). Nur das Alter der Daten (Datenstand) rechnet mit der echten Zeit (`realNow()`).
 - Kategorien: `swim`, `bike`, `run`, `strength`, `winter` (Wintersport, erkannt über `Plan.sportGroup`), `other`.
   Wintersport zählt in „Gesamt“, nie in den Triathlon-Stunden; Ski alpin und Snowboard sind keine Ausdauer.
+- Gym (`js/gym.js`, Einstellungen `gym` in `js/data.js`): Splits Oberkörper (ältere Push/Pull zählen dazu) und Legs.
+  `parseGym` liest je Einheit mehrere Einträge (`entries`; Teile an `+ ; | ·` und Zeilenumbruch, nie am Komma).
+  `gym.lifts` = Karten im Tab Training, `gym.perPlace` = Maschinen, nur am selben Ort verglichen, `gym.defaultPlace` =
+  Ort ohne @Ort ab Datum (nicht in Reise und Trainingslager). Titelbeispiele: README „Gym-Tracker“.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
   `phases`, `plan`, `charts`, `metrics`, `native`, `clock`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,

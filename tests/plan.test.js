@@ -23,10 +23,10 @@ const days = (from, to) => {   // alle Tage von from bis to (einschließlich), a
   }
 };
 
-test("Vorlage aus data.js: 18,8 h (Lauf 4,75 · Rad 7 · Schwimmen 3,75 · Kraft 3,33)", () => {
+test("Vorlage aus data.js: 19 h (Lauf 4,75 · Rad 7 · Schwimmen 3,75 · Kraft 3,5)", () => {
   const h = PL.templateHours(SEASON.week);
   near(h.run, 4.75, 0.001, "Lauf"); near(h.bike, 7, 0.001, "Rad"); near(h.swim, 3.75, 0.001, "Schwimmen");
-  near(h.strength, 10 / 3, 0.001, "Kraft"); near(h.total, 18.83, 0.01, "gesamt");
+  near(h.strength, 3.5, 0.001, "Kraft"); near(h.total, 19, 0.01, "gesamt");   // 3 × 70 min Kraft (Mo, Do, Fr)
   assert.equal(SEASON.week.length, 7);
   assert.deepEqual(SEASON.week.map((d) => d.sessions.length), [2, 2, 2, 2, 2, 2, 2]);
 });
@@ -37,8 +37,19 @@ test("Wochenziel = Summe der geplanten Einheiten: 25.01. 12 h · 08.03. 17,5 h �
     near(PL.weekTargets(SEASON, mon).total, h, 0.3, `Summe ${mon}`);
   }
   const t = PL.weekTargets(SEASON, "2027-01-25");
-  near(t.strength, 10 / 3, 0.001, "Kraft bleibt");
+  near(t.strength, 3.5, 0.001, "Kraft bleibt");
   near(t.swim + t.bike + t.run + t.strength + t.event, t.total, 1e-9, "Summe der Disziplinen");
+});
+
+test("Wochenvorlage Gym: Do Leg Day wie Mo (70 min, hart), Fr Oberkörper, Titelbeispiele für Garmin", () => {
+  const gym = (i) => SEASON.week[i].sessions.find((x) => x.sport === "strength");
+  const mo = gym(0), dO = gym(3), fr = gym(4);
+  assert.deepEqual([mo.title, dO.title, fr.title], ["Leg Day", "Leg Day", "Oberkörper"]);
+  assert.deepEqual([mo.min, dO.min], [70, 70]);
+  assert.ok(!/leichter|Versagen/i.test(`${dO.title} ${dO.detail}`), dO.detail);
+  for (const x of [mo, dO]) assert.ok(x.detail.includes("„Legs 4x10x200 + Beinstrecker 3x12x60“"), x.detail);
+  assert.ok(fr.detail.includes("„Oberkörper 4x6x80“") && /Bankdrücken/.test(fr.detail) && /Core/.test(fr.detail), fr.detail);
+  assert.equal(day("2027-01-21").sessions.find((x) => x.sport === "strength").title, "Leg Day");   // Do im Wiedereinstieg
 });
 
 test("Erholungswoche 29.03. ≈ 70 % der Vorwoche, 01.03. = 70 % des Trainingslagers", () => {
@@ -332,7 +343,8 @@ test("Soll erst ab dem Wiedereinstieg (12.01.2027), davor null", () => {
   assert.equal(day("2026-09-08").kind, "free"); assert.deepEqual(day("2026-09-08").sessions, []);
   const w11 = PL.weekTargets(SEASON, "2027-01-11");   // 11.01. Reise, ab 12.01. Wiedereinstieg
   assert.ok(w11 && w11.total > 0);
-  near(PL.weekTargets(SEASON, "2027-02-15").total, 17.25, 1e-9, "Woche ab 15.02. (17,3 h)");
+  // Mo–Fr 565 min (Do Leg Day 70 min) + Sa/So Trainingslager 475 min = 1040 min (vorher 1035, Do 60 min)
+  near(PL.weekTargets(SEASON, "2027-02-15").total, 1040 / 60, 1e-9, "Woche ab 15.02. (17,3 h)");
 });
 
 test("Soll bis heute: nur die Tage bis einschließlich heute", () => {
@@ -403,11 +415,11 @@ test("Gesamt-Soll = Summe der Zeilen (Schwimmen, Rad, Laufen, Kraft, Wettkampf) 
   }
 });
 
-test("„Locker ankommen“ zählt nicht ins Soll: Woche ab 11.01. = 4,9 h, die Einheit steht trotzdem im Tagesplan", () => {
+test("„Locker ankommen“ zählt nicht ins Soll: Woche ab 11.01. = 4,8 h, die Einheit steht trotzdem im Tagesplan", () => {
   const t = PL.weekTargets(SEASON, "2027-01-11");
   const planMin = ["2027-01-15", "2027-01-16", "2027-01-17"].reduce((a, d) => a + day(d).sessions.reduce((b, x) => b + (x.min || 0), 0), 0);
   near(t.total, planMin / 60, 1e-9, "nur Fr–So nach Plan");
-  assert.equal(Math.round(t.total * 10) / 10, 4.9);
+  assert.equal(Math.round(t.total * 10) / 10, 4.8);   // Fr 95 + Sa 75 + So 120 min (vorher 4,9 h: Do Leg Day 60 min)
   assert.equal(t.other, undefined, "keine Zeile „Sonstiges“ im Soll");
   assert.deepEqual(day("2027-01-12").sessions.map((x) => [x.title, x.min]), [["Locker ankommen", 30]]);
   // Vorabend-Lauf („Kurz locker“) gehört zum Lauf-Soll

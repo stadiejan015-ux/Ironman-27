@@ -161,6 +161,26 @@ test("Hinweis Stagnation: 3 Einträge ohne neues bestes 1RM, Stand zum Wochenend
   assert.ok(!hintKeys(sum({ acts: swim, gymSessions: flat, today, weekStart: d("2026-10-26T00:00") })).includes("stagnation"));
 });
 
+test("Gym der Woche mit gym.lifts: alle Einträge einer Einheit, Beinstrecker bei PRs und Zielen", () => {
+  const cfgG = { lifts: ["Bankdrücken", "Beinpresse", "Beinstrecker"], progression: { "Beinstrecker": { reps: [10, 15], step: 5 } } };
+  const g = Gym.gymSessions([
+    { start: "2026-10-28T09:00", name: "Legs 4x10x200 + Beinstrecker 3x12x60", sec: 3600 },
+    { start: "2026-11-03T09:00", name: "Legs 4x10x200 + Beinstrecker 3x13x60", sec: 3600 },
+  ], [], cfgG);
+  const s = W.weeklySummary({ gymSessions: g, today: d("2026-11-10T12:00"), weekStart: d("2026-11-02T00:00"), cfg: { flex: noFlex, gym: cfgG }, garminDays: [] });
+  assert.deepEqual(s.gym.lifts.map((x) => x.text), ["Beinpresse 4×10×200 kg", "Beinstrecker 3×13×60 kg"]);
+  assert.deepEqual(s.prs.map((p) => p.exercise), ["Beinstrecker"]);
+  assert.deepEqual(s.gym.goals, { reached: 1, total: 2 });   // Beinstrecker ✓ (Ziel 3×13×60), Beinpresse ✗ (Ziel 4×11×200)
+});
+
+test("Stagnation einer vergangenen Woche: Maschinen am Bezugsort zum Ende dieser Woche (vor dem 12.01. der Ort von damals)", () => {
+  const cfgG = { perPlace: ["Beinpresse"], defaultPlace: { place: "Konstanz", from: "2027-01-12" } };
+  const g = Gym.gymSessions([["2026-11-30T09:00", "Legs 7x200 @Bali"], ["2026-12-01T09:00", "Legs 6x200 @Bali"], ["2026-12-02T09:00", "Legs 7x200 @Bali"],
+    ["2026-12-03T09:00", "Legs 6x200 @Bali"], ["2027-01-15T09:00", "Legs 4x6x150"]].map(([start, name]) => ({ start, name, sec: 3600 })), [], cfgG);
+  const s = W.weeklySummary({ gymSessions: g, today: d("2027-02-01T12:00"), weekStart: d("2026-11-30T00:00"), cfg: { flex: noFlex, gym: { ...cfgG, today: "2027-02-01" } }, garminDays: [] });
+  assert.deepEqual(s.gym.stagnant, ["Beinpresse"]);
+});
+
 /* ---------- Teil 2: Trainingsbelastung ---------- */
 const gl = (start, type, load, id = start) => ({ id, start, type, sec: 3600, load });
 // 4 Wochen vor der Zielwoche (02.11.) je 300 Belastung (zum Vergleich)

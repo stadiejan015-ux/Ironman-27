@@ -72,6 +72,20 @@ test("Keine Doppelzählung: Kraft nur aus den zusammengeführten Gym-Einheiten",
   assert.equal(cal.weeks[0].count, 2);
 });
 
+test("Oberkörper: Kürzel „O“; alle Einträge einer Einheit in entries", () => {
+  const entries = [{ exercise: "Beinpresse", sets: 4, reps: 10, weight: 200 }, { exercise: "Beinstrecker", sets: 3, reps: 12, weight: 60 }];
+  const cal = C.buildCalendar({ today, gymSessions: [
+    gym("2026-11-02T10:00", "Legs 4x10x200 + Beinstrecker 3x12x60", 70, "Legs", { exercise: "Beinpresse", entry: true, sets: 4, reps: 10, weight: 200, place: "Konstanz", entries }),
+    gym("2026-11-03T10:00", "Oberkörper 4x6x80", 70, "Oberkörper", { exercise: "Bankdrücken", entry: true, sets: 4, reps: 6, weight: 80, place: null, entries: [{ exercise: "Bankdrücken", sets: 4, reps: 6, weight: 80 }] }),
+    gym("2026-11-04T10:00", "Push 6x100", 60, "Push", { exercise: "Bankdrücken", entry: true, sets: 1, reps: 6, weight: 100, place: null }),   // ohne entries (alte Form)
+  ] });
+  const [mon, tue, wed] = cal.weeks[0].days;
+  assert.deepEqual([mon.split, tue.split, wed.split], ["L", "O", "Pu"]);
+  assert.deepEqual(mon.items[0].entries, entries);
+  assert.deepEqual(mon.items[0].entry, { sets: 4, reps: 10, weight: 200, place: "Konstanz" });   // erster Eintrag wie bisher
+  assert.deepEqual(wed.items[0].entries, [{ exercise: "Bankdrücken", sets: 1, reps: 6, weight: 100 }]);
+});
+
 test("Flex-Wochen werden markiert", () => {
   const isFlex = (d) => d >= new Date(2026, 9, 27) && d <= new Date(2027, 0, 10);
   const cal = C.buildCalendar({ today, isFlex });

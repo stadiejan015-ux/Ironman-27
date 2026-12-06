@@ -16,7 +16,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const SPLIT_SHORT = { Push: "Pu", Pull: "Pl", Legs: "L" };
+  const SPLIT_SHORT = { Push: "Pu", Pull: "Pl", Legs: "L", Oberkörper: "O" };
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const mondayOf = (d) => addDays(d, -((d.getDay() + 6) % 7));
@@ -44,6 +44,8 @@
         day: String(g.start).slice(0, 10), cat: "strength", sport: "WeightTraining", name: g.name, sec: g.sec || 0,
         start: timeFrom(g.start), split: g.split || null, exercise: p ? p.exercise : null,
         entry: p && p.entry ? { sets: p.sets, reps: p.reps, weight: p.weight, place: p.place } : null,
+        // alle Einträge der Einheit (Gym.parseGym); alte Form ohne Liste: der eine Eintrag
+        entries: !p ? [] : Array.isArray(p.entries) ? p.entries : p.entry ? [{ exercise: p.exercise, sets: p.sets, reps: p.reps, weight: p.weight }] : [],
       });
     }
     const byDay = {};
