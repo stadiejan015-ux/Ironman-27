@@ -8,6 +8,10 @@
  * garmin.lastDay: neuester Garmin-Tag mit Schlafwert ("YYYY-MM-DD") – für „Uhr nicht synchronisiert“.
  *   isBeforeToday(dayIso, now) → true, wenn der Tag ("YYYY-MM-DD") vor dem heutigen Kalendertag des Geräts liegt
  *     (für „Garmin-Daten vom …, nicht von heute“ – gilt ab Mitternacht, nicht erst ab mittags)
+ *   garminToday(days, now) → { usable, day, shown, when } – Garmin-Werte gelten nur für heute, wenn der neueste Tag
+ *     das heutige Datum hat (Kalendertag des Geräts) und Schlaf (sleepScore, sleepH) oder Garmin-Bereitschaft
+ *     (readiness) da sind. Nur dann passen sie Plan und Reise-Vorschlag an (day). shown = neuester Tag mit Schlaf oder
+ *     Bereitschaft zum Anzeigen, when = „heute“, „gestern“ oder „vom 05.12.“ – ein Wert von gestern ändert nie den Plan.
  * Alle Zeiten werden in der lokalen Zeit des Geräts angezeigt.
  * Läuft im Browser (window.Freshness) und in Node (require("./js/freshness.js")).
  */
@@ -20,8 +24,10 @@
 
   const HOUR = 3600000, DAY = 86400000;
   const DEFAULTS = {
-    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft mittags und abends
-    garminWarnH: 8, garminBadH: 24,    // Garmin-Update stündlich geplant
+    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft zweimal am Tag
+    // Garmin: stündlich geplant, GitHub startet davon aber nur 1–4 Läufe am Tag; dazu läuft Garmin nach jedem
+    // Strava-Update mit (push auf js/strava-data.js). Deshalb gelb erst ab 10 h.
+    garminWarnH: 10, garminBadH: 24,
     fallbackWarnDays: 2,               // ohne snapshotAt: erst ab so vielen Tagen warnen
     watchDays: 2,                      // letzter Tageswert älter als gestern → Uhr nicht synchronisiert
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
@@ -94,5 +100,18 @@
     return !!(d && now && d < dayStart(now));
   }
 
-  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday };
+  // Garmin-Tag für heute: nur mit heutigem Datum und Schlaf oder Garmin-Bereitschaft
+  const hasNight = (d) => !!d && (d.sleepScore != null || d.sleepH != null || d.readiness != null);
+  function garminToday(days, now) {
+    const list = (Array.isArray(days) ? days : []).filter((d) => d && parseDay(d.date)).slice()
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const newest = list[list.length - 1] || null;
+    const usable = !!(newest && now && daysBetween(parseDay(newest.date), now) <= 0 && hasNight(newest));   // ≤ 0: Uhr in anderer Zeitzone
+    const shown = list.filter(hasNight).pop() || null;
+    const ago = shown && now ? daysBetween(parseDay(shown.date), now) : null;
+    const when = shown == null ? null : ago <= 0 ? "heute" : ago === 1 ? "gestern" : `vom ${dm(parseDay(shown.date))}`;
+    return { usable, day: usable ? newest : null, shown, when };
+  }
+
+  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday };
 });

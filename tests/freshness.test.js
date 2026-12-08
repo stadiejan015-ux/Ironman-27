@@ -21,14 +21,19 @@ test("Schwellen Strava: gelb ab 20 h, rot ab 48 h", () => {
   assert.equal(F.freshness({ now: NOW, strava: { snapshotAt: ago(73) } }).messages[0].text, "Strava-Daten sind 3 Tage alt – der automatische Sync ist evtl. ausgefallen.");
 });
 
-test("Schwellen Garmin: gelb ab 8 h, rot ab 24 h, Tipp mit Link auf GitHub Actions", () => {
+test("Schwellen Garmin: gelb ab 10 h (GitHub startet nur 1–4 Läufe am Tag, dazu einer nach jedem Strava-Update), rot ab 24 h", () => {
   const lv = (h) => F.freshness({ now: NOW, garmin: { updated: ago(h) } }).garmin.level;
-  assert.deepEqual([lv(7.9), lv(8), lv(23), lv(24)], ["ok", "warn", "warn", "bad"]);
-  const m = F.freshness({ now: NOW, garmin: { updated: ago(9) } }).messages[0];
-  assert.equal(m.text, "Garmin-Daten sind 9 h alt – der automatische Sync ist evtl. ausgefallen.");
+  assert.deepEqual([lv(9.9), lv(10), lv(23), lv(24)], ["ok", "warn", "warn", "bad"]);
+  const m = F.freshness({ now: NOW, garmin: { updated: ago(11) } }).messages[0];
+  assert.equal(m.text, "Garmin-Daten sind 11 h alt – der automatische Sync ist evtl. ausgefallen.");
   assert.equal(m.tip.href, "https://github.com/stadiejan015-ux/Ironman-27/actions");
   // Schwellen anpassbar
-  assert.equal(F.freshness({ now: NOW, garmin: { updated: ago(9) }, cfg: { garminWarnH: 10 } }).garmin.level, "ok");
+  assert.equal(F.freshness({ now: NOW, garmin: { updated: ago(11) }, cfg: { garminWarnH: 12 } }).garmin.level, "ok");
+  // data.js nutzt dieselben Schwellen (sonst gälte dort noch die alte)
+  const w = {};
+  new Function("window", require("fs").readFileSync(require("path").join(__dirname, "..", "js", "data.js"), "utf8"))(w);
+  assert.equal(w.TRAINING.freshness.garminWarnH, 10);
+  assert.equal(w.TRAINING.freshness.garminBadH, 24);
 });
 
 test("Alles frisch: keine Meldung; schlimmste Stufe bestimmt das Banner", () => {
@@ -115,6 +120,42 @@ test("Garmin-Tag ist nicht von heute: schon ab Mitternacht, nicht erst ab mittag
   });
   assert.equal(F.isBeforeToday(null, NOW), false);      // ohne Datum keine Aussage
   assert.equal(F.isBeforeToday("kaputt", NOW), false);
+});
+
+// ---------- Paket 8: Garmin-Werte nur für heute ----------
+test("Garmin von gestern ändert den Plan nicht: nur ein Tag von heute mit Schlaf oder Bereitschaft zählt", () => {
+  const MORNING = at("2026-12-08T06:30:00Z");   // 07:30 Uhr in Berlin
+  withTZ("Europe/Berlin", () => {
+    const yesterday = { date: "2026-12-07", sleepScore: 40, sleepH: 5.5, readiness: 20 };
+    // neuester Tag ist gestern → nicht genutzt, aber als „gestern“ zu sehen
+    let g = F.garminToday([{ date: "2026-12-06", sleepScore: 80 }, yesterday], MORNING);
+    assert.equal(g.usable, false); assert.equal(g.day, null);
+    assert.equal(g.shown, yesterday); assert.equal(g.when, "gestern");
+    // heute schon da, aber ohne Schlaf und Bereitschaft (nur Schritte, Body Battery) → nicht genutzt, gezeigt wird gestern
+    const partial = { date: "2026-12-08", steps: 1200, bbNow: 55, stressAvg: 30 };
+    g = F.garminToday([yesterday, partial], MORNING);
+    assert.equal(g.usable, false); assert.equal(g.day, null); assert.equal(g.shown, yesterday); assert.equal(g.when, "gestern");
+    // heute mit Schlaf → genutzt
+    const sleep = { date: "2026-12-08", sleepScore: 82, sleepH: 7.6 };
+    g = F.garminToday([yesterday, sleep], MORNING);
+    assert.equal(g.usable, true); assert.equal(g.day, sleep); assert.equal(g.shown, sleep); assert.equal(g.when, "heute");
+    // nur Schlafdauer oder nur Garmin-Bereitschaft reicht auch
+    assert.equal(F.garminToday([{ date: "2026-12-08", sleepH: 6.9 }], MORNING).usable, true);
+    assert.equal(F.garminToday([{ date: "2026-12-08", readiness: 71 }], MORNING).usable, true);
+    // älter als gestern: Datum statt „gestern“
+    assert.equal(F.garminToday([{ date: "2026-12-05", sleepScore: 70 }], MORNING).when, "vom 05.12.");
+    // nichts da
+    assert.deepEqual(F.garminToday([], MORNING), { usable: false, day: null, shown: null, when: null });
+    assert.deepEqual(F.garminToday(null, MORNING), { usable: false, day: null, shown: null, when: null });
+    // unsortiert: der neueste Tag zählt
+    assert.equal(F.garminToday([sleep, yesterday], MORNING).usable, true);
+  });
+  // Bali (UTC+8): 08.12. um 07:30 Uhr Ortszeit ist in UTC noch der 07.12. – zählt der Kalendertag des Geräts
+  withTZ("Asia/Makassar", () => {
+    const now = at("2026-12-07T23:30:00Z");
+    assert.equal(F.garminToday([{ date: "2026-12-08", sleepScore: 75 }], now).usable, true);
+    assert.equal(F.garminToday([{ date: "2026-12-07", sleepScore: 75 }], now).when, "gestern");
+  });
 });
 
 console.log(`\n${n} Tests bestanden.`);

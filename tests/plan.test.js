@@ -31,11 +31,14 @@ test("Vorlage aus data.js: 19 h (Lauf 4,75 · Rad 7 · Schwimmen 3,75 · Kraft 3
   assert.deepEqual(SEASON.week.map((d) => d.sessions.length), [2, 2, 2, 2, 2, 2, 2]);
 });
 
-test("Wochenziel = Summe der geplanten Einheiten: 25.01. 12 h · 08.03. 17,5 h · 12.04. 25 h", () => {
-  for (const [mon, h] of [["2027-01-25", 12], ["2027-03-08", 17.5], ["2027-04-12", 25]]) {
+test("Wochenziel = Summe der geplanten Einheiten: 01.02. 13 h · 08.03. 17,5 h · 12.04. 25 h (25.01. mit Testtagen 12,6 h)", () => {
+  for (const [mon, h] of [["2027-02-01", 13], ["2027-03-08", 17.5], ["2027-04-12", 25]]) {
     assert.equal(PL.weekGoal(SEASON, mon), h, `Ziel ${mon}`);
     near(PL.weekTargets(SEASON, mon).total, h, 0.3, `Summe ${mon}`);
   }
+  // Paket 8: FTP-Test (+20 min) und CSS-Test (+15 min) zählen ins Soll wie jede Einheit
+  assert.equal(PL.weekGoal(SEASON, "2027-01-25"), 12);
+  near(PL.weekTargets(SEASON, "2027-01-25").total, 12 + 35 / 60, 1e-9, "Woche ab 25.01.");
   const t = PL.weekTargets(SEASON, "2027-01-25");
   near(t.strength, 3.5, 0.001, "Kraft bleibt");
   near(t.swim + t.bike + t.run + t.strength + t.event, t.total, 1e-9, "Summe der Disziplinen");
@@ -462,6 +465,144 @@ test("Stunden in Worten: Einzahl nur bei genau 1", () => {
   assert.equal(PL.hoursWords(0), "0 Stunden");
   assert.equal(PL.hoursWords(0.04), "0 Stunden");
   assert.equal(PL.hoursWords(11.6667), "11,7 Stunden");
+});
+
+// ---------- Paket 8: Leistungstests im Plan, Watt und Tempo aus FTP und CSS, Häufigkeiten für Texte ----------
+const rows = (d) => day(d).sessions.map((x) => `${x.title} · ${x.min} min`);
+
+test("Testtage aus data.js: Mi 27.01. FTP-Test, Fr 29.01. CSS-Test (season.tests)", () => {
+  const ts = T.season.tests;
+  assert.deepEqual(ts.map((t) => [t.kind, t.date, t.sport, t.min]), [["ftp", "2027-01-27", "bike", 60], ["css", "2027-01-29", "swim", 45]]);
+  assert.deepEqual(T.prediction.bike.ftpTests, [{ date: "2026-10-24", ftp: 286, note: "Ramp-Test Zwift" }]);
+  assert.deepEqual(T.prediction.swim.cssTests, []);
+});
+
+test("27.01.: Lauf locker 35 min + FTP-Test 60 min; 29.01.: CSS-Test 45 min + Oberkörper 70 min", () => {
+  assert.deepEqual(rows("2027-01-27"), ["Lauf locker · 35 min", "FTP-Test · 60 min"]);
+  const ftp = day("2027-01-27").sessions[1];
+  assert.deepEqual([ftp.sport, ftp.type, ftp.test, ftp.when], ["bike", "hard", "ftp", "abends"]);
+  assert.match(ftp.detail, /Ramp-Test auf Zwift/); assert.match(ftp.detail, /Claude Code/);
+  const run = day("2027-01-27").sessions[0];
+  assert.deepEqual([run.type, run.sport], ["easy", "run"]);              // Lauf-Intervalle am Testtag locker
+  assert.match(day("2027-01-27").note, /FTP-Test/);                     // Grund steht beim Tag, nicht als „angepasst“
+  assert.ok(!day("2027-01-27").sessions.some((x) => x.changed), "kein „angepasst“ im Plan");
+  assert.deepEqual(rows("2027-01-29"), ["CSS-Test · 45 min", "Oberkörper · 70 min"]);
+  const css = day("2027-01-29").sessions[0];
+  assert.deepEqual([css.sport, css.type, css.test], ["swim", "hard", "css"]);
+  assert.match(css.detail, /400 m/); assert.match(css.detail, /200 m/); assert.match(css.detail, /2–3 Wochen später/);
+  // Rest der Woche wie bisher
+  assert.deepEqual(rows("2027-01-26"), ["Schwimmen Serie · 35 min", "Rad Zone 2 · 55 min"]);
+  assert.deepEqual(rows("2027-01-28"), ["Leg Day · 70 min", "Schwimmen Technik · 30 min"]);
+  // 02.02.: Schwimmen Serie 35 min + Rad Zone 2 65 min, Soll 13 h (kein Testtag)
+  assert.deepEqual(rows("2027-02-02"), ["Schwimmen Serie · 35 min", "Rad Zone 2 · 65 min"]);
+  near(PL.weekTargets(SEASON, "2027-02-01").total, 13, 1e-9, "Woche ab 01.02.");
+});
+
+test("Soll der Woche ab 25.01.: 12 h + 20 min (FTP) + 15 min (CSS) = 12,6 h, Summe der Zeilen", () => {
+  const t = PL.weekTargets(SEASON, "2027-01-25");
+  near(t.total, 755 / 60, 1e-9, "gesamt");
+  assert.equal(Math.round(t.total * 10) / 10, 12.6);
+  near(t.bike, (55 + 60 + 130) / 60, 1e-9, "Rad mit FTP-Test");
+  near(t.swim, (35 + 30 + 45 + 25) / 60, 1e-9, "Schwimmen mit CSS-Test");
+  near(t.swim + t.bike + t.run + t.strength + t.event, t.total, 1e-9, "Summe");
+  // Soll bis heute (Mittwoch) enthält den FTP-Test
+  near(PL.weekTargets(SEASON, "2027-01-25", { until: "2027-01-27" }).bike, (55 + 60) / 60, 1e-9, "bis Mi");
+});
+
+test("Bereitschaft am Testtag: Test wird locker wie jede harte Einheit, mit „Test an einem frischen Tag nachholen“", () => {
+  const p = day("2027-01-27");
+  const l1 = PL.adjust(p, 1);
+  assert.deepEqual(l1.map((x) => [x.title, x.type, x.min]), [["Lauf locker", "easy", 30], ["Rad Zone 2", "easy", 50]]);
+  assert.match(l1[1].changed, /Intensität raus, etwas kürzer/);
+  assert.match(l1[1].changed, /Test an einem frischen Tag nachholen/);
+  assert.match(l1[1].detail, /Zone 2/); assert.doesNotMatch(l1[1].detail, /Ramp/);
+  assert.doesNotMatch(l1[0].changed, /frischen Tag/);
+  assert.match(PL.adjust(p, 2)[0].changed, /Test an einem frischen Tag nachholen/);
+  assert.match(PL.adjust(p, 3)[0].changed, /Test an einem frischen Tag nachholen/);
+  assert.equal(PL.adjust(p, 3)[0].title, "Ruhetag");
+  // ohne Testtag kein solcher Satz
+  assert.doesNotMatch(PL.adjust(day("2027-02-03"), 3)[0].changed, /frischen Tag/);
+  // CSS-Test bei Stufe 1: lockeres Schwimmen statt Test
+  const c1 = PL.adjust(day("2027-01-29"), 1);
+  assert.deepEqual([c1[0].title, c1[0].type], ["Schwimmen locker", "easy"]);
+  assert.match(c1[0].changed, /frischen Tag/);
+  // Heute mit Einheiten: Rad am Testtag schon gefahren → Test erledigt; nach 4 h Skitour gestern locker mit Satz
+  assert.equal(today("2027-01-27", [st("2027-01-27T18:00", "VirtualRide", 45)]).sessions.find((s) => s.title === "FTP-Test").status, "done");
+  const ski = today("2027-01-27", [st("2027-01-26T09:00", "BackcountrySki", 240)]);
+  assert.match(ski.sessions.find((s) => s.sport === "bike").changed, /frischen Tag/);
+});
+
+test("Testtag geht nicht: Termin, Phase ohne harte Einheiten, Tag ohne diese Sportart → kein Test, Warnung", () => {
+  assert.deepEqual(PL.testIssues(SEASON), [], "data.js passt");
+  const ftpAt = (date) => ({ ...SEASON, tests: [{ ...T.season.tests[0], date }] });
+  const cases = [
+    ["2027-01-25", /kein Rad/],                          // Montag: Lauf + Leg Day
+    ["2027-01-20", /ohne harte Einheiten/],              // Wiedereinstieg (noHard)
+    ["2027-04-24", /Termin „Konstanzer Triathlon, Sprint“/],
+    ["2027-04-23", /Konstanzer Triathlon/],              // Tag davor
+    ["2027-02-23", /Trainingslager/],                    // im Trainingslager (Termin)
+    ["2027-05-11", /kein Rad/],                          // Reise (Mai) ohne Rad
+    ["2026-12-15", /ohne Plan/],                         // Reise ohne Stundenziel
+  ];
+  for (const [d, re] of cases) {
+    const s = ftpAt(d), issues = PL.testIssues(s);
+    assert.equal(issues.length, 1, `${d}: ${JSON.stringify(issues)}`);
+    assert.match(issues[0], re, d);
+    assert.match(issues[0], /FTP-Test/, d);
+    assert.ok(!PL.dayPlan(s, d).sessions.some((x) => x.test), `${d}: kein Test im Plan`);
+  }
+  // Termine gehen vor: am Wettkampftag bleibt der Wettkampf
+  assert.match(PL.dayPlan(ftpAt("2027-04-24"), "2027-04-24").sessions[0].title, /Konstanzer Triathlon/);
+  // ein passender Tag: kein Hinweis, Test steht im Plan (So: ersetzt die Lange Ausfahrt, Koppellauf bleibt)
+  const sun = ftpAt("2027-02-07");
+  assert.deepEqual(PL.testIssues(sun), []);
+  assert.deepEqual(PL.dayPlan(sun, "2027-02-07").sessions.map((x) => x.title), ["FTP-Test", "Koppellauf"]);
+  assert.deepEqual(PL.adjust(PL.dayPlan(sun, "2027-02-07"), 1)[0].title, "Lange Ausfahrt locker");
+  // kaputtes Datum
+  assert.match(PL.testIssues({ ...SEASON, tests: [{ ...T.season.tests[0], date: "2027-02-30x" }] })[0], /Datum/);
+});
+
+test("Platzhalter: {p2} aus der FTP wie bei Strava, {ss} aus der FTP, {css} aus dem CSS-Test", () => {
+  assert.equal(PL.fill("{p2}", { ftp: 286 }), "158–215");                 // wie Stravas Zone 2 bei 286 W
+  assert.equal(PL.fill("{p2}", { ftp: 286, power: ZONES.power }), "158–215");
+  assert.equal(PL.fill("{p2} / {ss}", { ftp: 268 }), "148–201 / 236–249");
+  assert.equal(PL.fill("{p2}", { power: [[0, 157], [158, 215]] }), "158–215");   // ohne FTP: Stravas Zone
+  assert.equal(PL.fill("6 × 200 m {css} (20 s Pause)", {}), "6 × 200 m zügig, gleichmäßig (20 s Pause)");
+  assert.equal(PL.fill("6 × 200 m {css} (20 s Pause)", { css: 112.5 }), "6 × 200 m im CSS-Tempo (1:53 /100 m) (20 s Pause)");
+  assert.match(SEASON.week[1].sessions[0].detail, /\{css\}/, "Schwimmen Serie nutzt {css}");
+  assert.doesNotMatch(SEASON.week[1].sessions[0].detail, /zügig/);
+});
+
+test("Häufigkeiten und Stunden für Texte: aus Wochenvorlage und Soll (weekCounts)", () => {
+  const g = PL.weekCounts(SEASON, "2027-01-27");
+  assert.equal(g.phase.name, "Grundlage"); assert.equal(g.current, true);
+  assert.deepEqual([g.swim, g.bike, g.run, g.strength], [4, 3, 4, 3]);
+  assert.deepEqual(g.strengthBy, [["Leg Day", 2], ["Oberkörper", 1]]);
+  assert.deepEqual(g.noGym, ["Trainingslager"]);
+  assert.equal(g.text.swim, "4× Schwimmen");
+  assert.equal(g.text.strength, "3× Kraft (2× Leg Day, 1× Oberkörper), im Trainingslager keins");
+  near(g.enduranceH, 545 / 60, 1e-9, "Ausdauer 25.01.–31.01.");
+  assert.equal(g.text.endurance, "diese Woche 9,1 h Ausdauer");
+  // Reise: noch kein Plan → nächste Phase mit Plan, ohne Stunden dieser Woche
+  const r = PL.weekCounts(SEASON, "2026-12-08");
+  assert.equal(r.phase.name, "Wiedereinstieg"); assert.equal(r.current, false); assert.equal(r.from, "2027-01-12");
+  assert.deepEqual([r.swim, r.strength], [4, 3]);
+  assert.equal(r.week, null); assert.equal(r.text.endurance, null);
+  // Trainingslager: keine Kraft; Mai: kein Rad; nach dem Trainingslager kein „keins“ mehr
+  const c = PL.weekCounts(SEASON, "2027-02-22");
+  assert.equal(c.strength, 0); assert.equal(c.text.strength, "im Trainingslager keine Kraft");
+  assert.equal(PL.weekCounts(SEASON, "2027-05-10").bike, 0);
+  assert.equal(PL.weekCounts(SEASON, "2027-03-10").text.strength, "3× Kraft (2× Leg Day, 1× Oberkörper)");
+  // 0 Einheiten: „kein Rad“; alle Sportarten in einem Satz (text.all), Sportarten mit 0 fehlen dort
+  const mai = PL.weekCounts(SEASON, "2027-05-10");
+  assert.equal(mai.text.bike, "kein Rad");
+  assert.equal(mai.text.all, "4× Schwimmen, 4× Laufen und 3× Kraft (2× Leg Day, 1× Oberkörper)");
+  assert.equal(r.text.all, "4× Schwimmen, 3× Rad, 4× Laufen und 3× Kraft (2× Leg Day, 1× Oberkörper)");   // ohne „im Trainingslager keins“
+  assert.equal(c.text.all, "4× Schwimmen, 3× Rad und 4× Laufen");
+  // Ausdauer = Schwimmen + Rad + Laufen + Wettkampf der Woche
+  const w19 = PL.weekTargets(SEASON, "2027-04-19");
+  near(PL.weekCounts(SEASON, "2027-04-21").enduranceH, w19.swim + w19.bike + w19.run + w19.event, 1e-9, "Woche mit Triathlon");
+  assert.equal(PL.weekCounts(SEASON, "2027-07-15"), null);      // nach der Saison
 });
 
 console.log(`\n${n} Tests bestanden.`);

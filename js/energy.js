@@ -191,5 +191,5 @@
     return { total, raw, bmr, everyday, training, trainingKcal, trend, kg: KG };
   }
 
-  return { kcal, swimMet, swimKcal, need, DEFAULTS };
+  return { kcal, swimMet, swimKcal, need, conf, DEFAULTS };
 });

@@ -225,4 +225,17 @@ test("Ergebnis = Grundumsatz + Alltag + Training + Zuschlag, auf 100 kcal gerund
   assert.equal(E.need({ today: TODAY, kg: KG, days: [] }).total, null);
 });
 
+test("Einstellungen für die Texte im Blatt: conf ergänzt fehlende Werte (Paket 8)", () => {
+  assert.equal(typeof E.conf, "function");
+  const d = E.conf();
+  assert.deepEqual([d.everydayDays, d.rateDays, d.round, d.trend.days, d.trend.minWeighings], [28, 56, 100, 14, 6]);
+  const c = E.conf({ everydayDays: 21, trend: { minWeighings: 4 } });
+  assert.deepEqual([c.everydayDays, c.rateDays, c.trend.days, c.trend.minWeighings], [21, 56, 14, 4]);
+  // data.js: 6 Wiegungen in 14 Tagen → der Tipp im Blatt muss das sagen, nicht „2–3× pro Woche“
+  const box = { window: {} };
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require("node:path").join(__dirname, "../js/data.js"), "utf8"), box);
+  const t = E.conf(box.window.TRAINING.energy).trend;
+  assert.deepEqual([t.minWeighings, t.days], [6, 14]);
+});
+
 console.log(`\n${n} Tests bestanden.`);

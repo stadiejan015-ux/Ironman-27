@@ -5,6 +5,12 @@ on:
     # stündlich: GitHub startet geplante Läufe nicht zuverlässig und lässt viele aus
     # (bei „alle 3 Stunden“ kamen nur etwa 3 Läufe pro Tag an). Minute 43, weil zur vollen Stunde am meisten los ist.
     - cron: "43 * * * *"
+  # Zusätzlich nach jedem Strava-Update (die geplante Claude-Aufgabe pusht js/strava-data.js auf main):
+  # dann sind Schlaf und Bereitschaft morgens frisch, auch wenn GitHub geplante Läufe auslässt.
+  # Eigene Pushes dieses Workflows (GITHUB_TOKEN) starten keinen neuen Lauf.
+  push:
+    branches: [main]
+    paths: [js/strava-data.js]
   workflow_dispatch:
     inputs:
       days:
