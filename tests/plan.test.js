@@ -258,6 +258,11 @@ test("Strava und Garmin zusammenführen: gleiche Startzeit = dieselbe Einheit, S
   const brick = [st("2027-03-07T08:00", "Ride", 240), st("2027-03-07T12:05", "Run", 30),
     ga("2027-03-07T12:05", "running", 30), ga("2027-03-07T08:00", "road_biking", 239)];
   assert.deepEqual(PL.mergeActs(brick).map((a) => a.src), ["strava", "strava"]);
+  // { twins: true }: die weggefallene Garmin-Einheit hängt als twin an der Strava-Einheit (für die Garmin-Kalorien)
+  const tw = PL.mergeActs(brick, { twins: true });
+  assert.deepEqual(tw.map((a) => a.twin && a.twin.sport), ["road_biking", "running"]);
+  assert.equal(PL.mergeActs(brick)[0].twin, undefined, "ohne Option kein twin");
+  assert.equal(PL.mergeActs([ga("2027-03-07T08:00", "road_biking", 60)], { twins: true })[0].twin, undefined, "Garmin allein: kein twin");
 });
 
 test("Sonntag nach 4 h Skitour am Samstag: lange Ausfahrt locker, ohne Sweet Spot, gleiche Dauer", () => {

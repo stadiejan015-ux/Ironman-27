@@ -15,8 +15,13 @@ Aufruf:
   python3 scripts/update_garmin.py              # letzte 3 Tage aktualisieren
   python3 scripts/update_garmin.py --days 90    # Verlauf nachladen
 
-Gespeichert werden Tageswerte (Schlaf, HRV, Belastung akut/chronisch …), Krafteinheiten mit Titel
-(Gym-Tracker) und für jede Einheit aller Sportarten Garmins Belastungswert (activityTrainingLoad).
+Gespeichert werden Tageswerte (Schlaf, HRV, Belastung akut/chronisch, Kalorien: Grundumsatz, aktiv, gesamt …),
+Krafteinheiten mit Titel (Gym-Tracker) und für jede Einheit aller Sportarten Garmins Belastungswert
+(activityTrainingLoad), Kalorien (calories) und ob ein Puls aufgezeichnet wurde (averageHR).
+
+In Garmin gelöschte Einheiten verschwinden auch hier: Im neu abgefragten Zeitraum ersetzt Garmins Liste die alte
+(garmin_deletions). Ist die Abfrage leer oder fehlgeschlagen, bleibt alles; mehr als 5 Löschungen auf einmal →
+nichts löschen, WARNUNG im Protokoll.
 """
 import argparse
 import datetime as dt
@@ -57,6 +62,14 @@ def num(v, d=1):
         return None
 
 
+def kcal(v):
+    """Kalorien als ganze Zahl, None wenn sie fehlen."""
+    try:
+        return int(round(float(v)))
+    except (TypeError, ValueError):
+        return None
+
+
 def hours(sec):
     return num(sec / 3600, 2) if isinstance(sec, (int, float)) else None
 
@@ -79,6 +92,10 @@ def parse_summary(s):
         "bbNow": get(s, "bodyBatteryMostRecentValue"),
         "bbCharged": get(s, "bodyBatteryChargedValue"),
         "steps": get(s, "totalSteps"),
+        # Kalorien des Tages (Garmin): Grundumsatz, aktiv (Bewegung inkl. Training), gesamt. Für heute unvollständig.
+        "bmrKcal": kcal(get(s, "bmrKilocalories")),
+        "activeKcal": kcal(get(s, "activeKilocalories")),
+        "totalKcal": kcal(get(s, "totalKilocalories")),
     }
 
 
@@ -244,6 +261,8 @@ def fetch_day(g, day):
 STRENGTH = ("strength_training", "strength", "indoor_cardio", "fitness_equipment")
 TITLE_REFRESH_DAYS = 14  # Titel nachträglich geändert? So lange rückwirkend neu einlesen
 LOAD_BACKFILL_DAYS = 70  # Belastung je Einheit: beim ersten Lauf 10 Wochen nachladen
+KCAL_BACKFILL_DAYS = 35  # Kalorien: einmalig 5 Wochen Tageswerte (und 10 Wochen Einheiten) nachladen
+KCAL_KEYS = ("bmrKcal", "activeKcal", "totalKcal")
 
 
 def parse_activity(a, detail=None):
@@ -262,14 +281,59 @@ def parse_activity(a, detail=None):
 
 
 def parse_load(a):
-    """Garmin-Aktivität (jede Sportart) → Belastungswert der Einheit (activityTrainingLoad, None wenn fehlt)."""
+    """Garmin-Aktivität (jede Sportart) → Belastungswert (activityTrainingLoad, None wenn fehlt), Kalorien der Einheit
+    (calories, inkl. Grundumsatz während der Einheit; None wenn fehlt) und hr: ob ein Puls aufgezeichnet wurde."""
+    hr = a.get("averageHR")
     return {
         "id": str(a.get("activityId")),
         "start": str(a.get("startTimeLocal") or "")[:16].replace(" ", "T"),
         "type": (get(a, "activityType", "typeKey") or "").lower(),
         "sec": int(round(a.get("movingDuration") or a.get("duration") or 0)),
         "load": num(a.get("activityTrainingLoad"), 1),
+        "kcal": kcal(a.get("calories")),
+        "hr": isinstance(hr, (int, float)) and hr > 0,
     }
+
+
+MAX_DELETE = 5  # mehr Löschungen auf einmal: nichts löschen, nur WARNUNG (wie beim Strava-Update)
+
+
+def garmin_deletions(data, acts, windows):
+    """In Garmin gelöschte Einheiten im neu abgefragten Zeitraum → (ids, warnung).
+
+    acts: Garmins Liste für den Zeitraum (None = Abfrage fehlgeschlagen). windows: Beginn des neu abgefragten
+    Zeitraums je Liste, z. B. {"loads": "2026-11-23", "activities": "2026-11-23"}. Gezählt wird erst ab dem Tag
+    danach: Der Beginn ist ein UTC-Datum, die Einheiten haben Ortszeit – so fällt am Rand nichts versehentlich weg.
+    Leere oder fehlgeschlagene Antwort → nichts. Mehr als MAX_DELETE verschiedene Einheiten → nichts, Warnung.
+    """
+    if not acts:
+        return set(), None
+    have = {str(a.get("activityId")) for a in acts}
+    gone = {}
+    for key, start in windows.items():
+        if not start:
+            continue
+        first = (dt.date.fromisoformat(start) + dt.timedelta(days=1)).isoformat()
+        for e in data.get(key) or []:
+            if str(e.get("start") or "")[:10] >= first and str(e.get("id")) not in have:
+                gone.setdefault(str(e.get("id")), e)
+    if len(gone) > MAX_DELETE:
+        lst = "; ".join(f'{e.get("start")} {e.get("type", "")} {e.get("name", "")}'.strip()
+                        for e in sorted(gone.values(), key=lambda e: str(e.get("start"))))
+        return set(), (f"WARNUNG: {len(gone)} Einheiten fehlen in Garmin – mehr als {MAX_DELETE} auf einmal, "
+                       f"nichts gelöscht. würde löschen: {lst}")
+    return set(gone), None
+
+
+def drop_deleted(data, ids):
+    """Einheiten mit diesen IDs aus loads und activities entfernen; Rückgabe: die entfernten Einträge."""
+    out = []
+    for key in ("loads", "activities"):
+        keep = []
+        for e in data.get(key) or []:
+            (out if str(e.get("id")) in ids else keep).append(e)
+        data[key] = keep
+    return out
 
 
 def fetch_strength(g, existing, start, end, acts=None):
@@ -342,6 +406,7 @@ def write(data):
         + '  "days": [\n' + lines + ("\n" if lines else "") + "  ],\n"
         + '  "activities": [\n' + alines + ("\n" if alines else "") + "  ],\n"
         + f'  "loadsSince": {json.dumps(data.get("loadsSince"))},\n'
+        + f'  "kcalSince": {json.dumps(data.get("kcalSince"))},\n'
         + '  "loads": [\n' + llines + ("\n" if llines else "") + "  ]\n};\n",
         encoding="utf-8",
     )
@@ -368,9 +433,11 @@ def main():
     else:
         m = re.search(r'commitDate:\s*"(\d{4}-\d{2}-\d{2})"', (ROOT / "js" / "data.js").read_text(encoding="utf-8"))
         start = m.group(1) if m else (utc_today - dt.timedelta(days=120)).isoformat()
-    # Belastung je Einheit (alle Sportarten): einmalig 10 Wochen nachladen, danach die letzten 14 Tage
+    # Belastung je Einheit (alle Sportarten): einmalig 10 Wochen nachladen, danach die letzten 14 Tage.
+    # Kalorien: einmalig (ohne kcalSince) ebenso 10 Wochen Einheiten, damit kcal je Einheit für den Schnitt da ist.
     backfill = not data.get("loadsSince")
-    load_start = (utc_today - dt.timedelta(days=LOAD_BACKFILL_DAYS if backfill else TITLE_REFRESH_DAYS)).isoformat()
+    kcal_backfill = not data.get("kcalSince")
+    load_start = (utc_today - dt.timedelta(days=LOAD_BACKFILL_DAYS if (backfill or kcal_backfill) else TITLE_REFRESH_DAYS)).isoformat()
     # Bis morgen (UTC) abfragen: am Ort des Nutzers kann schon der nächste Kalendertag sein
     acts_list = safe(g.get_activities_by_date, min(start, load_start), (utc_today + dt.timedelta(days=1)).isoformat())
 
@@ -385,6 +452,18 @@ def main():
         if rec:
             byd[rec["date"]] = {**byd.get(rec["date"], {}), **rec}
             got += 1
+    if kcal_backfill:
+        # Kalorien des Tages einmalig 5 Wochen rückwirkend (nur get_user_summary, nur die Kalorien-Felder)
+        filled = 0
+        for i in range(KCAL_BACKFILL_DAYS, args.days - 1, -1):
+            ds = (today - dt.timedelta(days=i)).isoformat()
+            kc = {k: v for k, v in parse_summary(safe(g.get_user_summary, ds)).items() if k in KCAL_KEYS and v is not None}
+            if kc:
+                byd[ds] = {**byd.get(ds, {"date": ds}), **kc}
+                filled += 1
+        if filled:
+            data["kcalSince"] = (today - dt.timedelta(days=KCAL_BACKFILL_DAYS)).isoformat()
+        print(f"Kalorien: {filled} Tage nachgeladen (seit {(today - dt.timedelta(days=KCAL_BACKFILL_DAYS)).isoformat()})")
     data["days"] = list(byd.values())
     try:
         update_loads(g, data, byd, acts_list, load_start, backfill, args.days, today)
@@ -400,6 +479,18 @@ def main():
               + "; ".join(f'{a["start"]} „{a["name"]}“' for a in sorted(fresh, key=lambda a: a["start"])[-3:]))
     except Exception as e:  # Gym-Daten dürfen die Tageswerte nicht blockieren
         print(f"! Krafteinheiten nicht gelesen: {type(e).__name__}: {str(e)[:120]}", file=sys.stderr)
+    try:
+        # In Garmin gelöschte Einheiten (z. B. Zwift-Fahrten eines anderen Fahrers) auch hier entfernen
+        ids, warn = garmin_deletions(data, acts_list, {"loads": load_start, "activities": start})
+        if warn:
+            print(warn)
+        shown = {}
+        for e in drop_deleted(data, ids):   # Krafteinheiten stehen in loads und activities: je Einheit eine Zeile
+            shown[str(e.get("id"))] = {**shown.get(str(e.get("id")), {}), **e}
+        for e in sorted(shown.values(), key=lambda e: str(e.get("start"))):
+            print(f'gelöscht (fehlt in Garmin): {e.get("start")} {e.get("type", "")} {e.get("name", "")}'.rstrip())
+    except Exception as e:  # der Abgleich darf die Tageswerte nicht blockieren
+        print(f"! Löschabgleich nicht möglich: {type(e).__name__}: {str(e)[:120]}", file=sys.stderr)
 
     data["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
     write(data)

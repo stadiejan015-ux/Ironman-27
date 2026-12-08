@@ -40,8 +40,9 @@
  *     status "replaced": Wintersport ab winterReplaceMin (Ski alpin ab alpineReplaceMin) ersetzt alle offenen
  *     Einheiten, nachgeholt wird nichts. Gestern ab winterEasyNextDayMin Wintersport → harte Einheit heute locker.
  *     Offene Einheiten stehen vorn (die zweite rückt nach) und werden an die Bereitschaft angepasst.
- *   mergeActs(acts) → Strava und Garmin ohne Doppelte: Garmin-Einheit fällt weg, wenn Strava sie auch hat
+ *   mergeActs(acts, { twins }) → Strava und Garmin ohne Doppelte: Garmin-Einheit fällt weg, wenn Strava sie auch hat
  *     (Start ±20 min, egal welche Sportart; oder gleiche Gruppe, Dauer ±60 s, Start ±12 h). Stravas Sportart gilt.
+ *     twins: true hängt die weggefallene Garmin-Einheit als twin an die Strava-Einheit (Kalorien, js/energy.js).
  *   sportGroup(sport) → { group: swim|bike|run|strength|winter|alpine, label } für Strava-Sportarten und Garmin-Typen
  * Datum: "YYYY-MM-DD" oder Date (Ortszeit). Gerechnet wird in ganzen Kalendertagen, unabhängig von der Zeitzone.
  * Läuft im Browser (window.Plan) und in Node (require("./js/plan.js")).
@@ -355,22 +356,23 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(x || ""));
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : NaN;
   };
-  function mergeActs(acts) {
+  function mergeActs(acts, { twins = false } = {}) {
     const list = (acts || []).filter(Boolean)
       .map((a) => ({ ...a, sec: Number(a.sec) || 0, g: sportGroup(a.sport), n: dn(String(a.start || "").slice(0, 10)), t: minOf(a.start) }))
       .filter((a) => !isNaN(a.n));
     const gi = [], si = [];
     list.forEach((a, i) => (a.src === "garmin" ? gi : si).push(i));
-    const drop = new Set(), taken = new Set(), dt = (a, b) => Math.abs(a.t - b.t);
+    const drop = new Set(), taken = new Set(), twinOf = new Map(), dt = (a, b) => Math.abs(a.t - b.t);
     const pair = (ok) => {
       const cand = [];
       for (const i of gi) if (!drop.has(i)) for (const j of si) if (!taken.has(j) && ok(list[i], list[j])) cand.push([dt(list[i], list[j]), i, j]);
       cand.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
-      for (const [, i, j] of cand) if (!drop.has(i) && !taken.has(j)) { drop.add(i); taken.add(j); }
+      for (const [, i, j] of cand) if (!drop.has(i) && !taken.has(j)) { drop.add(i); taken.add(j); twinOf.set(j, i); }
     };
     pair((a, b) => dt(a, b) <= 20);
     pair((a, b) => !!(a.g && b.g) && a.g.group === b.g.group && dt(a, b) <= 720 && Math.abs(a.sec - b.sec) <= 60);
-    return list.filter((_, i) => !drop.has(i));
+    const kept = list.map((a, i) => (twins && twinOf.has(i) ? { ...a, twin: list[twinOf.get(i)] } : a));
+    return kept.filter((_, i) => !drop.has(i));
   }
   const actsOn = (list, n) => list.filter((a) => a.n === n && a.g);
   // Minuten einer Gruppe an einem Tag (nach dem Zusammenführen), Beschriftung der längsten Einheit

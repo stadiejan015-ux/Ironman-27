@@ -211,6 +211,24 @@ window.TRAINING = {
     goals: { "Bankdrücken": 100, "Weighted Pull-ups": 50, "Beinpresse": 300 },   // Klimmzüge: 1RM-Zusatzgewicht
   },
 
+  // Kalorienziel pro Tag (js/energy.js, Abschnitt Heute: „Essen heute: mindestens ca. … kcal“). Grobe Untergrenze:
+  // Grundumsatz (Garmin, Median 7 Tage) + Alltag (Garmin aktiv minus Einheiten, Median 28 Tage) + Training heute
+  // + Zuschlag, wenn das Gewicht sinkt. kcal einer Einheit ohne Garmin-Wert = Minuten × MET × 3,5 × kg / 200.
+  energy: {
+    met: { run: 10, bike: 8, strength: 5, winter: 8, other: 4, event: 9 },   // Ersatzwerte (event = Termin, z. B. Rennen)
+    swim: [[165, 5.8], [131, 8.0], [87, 10.5]],   // Schwimmen immer geschätzt: [Sekunden pro 100 m, MET], dazwischen linear
+    swimPace: 131,         // Tempo für Schwimmen ohne Strecke und ohne eigene Werte (2:11/100 m)
+    bmrDays: 7,            // Grundumsatz: Median dieser Anzahl Tage vor heute
+    everydayDays: 28,      // Alltag: Median dieser Anzahl Tage vor heute (ohne Schwimmtage)
+    rateDays: 56,          // eigener kcal/min-Schnitt je Sportart für geplante Einheiten: letzte 8 Wochen
+    rateMinMin: 10,        // … erst ab so vielen Minuten mit Messwert, sonst Ersatzwert (MET)
+    typicalMin: 60,        // Reise-Gym ohne feste Dauer und ohne eigene Werte: so viele Minuten
+    // Gewicht sinkt: mindestens minWeighings Wiegungen in days Tagen; Schnitt der letzten 7 Tage um mindestens
+    // [kg] unter den 7 davor → [kcal] Zuschlag. Nie ein Abzug.
+    trend: { days: 14, minWeighings: 6, steps: [[0.8, 300], [0.4, 200]] },
+    round: 100,            // Ergebnis auf so viele kcal gerundet
+  },
+
   // Eigene Herzfrequenz-Zonen (ersetzen die Strava-Standardzonen auf der ganzen Seite).
   // [min, max] in bpm, max null = offen. Z1 < 130 · Z2 130–152 · Z3 153–175 · Z4 176–200 · Z5 ≥ 201
   zones: {

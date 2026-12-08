@@ -1342,6 +1342,45 @@
     return { day: r.day, sessions: r.sessions.map((x) => ({ ...x, detail: PL.fill(x.detail, D.zones) })) };
   }
 
+  /* ---------- Essen heute (js/energy.js): grobe Untergrenze aus Grundumsatz, Alltag, Training und Gewichtstrend ---------- */
+  const EN = window.Energy;
+  const EN_ACTS = acts.map((a) => ({ start: startIso(a.date), sport: a.sport, sec: a.sec, km: a.km, name: a.name }));
+  // Garmin-Einheiten roh (auch ignorierte, die zieht der Alltag ab); für das Training gilt dieselbe Zwift-Regel wie überall
+  // Fehler in der Schätzung dürfen „Heute dran“ nicht kaputt machen: dann fehlt nur die Zeile
+  const energyToday = (now, planned) => {
+    try {
+      return EN ? EN.need({ today: ymdLocal(now), kg: BODY_KG, days: gDays, loads: (G.loads || []), acts: EN_ACTS,
+        planned, ignore: (x) => ignored({ date: x.start, sport: x.sport, name: x.name || "" }), cfg: window.TRAINING.energy }) : null;
+    } catch (err) { console.warn("Essen heute:", err); return null; }
+  };
+  const KCAL_HOW = { swim: "geschätzt aus Zeit und Tempo", garmin: "Garmin", met: "geschätzt aus der Dauer",
+    plan: "geplant, dein Schnitt der letzten 8 Wochen", "plan-met": "geplant, Richtwert" };
+  const kcalVal = (v, pre = "") => `<b>${pre}${nf(Math.round(v))}<small>kcal</small></b>`;
+  const kcalRow = (title, sub, val) => `<li class="ios-row"><span class="row-main"><span class="row-title">${title}</span>${sub ? `<span class="row-sub">${sub}</span>` : ""}</span><span class="row-val">${val}</span></li>`;
+  function kcalSheet(en, note) {
+    if (!en || en.total == null) return `<p>Für die Schätzung fehlt noch der Grundumsatz von Garmin (so viel verbrennt dein Körper in Ruhe). Er kommt mit dem nächsten Garmin-Abgleich, danach steht hier die Zahl.</p>`;
+    const days = (n) => (n === 1 ? "des letzten Tages" : `der letzten ${n}&nbsp;Tage`);
+    const rows = [
+      kcalRow("Grundumsatz", `Ruhe-Verbrauch laut Garmin, typischer Wert ${days(en.bmr.n)}`, kcalVal(en.bmr.kcal)),
+      kcalRow("Alltag (Ø 28 Tage)", en.everyday.n ? `Bewegung ohne Training laut Garmin, aus ${en.everyday.n}&nbsp;${en.everyday.n === 1 ? "Tag" : "Tagen"} ohne Schwimmen` : "noch keine Garmin-Werte", kcalVal(en.everyday.kcal)),
+      ...(en.training.length
+        ? en.training.map((t) => kcalRow(esc(t.title), [t.cat === "event" ? "Termin" : (CATS[t.cat] || CATS.other).label, fmtMin(t.min), KCAL_HOW[t.how]].join(" · "), kcalVal(t.kcal)))
+        : [kcalRow("Training", "heute keins", kcalVal(0))]),
+      ...(en.trend.add ? [kcalRow(`Gewicht sinkt seit 2 Wochen (−${nf(en.trend.drop, 1)}&nbsp;kg)`, "Zuschlag", kcalVal(en.trend.add, "+"))] : []),
+      kcalRow("Summe", "auf 100 kcal gerundet", `<b>ca. ${nf(en.total)}<small>kcal</small></b>`),
+    ];
+    return `<p>So viel solltest du heute mindestens essen, damit du nicht im Defizit trainierst.</p>
+      <div class="card list-card sheet-list kcal-list"><ul class="ios-list">${rows.join("")}</ul></div>
+      <p class="muted">Das ist eine grobe Schätzung, gerechnet mit ${nf(en.kg, 1)}&nbsp;kg. Schwimmen rechnet die Seite selbst aus Zeit und Tempo, weil dabei kein Puls aufgezeichnet wird. Erledigte Einheiten zählen mit dem echten Wert, sobald sie da sind.${note ? ` ${note}` : ""} Regelmäßiges Wiegen (2–3× pro Woche morgens) macht die Schätzung genauer.</p>`;
+  }
+  // Zeile unter „Heute dran“; Antippen öffnet die Aufschlüsselung (Blatt über HELP.kcal)
+  function kcalLine(en, note) {
+    if (!en) return "";
+    HELP.kcal = { title: "Essen heute", html: () => kcalSheet(en, note) };
+    const txt = en.total != null ? `Essen heute: mindestens ca. <b>${nf(en.total)}&nbsp;kcal</b>` : "Essen heute: noch keine Schätzung";
+    return `<button type="button" class="kcal-line" data-info="kcal" aria-haspopup="dialog"><span>${txt}</span>${CHEV_R}</button>`;
+  }
+
   const LEVELS = [
     { label: "Bereit", cls: "good", text: "Plan wie vorgesehen." },
     { label: "Moderat", cls: "warn", text: "Intensität reduzieren." },
@@ -1438,6 +1477,8 @@
       const sg = FX.suggestFlex({ now, acts: flexActs, equipment: eq, level: rd ? rd.level : 0, cfg: FCFG, zones: D.zones.hr, paceHint: paceHint() });
       const e = sg.endurance, ecat = e ? (e.type === "swim" ? "swim" : e.type === "bike" ? "bike" : "run") : "run";
       const g = sg.gym;
+      // Kalorien: offenes Gym zählt mit der eigenen typischen Dauer, die freiwillige Ausdauer erst, wenn sie gemacht ist
+      const gymOpen = g.rest || g.done || g.skip ? [] : [{ title: `Gym: ${g.title}`, sport: "strength", min: null, typical: true }];
       const rows = [
         { key: "gym", cat: "strength", label: "Gym", value: esc(g.title),
           line: g.rest ? "Regeneration" : g.done ? "heute erledigt" : g.skip ? "kein Gym vor Ort" : "nächster Split",
@@ -1450,7 +1491,7 @@
       // ohne Wochen-Minimum (flex.minimum: null) keine Ringe
       main = `<div class="card today-main-card">${sg.week ? ringsBlock(sg.week) : ""}
         <div class="mini-title"${sg.week ? "" : ' style="margin-top:0"'}>Heute dran</div>
-        <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}</ul></div>`;
+        <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}</ul>${kcalLine(energyToday(now, gymOpen), "Die Ausdauer ist auf der Reise freiwillig und zählt erst, wenn du sie gemacht hast.")}</div>`;
     } else {
       const { day, sessions } = suggestion(now, rd), cp = currentPhase(now);
       const left = cp ? Math.ceil((cp.end - now) / DAY / 7) : 0;
@@ -1479,7 +1520,7 @@
         detail: "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
       if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: `noch ${left} ${left === 1 ? "Woche" : "Wochen"}`,
         detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
-      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}</ul></div>`;
+      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}</ul>${kcalLine(energyToday(now, sessions))}</div>`;
     }
     // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
     const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;

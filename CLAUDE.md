@@ -46,12 +46,15 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   zu diesem Tag). Nur das Alter der Daten (Datenstand) rechnet mit der echten Zeit (`realNow()`).
 - Kategorien: `swim`, `bike`, `run`, `strength`, `winter` (Wintersport, erkannt über `Plan.sportGroup`), `other`.
   Wintersport zählt in „Gesamt“, nie in den Triathlon-Stunden; Ski alpin und Snowboard sind keine Ausdauer.
+- Kalorien (`js/energy.js`, Einstellungen `energy` in `js/data.js`): „Essen heute“ = Grundumsatz + Alltag + Training
+  + Gewichtstrend-Zuschlag aus Garmin `bmrKcal`/`activeKcal` und `loads[].kcal`. Schwimmen immer selbst geschätzt
+  (Tempo → MET), nie Garmins Zahl. Formel und Grenzen: README „Kalorien“.
 - Gym (`js/gym.js`, Einstellungen `gym` in `js/data.js`): Splits Oberkörper (ältere Push/Pull zählen dazu) und Legs.
   `parseGym` liest je Einheit mehrere Einträge (`entries`; Teile an `+ ; | ·` und Zeilenumbruch, nie am Komma).
   `gym.lifts` = Karten im Tab Training, `gym.perPlace` = Maschinen, nur am selben Ort verglichen, `gym.defaultPlace` =
   Ort ohne @Ort ab Datum (nicht in Reise und Trainingslager). Titelbeispiele: README „Gym-Tracker“.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
-  `phases`, `plan`, `charts`, `metrics`, `native`, `clock`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
+  `phases`, `plan`, `energy`, `charts`, `metrics`, `native`, `clock`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,
   den du brauchst.
 - **Automatisch erzeugt, nie von Hand ändern:** `js/strava-data.js`, `js/garmin-data.js`, `data/*.json`.
@@ -63,7 +66,8 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 
 - **Strava:** geplante Claude-Aufgabe, zweimal täglich, genau nach `scripts/UPDATE.md`. Sie committet nur
   `js/strava-data.js`, `data/z2-metrics.json` und `data/prediction-history.json` direkt auf `main`.
-- **Garmin:** GitHub Action. Die Anmeldung liegt nur verschlüsselt im Zwischenspeicher.
+- **Garmin:** GitHub Action. Die Anmeldung liegt nur verschlüsselt im Zwischenspeicher. In Garmin gelöschte Einheiten
+  verschwinden im neu abgefragten Zeitraum (mehr als 5 auf einmal: nur WARNUNG, nichts gelöscht).
 - Nennt der Besitzer neue Testwerte (z. B. Schwimmtest, FTP, Körpergewicht) oder Termine, trägt Claude sie in
   `js/data.js` ein.
 
