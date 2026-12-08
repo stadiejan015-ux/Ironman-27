@@ -1,13 +1,13 @@
 # Roadmap: vom Dashboard zum Trainings-Cockpit
 
-Stand: 06.12.2026 (Pakete 1–6 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
+Stand: 08.12.2026 (Pakete 1–7 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
 
 Die App soll drei Dinge können: alle Daten aus Strava und Garmin im Überblick zeigen, deinen Trainingsstand
 ehrlich einordnen und eine realistische Zielzeit nennen. Ohne KI-Coach und ohne laufende Kosten.
 
 ## Reihenfolge bis 12.01.2027 (Landung)
 
-Diese sechs Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle sechs sind fertig.
+Diese sieben Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle sieben sind fertig.
 
 - [x] **1 · Saison als feste Liste:** Phasen stehen in `js/data.js` (`season.phases`), „Reise“ bis 11.01. ohne
   Wochen-Minimum, ab 12.01. zeigen Heute und Plan die richtige Phase mit Stundenziel.
@@ -37,6 +37,12 @@ Diese sechs Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request.
   Karten nur noch für Bankdrücken, Beinpresse und Beinstrecker. Ohne @Ort gilt ab 12.01. „Konstanz“ (nicht in Reise
   und Trainingslager), Maschinen werden nur dort verglichen. Unter „Heute dran“ stehen die Ziele der Gym-Einheit,
   Split-Verteilung Oberkörper/Legs mit Hinweis „Legs kommen zu kurz“. Neues Soll: Vorlage 19 h statt 18,8 h.
+- [x] **7 · Kalorienziel pro Tag, Garmin-Löschungen übernehmen:** Unter „Heute dran“ steht „Essen heute: mindestens
+  ca. … kcal“ (`js/energy.js`, Einstellungen `energy`): Grundumsatz + Alltag aus Garmin + Training heute (Schwimmen
+  aus Zeit und Tempo, sonst Garmins kcal oder MET-Richtwert, offene Einheiten mit dem eigenen Schnitt der letzten
+  8 Wochen) + Zuschlag, wenn das Gewicht sinkt. Antippen zeigt die Aufschlüsselung. Das Garmin-Update speichert
+  dafür kcal je Tag und je Einheit. In Garmin gelöschte Einheiten verschwinden im neu abgefragten Zeitraum (mehr als
+  5 auf einmal: nur Warnung).
 
 
 ## Deine Saison
@@ -174,7 +180,7 @@ um. Sag mir vorher kurz deinen Plan.“
   Ergebnis gegen Prognose und „Saison abgeschlossen“.
 - **Kleinigkeiten aus den Paketen:** Die Wochenkarte zeigt montags und dienstags die Vorwoche (Absicht, als
   Rückblick); das Wort „Erholungswoche“ steht nirgends, nur das kleinere Soll zeigt sie; im Taper bleiben die
-  Kraft-Minuten voll; auf Strava gelöschte Fahrten zählen im Ist über Garmin weiter; Filterknöpfe unter „Alle
+  Kraft-Minuten voll; auf Strava gelöschte Fahrten zählen im Ist über Garmin weiter (seit Paket 7 hilft es, sie auch in Garmin zu löschen); Filterknöpfe unter „Alle
   Aktivitäten“ sind 32 px hoch; seit Paket 6 steht auch in Rennwochen donnerstags ein harter Leg Day (22.04. zwei
   Tage vor dem Sprint, 24.06. drei Tage vor dem Ironman), gehört zu den Taper-Regeln (G2).
 

@@ -339,6 +339,16 @@ Hinweis: Der Zugang nutzt die inoffizielle Bibliothek `garminconnect`; Zwei-Fakt
   den Läufen auf. Weil das Repo öffentlich ist, liegt dort nur eine verschlüsselte Datei
   ([`scripts/garmin_tokens.sh`](scripts/garmin_tokens.sh), AES-256). Der Schlüssel ist das Secret `GARMIN_CACHE_KEY`,
   sonst das Garmin-Passwort. Ein eigener, langer Zufallswert als `GARMIN_CACHE_KEY` ist sicherer, aber nicht nötig.
+- **Kalorien:** Je Tag speichert das Skript Grundumsatz, aktive und gesamte kcal (`bmrKcal`, `activeKcal`,
+  `totalKcal` aus Garmins Tageszusammenfassung), je Einheit `kcal` und `hr` (ob ein Puls aufgezeichnet wurde).
+  Beim ersten Lauf nach diesem Update holt es einmal die Kalorien der letzten 35 Tage und die Einheiten der letzten
+  10 Wochen nach (danach steht `kcalSince` in der Datei). Daraus rechnet die Seite „Essen heute“ (siehe „Kalorien“).
+- **In Garmin gelöscht:** Im neu abgefragten Zeitraum (die letzten 14 Tage) ersetzt Garmins Liste die alte, für die
+  Belastung (`loads`) und die Krafteinheiten (`activities`). Was du in Garmin löschst, z. B. fremde Zwift-Fahrten,
+  verschwindet so beim nächsten Lauf auch hier. Der erste Tag des Zeitraums wird zur Sicherheit nicht geprüft, ältere
+  Einheiten bleiben stehen. Schutz: Schlägt die Abfrage fehl oder liefert Garmin nichts, bleibt alles. Mehr als
+  5 Löschungen auf einmal: nichts wird gelöscht, das Protokoll der Action zeigt eine WARNUNG mit der Liste.
+  Jede Löschung steht dort als „gelöscht (fehlt in Garmin): Datum Sportart Name“.
 
 ## Rennprognose
 
@@ -557,6 +567,41 @@ wenn er als Gym-Titel erkannt wird (z. B. „Push 5×70kg @Bali“). Sonst steht
 nur „Krafttraining“ heißt (`Gym.displayName`).
 Tests: `node tests/gym.test.js`.
 
+## Kalorien
+
+In „Heute“ steht unter „Heute dran“ dezent **„Essen heute: mindestens ca. 3.800 kcal“**. Das ist eine grobe
+Untergrenze, damit du nicht im Defizit trainierst. Es ist kein Ernährungsplan: kein Essen eintragen, kein „noch X kcal
+übrig“, kein Defizit. Antippen öffnet ein Blatt mit der Aufschlüsselung (Grundumsatz, Alltag, jede Einheit, Zuschlag,
+Summe).
+
+**Formel** ([`js/energy.js`](js/energy.js), Einstellungen `energy` in [`js/data.js`](js/data.js)):
+Tagesbedarf = Grundumsatz + Alltag + Training heute + Zuschlag, auf 100 kcal gerundet.
+
+| Teil | So wird gerechnet |
+|---|---|
+| Grundumsatz | Ruhe-Verbrauch laut Garmin (`bmrKcal`), typischer Wert (Median) der letzten 7 Tage vor heute. Heute ist noch unvollständig und zählt nicht. |
+| Alltag (Ø 28 Tage) | Garmins aktive kcal minus die kcal aller Garmin-Einheiten des Tages (auch ignorierter Zwift-Fahrten), Median der letzten 28 Tage vor heute. Tage mit Schwimmen und Tage mit einer Einheit ohne kcal zählen nicht, nie unter 0. |
+| Training erledigt | Schwimmen immer geschätzt aus Bewegungszeit und Tempo, nie mit Garmins Zahl. Sonst Garmins kcal der Einheit, ohne Garmin-Wert Minuten × MET × 3,5 × kg / 200 (MET: Lauf 10, Rad 8, Kraft 5, Wintersport 8, Sonstiges 4). Eine Einheit in Strava und Garmin zählt einmal, ignorierte (Zwift-Regel der Reise) gar nicht. |
+| Training geplant | Offene Einheiten aus „Heute dran“ mit deinem kcal/min-Schnitt der letzten 8 Wochen je Sportart (nur Einheiten mit Garmin-Wert, Schwimmen aus den Schätzungen), sonst mit dem MET-Richtwert. Erledigte zählen mit dem echten Wert, ersetzte (z. B. durch eine Skitour) gar nicht, die echte Einheit zählt ja schon. Ein Termin (MET 9) zählt nur mit den Minuten, die heute noch nicht trainiert sind. Auf der Reise zählt das offene Gym mit deiner typischen Dauer (sonst 60 min), die freiwillige Ausdauer erst, wenn du sie gemacht hast. |
+| Zuschlag | Nur mit mindestens 6 Wiegungen in 14 Tagen: Schnitt der letzten 7 Tage mindestens 0,4 kg unter den 7 davor → +200 kcal, mindestens 0,8 kg → +300. Nie ein Abzug. |
+
+- **Schwimmen:** Beim Schwimmen zeichnet die Uhr keinen Puls auf, Garmins kcal sind dort unzuverlässig. Die Seite
+  nimmt deshalb das Tempo pro 100 m: linear zwischen 2:45 → MET 5,8 · 2:11 → 8,0 · 1:27 → 10,5, außerhalb begrenzt.
+  Beispiel: 45 min bei 2:19/100 m und 74 kg ≈ 437 kcal. Ohne Strecke (nur in Garmin) gilt dein typisches Tempo der
+  letzten 8 Wochen, sonst 2:11.
+- **Gewicht:** der neuere Wert aus der Garmin-Waage und `gym.bodyWeight` (wie beim Gym-Tracker).
+- **Ohne Garmin-Grundumsatz** steht „Essen heute: noch keine Schätzung“, und das Blatt sagt, was fehlt. Das ist so,
+  bis die Garmin-Action nach diesem Update einmal gelaufen ist.
+- **Grenzen:** Alles sind Schätzungen, Garmins Kalorien bei Kraft eher grob. Garmin rechnet bei einer Einheit den
+  Grundumsatz während der Einheit mit (brutto); die MET-Formel ist ebenfalls brutto, und der Alltag zieht dieselben
+  Brutto-Werte ab, so zählt nichts doppelt. Geplante Einheiten und Termine sind Richtwerte. Hast du eine Einheit
+  heute kürzer als die Hälfte der geplanten Zeit gemacht, gilt sie nicht als erledigt: Sie zählt dann einmal echt und
+  die geplante Einheit noch voll, die Zahl ist eher zu hoch als zu niedrig. Regelmäßiges Wiegen (2–3× pro Woche
+  morgens) macht den Zuschlag erst möglich.
+- **Testansicht:** Mit `?heute=2027-03-10` stehen die Einheiten des Tages als „geplant“; Grundumsatz und Alltag
+  kommen aus den letzten Garmin-Tagen vor diesem Datum.
+- Tests: `node tests/energy.test.js`, `python3 tests/update_garmin_test.py`.
+
 ## Zuletzt gemacht
 
 In „Heute“ unter „Heute dran“: wie lange Schwimmen, Rad, Laufen, Langer Lauf (≥ 75 min),
@@ -607,6 +652,7 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `goals` | Zielzeiten für Schwimmen, T1, Rad, T2, Laufen |
 | `gym` | Hauptübung je Split, Aliase, Karten (`lifts`), Progression, 1RM-Ziele, Maschinen nur am selben Ort (`perPlace`), Ort ohne @Ort ab Datum (`defaultPlace`) |
 | `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`), Schwellen für erledigt/Wintersport (`dayRules`) und Termine (`events`) |
+| `energy` | Kalorien („Essen heute“): MET-Richtwerte, Schwimm-Stützpunkte, Tage für Grundumsatz, Alltag und eigenen Schnitt, Gewichtstrend-Zuschlag, Rundung |
 | `readiness` | `loadRatioThrottle`: ob eine hohe Garmin-Belastung die Bereitschaftsstufe senkt (`false` = nur Hinweis) |
 | `flex` | Reise-Zeitraum (`from`, `until`, `label`), Wochen-Minimum (`null` = keins), Zwift-Regel, Split-Rotation und -Erkennung |
 | `sinceLast` | Ampel-Schwellen (Tage) und Mindestdauern für „Zuletzt gemacht“ |

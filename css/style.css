@@ -325,6 +325,12 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; margin: 0 0 8px; }   
 .due-focus { margin: 0; padding-left: 18px; }
 #equipBtn .row-title { font-weight: 400; }
 .today-since > #sinceBox:first-child .mini-title { margin-top: 0; }
+/* Heute: „Essen heute: mindestens ca. … kcal“ (js/energy.js), dezent unter „Heute dran“; öffnet die Aufschlüsselung */
+.kcal-line { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 10px 0 0; border: 0; border-top: .5px solid var(--separator);
+  background: none; font: inherit; font-size: 15px; line-height: 20px; color: var(--text-2); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kcal-line > span { flex: 1; }
+.kcal-line b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.info-body .kcal-list { margin: 0 0 12px; }
 /* iOS-Schalter (Vor Ort) */
 .eq-row { cursor: pointer; }
 .switch { position: relative; flex: none; width: 51px; height: 31px; border: 0; padding: 0; border-radius: 999px; background: var(--switch-off); cursor: pointer; transition: background-color .2s ease; }
