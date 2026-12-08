@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von scripts/update_garmin.py – nicht von Hand bearbeiten. */
 window.GARMIN = {
-  "updated": "2026-12-08T13:42+00:00",
+  "updated": "2026-12-08T17:11+00:00",
   "days": [
     {"date": "2026-08-06", "rhr": 49, "stressAvg": 30, "bbHigh": 87, "bbLow": 20, "bbNow": 22, "bbCharged": 65, "steps": 12074, "sleepScore": 78, "sleepQuality": "FAIR", "sleepH": 9.2, "deepH": 1.07, "remH": 0.7, "lightH": 7.43, "awakeH": 0.05, "sleepHrv": 66.0, "hrv": 66, "hrvWeekly": 64, "hrvStatus": "BALANCED", "hrvLow": 64, "hrvHigh": 90, "readiness": 59, "readinessLevel": "MODERATE", "recoveryH": 2.0, "vo2run": 57.6, "trainingStatus": "RECOVERY_2", "acuteLoad": 47, "chronicLoad": 423, "loadRatio": 0.1, "loadAerobicLow": 948.0, "loadAerobicHigh": 390.0, "loadAnaerobic": 263.0},
     {"date": "2026-08-07", "rhr": 45, "stressAvg": 22, "bbHigh": 100, "bbLow": 22, "bbNow": 39, "bbCharged": 82, "steps": 6204, "sleepScore": 90, "sleepQuality": "EXCELLENT", "sleepH": 9.27, "deepH": 1.12, "remH": 2.02, "lightH": 6.13, "awakeH": 0.28, "sleepHrv": 77.0, "bbChange": 78, "hrv": 77, "hrvWeekly": 66, "hrvStatus": "BALANCED", "hrvLow": 64, "hrvHigh": 90, "readiness": 85, "readinessLevel": "HIGH", "recoveryH": 0.0, "vo2run": 57.6, "trainingStatus": "RECOVERY_2", "acuteLoad": 28, "chronicLoad": 395, "loadRatio": 0.0, "loadAerobicLow": 829.0, "loadAerobicHigh": 390.0, "loadAnaerobic": 235.0},
@@ -319,6 +319,7 @@ window.GARMIN = {
     {"id": "25274900771", "start": "2026-12-03T09:54", "type": "strength_training", "sec": 3692, "load": 6.8, "kcal": 321, "hr": true},
     {"id": "25275251322", "start": "2026-12-03T12:25", "type": "open_water_swimming", "sec": 603, "load": 1.1, "kcal": 99, "hr": true},
     {"id": "25285454236", "start": "2026-12-04T09:33", "type": "strength_training", "sec": 3481, "load": 5.3, "kcal": 251, "hr": true},
-    {"id": "25295271895", "start": "2026-12-05T09:04", "type": "strength_training", "sec": 3734, "load": 18.9, "kcal": 360, "hr": true}
+    {"id": "25295271895", "start": "2026-12-05T09:04", "type": "strength_training", "sec": 3734, "load": 18.9, "kcal": 360, "hr": true},
+    {"id": "25333552376", "start": "2026-12-08T23:35", "type": "virtual_ride", "sec": 2139, "load": null, "kcal": 298, "hr": false}
   ]
 };
