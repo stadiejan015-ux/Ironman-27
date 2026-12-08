@@ -673,8 +673,10 @@ details.how ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font
 .lift-spark { height: 36px; margin: 10px 0 2px; }
 .lift-spark .spark { display: block; }
 .lift-rows .row-val { max-width: 50%; }
-.lift-note { margin: 4px 0 0; padding-left: 16px; position: relative; color: var(--text-2); font-size: 13px; line-height: 18px; }
-.lift-note::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.lift-note, .test-note { margin: 4px 0 0; padding-left: 16px; position: relative; color: var(--text-2); font-size: 13px; line-height: 18px; }
+.lift-note::before, .test-note::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.due-detail .test-note::before { top: 6px; }
+.tile-warn { color: var(--warn-ink); }   /* FTP-Kachel: Wert vor der Reise, zu alt oder Test nicht eingetragen */
 .gym-target { margin: 8px 0 0; font-size: 15px; line-height: 20px; }
 
 /* Kalender */

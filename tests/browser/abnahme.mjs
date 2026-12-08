@@ -24,15 +24,22 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- Erwartung je Stichtag (Werte ohne Bereitschafts-Anpassung) ----------
 // sessions: Titel · Dauer wie in „Heute dran“; soll: Gesamt-Soll der Woche im Wochenblatt; event: Zeile „Wettkampf“
+// notes (Paket 8): Hinweis zum Stand von FTP/CSS je Einheit ({} = an keiner Einheit); dayNote: Satz zum Tag;
+// focus: „Fokus aktuell“ in der Rennvorbereitung (Tab Plan) = erster Fokus-Punkt der Phase aus js/data.js
 const CASES = [
   { date: "2027-01-12", sessions: ["Locker ankommen · 30 min"], soll: "4,8" },
-  { date: "2027-01-20", sessions: ["Lauf locker · 35 min", "Rad Zone 2 · 40 min"], soll: "12", noHard: true },
+  { date: "2027-01-20", sessions: ["Lauf locker · 35 min", "Rad Zone 2 · 40 min"], soll: "12", noHard: true, focus: "Umfang Woche für Woche steigern",
+    notes: { "Rad Zone 2": "FTP 286 W vom 24.10., vor der Reise gemessen – Watt eher zu hoch, im Zweifel nach Puls. Neuer Test Mi 27.01." } },
+  { date: "2027-01-27", sessions: ["Lauf locker · 35 min", "FTP-Test · 60 min"], soll: "12,6", notes: {}, dayNote: "FTP-Test heute: Lauf-Intervalle dafür locker.", focus: "Viel Zone 2 auf Rad (Zwift) und Lauf" },
+  { date: "2027-01-29", sessions: ["CSS-Test · 45 min", "Oberkörper · 70 min"], soll: "12,6", notes: {} },
+  { date: "2027-02-02", sessions: ["Schwimmen Serie · 35 min", "Rad Zone 2 · 65 min"], soll: "13",
+    notes: { "Schwimmen Serie": "CSS-Test vom 29.01. noch nicht eingetragen – Zeiten Claude Code sagen", "Rad Zone 2": "FTP-Test vom 27.01. noch nicht eingetragen – Wert Claude Code sagen" } },
   { date: "2027-02-18", sessions: ["Leg Day · 70 min", "Schwimmen Technik · 45 min"], soll: "17,3", head: "Noch 2 Tage bis Trainingslager" },
-  { date: "2027-02-22", sessions: ["Lauf locker · 65 min"], soll: "16,5", noSport: "Kraft" },
+  { date: "2027-02-22", sessions: ["Lauf locker · 65 min"], soll: "16,5", noSport: "Kraft", focus: "Lange Fahrten mit echten Watt" },
   { date: "2027-03-10", sessions: ["Lauf-Intervalle · 55 min", "Rad Zone 2 · 70 min"], soll: "17,5" },
   { date: "2027-03-30", sessions: ["Schwimmen Serie · 45 min", "Rad Zone 2 · 75 min"], soll: "14,9" },
   { date: "2027-04-24", head: "Heute: Konstanzer Triathlon", soll: "6,9", event: "1,3" },
-  { date: "2027-05-16", sessions: ["Lauf locker · 20 min"], soll: "8", noSport: "Rad" },
+  { date: "2027-05-16", sessions: ["Lauf locker · 20 min"], soll: "8", noSport: "Rad", focus: "Erhaltung mit Laufen, Schwimmen, Gym" },
   { date: "2027-06-27", head: "Heute: Ironman Frankfurt", soll: "18", event: "11,7" },
 ];
 if (process.env.ABNAHME_NUR) CASES.splice(0, CASES.length, ...CASES.filter((c) => c.date === process.env.ABNAHME_NUR));
@@ -91,7 +98,9 @@ for (const [dk, devName] of DEVICES) for (const [sk, scheme, tz] of SCHEMES) {
       exitH: (() => { const a = document.querySelector("#testBanner .test-exit"); return a ? a.getBoundingClientRect().height : 0; })(),
       date: document.querySelector("#todayDate").textContent,
       line: document.querySelector("#todayLine").textContent,
-      rows: [...document.querySelectorAll('#today .due-row[data-open^="session"]')].map((r) => ({ cat: r.querySelector(".row-cat").textContent, title: r.querySelector(".row-title").textContent, sub: (r.querySelector(".row-sub") || {}).textContent || "" })),
+      rows: [...document.querySelectorAll('#today .due-row[data-open^="session"]')].map((r) => ({ cat: r.querySelector(".row-cat").textContent, title: r.querySelector(".row-title").textContent, sub: (r.querySelector(".row-sub") || {}).textContent || "",
+        notes: [...(document.getElementById(`due-${r.dataset.open}`) || document.createElement("div")).querySelectorAll(".test-note")].map((p) => p.textContent) })),
+      dayNotes: [...document.querySelectorAll("#today .due-detail .due-note")].map((p) => p.textContent),
       main: document.querySelector("#today").innerText,
       fresh: !document.querySelector("#freshBanner").hidden,
       stored: Object.keys(localStorage),
@@ -104,6 +113,11 @@ for (const [dk, devName] of DEVICES) for (const [sk, scheme, tz] of SCHEMES) {
       if (JSON.stringify(got) !== JSON.stringify(c.sessions)) bad(`Heute dran: ${JSON.stringify(got)} statt ${JSON.stringify(c.sessions)}`);
     }
     if (c.noHard && h.rows.some((r) => /intensiv/.test(r.sub))) bad("harte Einheit im Wiedereinstieg");
+    if (c.notes) for (const r of h.rows) {   // Hinweis zu FTP/CSS genau unter den erwarteten Einheiten
+      const want = Object.entries(c.notes).find(([t]) => r.title.startsWith(`${t} ·`));
+      if (JSON.stringify(r.notes) !== JSON.stringify(want ? [want[1]] : [])) bad(`Hinweis unter „${r.title}“: ${JSON.stringify(r.notes)} statt ${JSON.stringify(want ? [want[1]] : [])}`);
+    }
+    if (c.dayNote && !h.dayNotes.includes(c.dayNote)) bad(`Satz zum Tag fehlt: „${c.dayNote}“ (${JSON.stringify(h.dayNotes)})`);
     if (c.noSport && h.rows.some((r) => r.cat === c.noSport)) bad(`${c.noSport} sollte fehlen`);
     if (c.head && !h.line.startsWith(c.head)) bad(`Kopf „${h.line}“, erwartet „${c.head} …“`);
     if (/angepasst/i.test(h.main)) bad("„angepasst“ in der Testansicht");
@@ -147,7 +161,8 @@ for (const [dk, devName] of DEVICES) for (const [sk, scheme, tz] of SCHEMES) {
     if (wk.rows.some((r) => /\b1,\d Stunde\b|\b(?!1 )\d+(,\d)? Stunde\b/.test(r.sr))) bad(`Vorlesetext „Stunde“: ${wk.rows.map((r) => r.sr).join(" | ")}`);
     if (BAD_TEXT.test(wk.text)) bad("Wochenblatt: NaN/undefined/null");
     if (SHOTS && dk === "iPhone") await page.screenshot({ path: `${SHOTS}/${c.date}-woche-${sk}.png`, fullPage: false });
-    if (dk === "iPhone" && sk === "hell") console.log(`${ddmm(c.date)} ${h.rows.map((r) => r.title).join(" + ") || "–"} | ${h.line} | Woche ${wk.range}: ${wk.rows.map((r) => `${r.label} ${r.val}`).join(", ")}`);
+    if (dk === "iPhone" && sk === "hell") console.log(`${ddmm(c.date)} ${h.rows.map((r) => r.title).join(" + ") || "–"} | ${h.line} | Woche ${wk.range}: ${wk.rows.map((r) => `${r.label} ${r.val}`).join(", ")}`
+      + `${h.rows.some((r) => r.notes.length) ? ` | Hinweise: ${h.rows.filter((r) => r.notes.length).map((r) => `${r.title.split(" ·")[0]}: ${r.notes.join(" / ")}`).join("; ")}` : ""}`);
     // alle Tabs: kein NaN/undefined/null, kein seitlicher Überlauf
     for (const tab of ["heute", "training", "erholung", "plan"]) {
       await page.evaluate((t) => { location.hash = `#${t}`; }, tab);
@@ -155,6 +170,10 @@ for (const [dk, devName] of DEVICES) for (const [sk, scheme, tz] of SCHEMES) {
       await page.waitForTimeout(250);
       const pc = await pageCheck(page);
       if (pc.sw > pc.iw) bad(`Tab ${tab}: seitlicher Überlauf ${pc.sw} > ${pc.iw}`);
+      if (tab === "plan" && c.focus) {
+        const f = await page.evaluate(() => { const e = document.querySelector("#raceCard .race-focus"); return e ? e.textContent : null; });
+        if (f !== `Fokus aktuell: ${c.focus}`) bad(`Fokus „${f}“ statt „Fokus aktuell: ${c.focus}“`);
+      }
       if (BAD_TEXT.test(pc.text)) bad(`Tab ${tab}: ${pc.text.match(new RegExp(`.{0,40}${BAD_TEXT.source}.{0,20}`))?.[0]}`);
     }
     errs.forEach((e) => bad(e));

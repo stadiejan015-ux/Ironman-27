@@ -211,16 +211,19 @@ Tests: `node tests/charts.test.js`.
 ## Datenstand-Warnung
 
 Ein Banner unter dem Header warnt, wenn ein automatischer Sync ausgefallen ist: Strava gelb ab 20 h, rot ab
-48 h; Garmin gelb ab 8 h, rot ab 24 h – mit Tipp, was zu tun ist, und „Ausblenden“ bis zum nächsten Update.
+48 h; Garmin gelb ab 10 h, rot ab 24 h (GitHub startet von den stündlich geplanten Garmin-Läufen nur 1–4 am Tag,
+dazu kommt einer nach jedem Strava-Update) – mit Tipp, was zu tun ist, und „Ausblenden“ bis zum nächsten Update.
 Ist der Garmin-Sync frisch, der letzte Schlafwert aber älter als gestern, erscheint ein grauer Hinweis, dass die
 Uhr nicht synchronisiert hat. Das Einstellungen-Blatt („Über die Daten“) zeigt beide Zeitstempel in Gerätezeit. Grundlage: `snapshotAt` in
 `js/strava-data.js` (schreibt `update_strava.py` bei jedem Lauf) und `updated` in `js/garmin-data.js`.
 Berechnung: [`js/freshness.js`](js/freshness.js), Schwellen: `freshness` in `js/data.js`.
 Tests: `node tests/freshness.test.js`.
 
-**Garmin-Werte nicht von heute:** Unter „Heute“ steht bei der Bereitschaft „Garmin-Daten vom …, nicht von heute“,
-sobald der neueste Garmin-Tag vor dem heutigen Kalendertag liegt (`Freshness.isBeforeToday`), also schon morgens
-vor dem ersten Abgleich und nicht erst ab mittags.
+**Garmin-Werte nicht von heute:** Garmin-Werte passen den Plan nur an, wenn der neueste Garmin-Tag das heutige
+Datum hat und Schlaf oder Garmin-Bereitschaft enthält (`Freshness.garminToday`). Sonst bleiben Tagesvorschlag und
+Reise-Vorschlag ohne Anpassung, also auch keine „Gym-Pause“ wegen der Bereitschaft von gestern. Die Karte
+„Bereitschaft“ in „Heute“ zeigt den letzten Wert mit der grauen Markierung „gestern“ (oder „vom 05.12.“) statt der
+Stufe und dem Satz „Wert von gestern – passt den Plan heute nicht an“. Darunter steht die Zeile „Garmin jetzt holen“ (Schritte unter „Garmin“).
 
 **Start fehlgeschlagen:** Kommt eine Datei nicht an (z. B. `js/strava-data.js`) oder bricht der Start ab, steht an
 derselben Stelle eine rote Meldung mit dem nächsten Schritt statt dauerhaft grauer Platzhalter. Das prüft
@@ -256,7 +259,10 @@ noch die Vorwoche; dann im Wochenblatt oben einmal auf → tippen.
 | Tag | Erwartung |
 |-----|-----------|
 | [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | „Locker ankommen · 30 min“ · Woche Soll 4,8 h |
-| [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 35 min + Rad Zone 2 40 min (keine Intervalle) · Soll 12 h |
+| [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 35 min + Rad Zone 2 40 min (keine Intervalle) · Soll 12 h · unter Rad Zone 2 (antippen): „FTP 286 W vom 24.10., vor der Reise gemessen – …“ · Tab Plan: „Fokus aktuell: Umfang Woche für Woche steigern“ |
+| [27.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-27#heute) | Lauf locker 35 min + FTP-Test 60 min, Satz „FTP-Test heute: Lauf-Intervalle dafür locker.“ · Soll 12,6 h |
+| [29.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-29#heute) | CSS-Test 45 min + Oberkörper 70 min · Soll 12,6 h |
+| [02.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-02#heute) | Schwimmen Serie 35 min + Rad Zone 2 65 min · Soll 13 h · beide Hinweise „… noch nicht eingetragen“ (ohne Testergebnis) |
 | [18.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-18#heute) | Leg Day 70 min + Schwimmen Technik 45 min · Soll 17,3 h · Kopf „Noch 2 Tage bis Trainingslager“ |
 | [22.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-22#heute) | Trainingslager, Lauf locker 65 min, kein Gym · Soll 16,5 h |
 | [10.03.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-03-10#heute) | Lauf-Intervalle 55 min + Rad Zone 2 70 min · Soll 17,5 h |
@@ -323,14 +329,25 @@ Die Garmin-Daten wachsen auf bis zu 400 Tage (`KEEP_DAYS`). Älteres lässt sich
 
 ## Garmin (Erholung & Form, Tagesvorschlag)
 
-Die GitHub Action [`.github/workflows/garmin.yml`](.github/workflows/garmin.yml) holt stündlich
-Schlaf, Sleep Score, HRV, Ruhepuls, Stress, Body Battery, Trainingsbereitschaft, Trainingsstatus/-belastung,
+Die GitHub Action [`.github/workflows/garmin.yml`](.github/workflows/garmin.yml) holt laut Zeitplan stündlich
+(GitHub startet davon nur 1–4 Läufe am Tag) und nach jedem Strava-Update (Push auf `main`, der `js/strava-data.js`
+ändert) Schlaf, Sleep Score, HRV, Ruhepuls, Stress, Body Battery, Trainingsbereitschaft, Trainingsstatus/-belastung,
 VO2max und Gewicht aus Garmin Connect ([`scripts/update_garmin.py`](scripts/update_garmin.py)) und schreibt
 sie nach `js/garmin-data.js`. Daraus berechnet die Seite die Form des Tages und passt den Trainingsvorschlag an.
 
 Einrichtung (einmalig): Im Repo unter *Settings → Secrets and variables → Actions → New repository secret*
 `GARMIN_EMAIL` und `GARMIN_PASSWORD` anlegen, dann unter *Actions → Garmin-Update → Run workflow* einmal starten.
 Hinweis: Der Zugang nutzt die inoffizielle Bibliothek `garminconnect`; Zwei-Faktor-Anmeldung wird dabei nicht unterstützt.
+
+**Garmin jetzt holen (am iPad oder iPhone):**
+
+1. In „Heute“ bei der Karte „Bereitschaft“ auf „Garmin jetzt holen“ tippen (die Zeile erscheint, wenn die Werte
+   nicht von heute sind). Die Seite „Garmin-Update“ auf GitHub öffnet sich; falls nötig bei GitHub anmelden.
+2. Rechts auf „Run workflow“ tippen. Im kleinen Fenster nichts ändern und den grünen Knopf „Run workflow“ antippen.
+3. Etwa 2–3 Minuten warten, bis der neue Lauf oben in der Liste einen grünen Haken hat.
+4. Zurück zur Seite und sie neu laden (in Safari auf ↻ tippen, als App nach unten ziehen). Die Markierung „gestern“
+   und die Zeile „Garmin jetzt holen“ sind weg, die Bereitschaft zeigt wieder ihre Stufe (z. B. „Bereit“ oder
+   „Erholung“), und der Plan passt sich an.
 
 - **Zeitzone:** Garmin führt die Tageswerte nach dem Kalendertag an deinem Ort. Das Skript liest die Zeitverschiebung
   aus der neuesten Garmin-Aktivität (Ortszeit minus Weltzeit) und holt damit auch auf Reisen den richtigen „heutigen“
@@ -357,6 +374,13 @@ Schwimmen über CSS-Test bzw. Median-Pace der letzten Wochen, Rad über ein Phys
 (FTP × IF, CdA, Rollwiderstand, 1.600 Hm), Laufen über Riegel aus der 10-km-Bestzeit mit
 Ironman-Faktor und Aufschlag für fehlende lange Läufe. Alle Parameter stehen in `js/data.js`
 unter `prediction`. Tests: `node tests/prediction.test.js`.
+
+- **FTP und CSS mit Datum:** Es gilt das neueste Testergebnis bis zum Datenstand (siehe „Leistungstests“), sonst die
+  FTP aus Strava. Unter „Wie berechnet?“ stehen Testwert und Datum, z. B. „FTP 286 W (Ramp-Test Zwift vom
+  24.10.2026)“, dazu der Hinweis zum Stand. Ist die FTP älter als 8 Wochen (`prediction.testMaxWeeks`), ist das
+  Vertrauen beim Rad „niedrig“.
+- **Sub-12 ehrlich:** Liegt die ganze Spanne unter 12 h, steht „✓ Sub-12“. Liegt nur die realistische Zeit darunter,
+  steht „Sub-12 möglich, nicht sicher (bis 12:35)“ ohne Haken. Sonst „noch X min bis Sub-12“ (`subState`).
 Bei jedem Sync speichert [`scripts/save_prediction.js`](scripts/save_prediction.js) die Prognose
 in `data/prediction-history.json` (Verlaufslinie auf der Seite).
 
@@ -411,7 +435,8 @@ selbst und enthalten solche Fahrten, wenn sie in Garmin Connect landen.
 Die Saison steht als **feste Liste** in `js/data.js` unter `season.phases` ([`js/phases.js`](js/phases.js) liest sie).
 Jede Phase hat `from` und `to` (jeweils einschließlich), `name` (optional `short` als Kurzname), `hours`
 (Stundenziel pro Woche, „frei“ = kein Ziel), `ramp` (Verlauf des Stundenziels, siehe „Tagesvorschlag“),
-`rules` (Sonderregeln der Phase) und `focus` (Fokuspunkte). `travel: true` markiert eine Reise: Sie bekommt auf der
+`rules` (Sonderregeln der Phase) und `focus` (Fokuspunkte; der erste steht als „Fokus aktuell“ in der
+Rennvorbereitung im Tab Plan, alle in der Phasen-Karte). `travel: true` markiert eine Reise: Sie bekommt auf der
 Zeitleiste die gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster.
 
 | Phase | Zeitraum | Stunden/Woche |
@@ -450,12 +475,13 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
 - **Wochenvorlage (`season.week`):** Mo–So mit je bis zu zwei Einheiten. Jede Einheit hat Sportart, Titel, Dauer
   (`min`, Minuten in einer vollen Woche), optional eine Obergrenze (`max`), die Art (`hard` intensiv, `easy` locker,
   `strength` Kraft), bei harten Einheiten eine lockere Variante (`easy`), optional die Tageszeit (`when`) und eine
-  Beschreibung. In der Beschreibung werden `{z2}`, `{p2}`, `{ss}` und `{hr2}` durch deine Zonen ersetzt. Die
+  Beschreibung. In der Beschreibung werden `{z2}`, `{p2}`, `{ss}`, `{css}` und `{hr2}` durch deine Zonen ersetzt
+  (`{ss}` und `{p2}` aus der aktuellen FTP, `{css}` aus dem letzten CSS-Test, siehe „Leistungstests“). Die
   Vorlage hat 19 h (Lauf 4,75, Rad 7, Schwimmen 3,75, Kraft 3,5: Mo und Do Leg Day, Fr Oberkörper, je 70 min).
   Jede Gym-Einheit nennt ein Titelbeispiel für Garmin (siehe „Gym-Tracker“).
 - **Wochenziel:** Aus dem Stundenziel der Phase (`hours`). `ramp: "up"` steigt Woche für Woche von der unteren zur
   oberen Zahl (Wiedereinstieg, Grundlage, Aufbau), `"down"` fällt (Taper), sonst gilt die Mitte. Beispiele: Woche
-  ab 25.01. 12 h, ab 08.03. 17,5 h, ab 12.04. 25 h.
+  ab 25.01. 12 h (Soll 12,6 h, weil die Testtage feste Dauern haben), ab 01.02. 13 h, ab 08.03. 17,5 h, ab 12.04. 25 h.
 - **Erholungswochen (`season.deload`):** In den Wochen ab 01.03. und 29.03. gilt 70 % der Vorwoche. Sie zählen
   nicht zur Steigerung.
 - **Dauer:** Kraft behält ihre Minuten. Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel gebracht, jede
@@ -472,14 +498,15 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   Grundlage, Sa–So Trainingslager).
 - **Bereitschaft (Garmin):** Stufe 1 macht harte Einheiten locker und etwas kürzer, die anderen etwas kürzer.
   Stufe 2 lässt nur die erste Einheit als lockere Regeneration. Stufe 3 heißt Ruhetag. Termine und Erholungstage
-  bleiben, wie sie sind.
+  bleiben, wie sie sind. Ein Test wird wie jede harte Einheit locker, dazu „Test an einem frischen Tag nachholen“.
+  Es zählen nur Garmin-Werte von heute (siehe „Datenstand-Warnung“).
 - **Garmin-Belastung:** Mit `readiness.loadRatioThrottle: false` (aktuell) senkt ein hohes Belastungsverhältnis
   (über 1,5) die Stufe nicht mehr. Es steht nur als Hinweis in der Zeile „Bereitschaft“. `true` stellt die alte
   Regel wieder her.
 - **Erledigt:** Ist heute schon eine Einheit derselben Sportart da (Strava oder Garmin), mindestens halb so lang
   wie geplant, steht bei der geplanten Einheit ein grüner Haken „erledigt“ statt des Vorschlags. Bei zwei
-  Einheiten rückt die zweite nach oben. Neu erscheint das nach dem nächsten Daten-Update (Garmin stündlich,
-  Strava zweimal am Tag).
+  Einheiten rückt die zweite nach oben. Neu erscheint das nach dem nächsten Daten-Update (Garmin 1–4× am Tag und
+  nach jedem Strava-Update, Strava zweimal am Tag).
 - **Wintersport:** Skitour, Langlauf, Rollski und Schneeschuh (Strava `BackcountrySki`, `NordicSki`, `RollerSki`,
   `Snowshoe` und die passenden Garmin-Typen) zählen als Ausdauer „Wintersport“. Ab 90 min an einem Tag gelten
   alle noch offenen Einheiten als „ersetzt durch Skitour“ (bzw. Langlauf …), nachgeholt wird nichts. Ski alpin
@@ -507,6 +534,46 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   (`hoursWords`).
 
 Tests: `node tests/plan.test.js`.
+
+## Leistungstests
+
+Zwei Tests machen die Watt- und Tempo-Ziele im Plan genau. Die Testtage stehen in `js/data.js` unter
+`season.tests`, die Ergebnisse unter `prediction` (FTP in `bike.ftpTests`, CSS in `swim.cssTests`).
+
+| Test | Tag | Dauer | Ablauf |
+|------|-----|-------|--------|
+| FTP-Test (Rad) | Mi 27.01.2027 | 60 min | Ramp-Test auf Zwift wie am 24.10. (gleiche Rolle, gleiche Powerquelle): 20 min einfahren, Test bis zum Abbruch, ausrollen |
+| CSS-Test (Schwimmen) | Fr 29.01.2027 | 45 min | 10 min einschwimmen, 400 m Kraul so schnell wie gleichmäßig möglich, 5 min locker, 200 m Kraul voll, ausschwimmen, beide Zeiten merken |
+
+- **Wann:** In der ersten Woche der Grundlage, nach dem Wiedereinstieg. Mittwoch statt Dienstag, weil Montag Leg Day
+  ist (48 h Abstand wie `flex.legDayHours`). Gehen 400 m Kraul am Stück noch nicht: CSS-Test 2–3 Wochen später.
+- **Im Plan:** Am Testtag ersetzt der Test die erste Einheit derselben Sportart, mit fester Dauer. Eine andere harte
+  Einheit an dem Tag wird locker. Am 27.01. steht „Lauf locker · 35 min“ + „FTP-Test · 60 min“, am 29.01.
+  „CSS-Test · 45 min“ + „Oberkörper · 70 min“. Der Test zählt ins Soll wie jede Einheit (Woche ab 25.01.: 12 h +
+  20 + 15 min = 12,6 h). Termine gehen vor. Bei schlechter Bereitschaft wird der Test wie jede harte Einheit locker,
+  mit dem Satz „Test an einem frischen Tag nachholen“.
+- **Warnung:** Liegt ein Testtag auf einem Termin (oder direkt davor bzw. in der Erholung danach), im Trainingslager,
+  in der Reise, in einer Phase ohne harte Einheiten oder an einem Tag ohne diese Sportart, erscheint kein Test.
+  Stattdessen steht oben im Saisonplan (Tab Plan) eine Warnung, wie bei Fehlern in den Phasen.
+- **Ergebnis eintragen:** Nach dem Test Claude Code den Wert sagen, z. B. „FTP-Test 27.01.: 268 W“ oder
+  „CSS-Test 29.01.: 400 m 7:05, 200 m 3:20“. Claude trägt ihn mit Datum ein, z. B.
+  `{ date: "2027-01-27", ftp: 268, note: "Ramp-Test Zwift" }` bzw. `{ date: "2027-01-29", t400: "7:05", t200: "3:20" }`.
+  CSS = (400-m-Zeit − 200-m-Zeit) / 2 pro 100 m, im Beispiel 1:53 /100 m.
+- **Welcher Wert gilt:** das neueste Ergebnis bis heute (in der Testansicht bis zum Test-Datum), sonst die FTP aus
+  Strava, sonst `prediction.fallback.ftp`. Die Seite setzt den Wert beim Start ein, alle Stellen folgen: Watt im Plan,
+  FTP-Kachel, Rad-Highlight, Ironman-Tempo und Prognose. `scripts/save_prediction.js` rechnet mit derselben Zahl.
+  `{ss}` = 88–93 % und `{p2}` = 55–75 % der FTP: bei 286 W 252–266 W und 158–215 W, bei 268 W 236–249 W und
+  148–201 W. `{css}` wird zu „im CSS-Tempo (1:53 /100 m)“, ohne Test steht „zügig, gleichmäßig“.
+- **Hinweis zum Stand:** in „Heute“ unter Einheiten mit Watt bzw. CSS-Tempo (antippen), an der FTP-Kachel im Tab
+  Training (kurz, z. B. „vom 24.10., vor der Reise“) und in der Prognose:
+  - Reise zwischen Test und heute: „FTP 286 W vom 24.10., vor der Reise gemessen – Watt eher zu hoch, im Zweifel
+    nach Puls. Neuer Test Mi 27.01.“
+  - sonst älter als 8 Wochen (`prediction.testMaxWeeks`): „FTP vom …, über 8 Wochen alt – neuer Test sinnvoll“
+  - Testtag vorbei ohne neueres Ergebnis: „FTP-Test vom 27.01. noch nicht eingetragen – Wert Claude Code sagen“
+  - CSS genauso; ohne jeden CSS-Test: „CSS-Test geplant am Fr 29.01.“
+
+Tests: `node tests/plan.test.js` (Testtage, Soll, Warnungen) und `node tests/prediction.test.js` (aktueller Wert,
+Hinweis, Beispiel 268 W).
 
 ## Gym-Tracker
 
@@ -596,8 +663,9 @@ Tagesbedarf = Grundumsatz + Alltag + Training heute + Zuschlag, auf 100 kcal ger
   Grundumsatz während der Einheit mit (brutto); die MET-Formel ist ebenfalls brutto, und der Alltag zieht dieselben
   Brutto-Werte ab, so zählt nichts doppelt. Geplante Einheiten und Termine sind Richtwerte. Hast du eine Einheit
   heute kürzer als die Hälfte der geplanten Zeit gemacht, gilt sie nicht als erledigt: Sie zählt dann einmal echt und
-  die geplante Einheit noch voll, die Zahl ist eher zu hoch als zu niedrig. Regelmäßiges Wiegen (2–3× pro Woche
-  morgens) macht den Zuschlag erst möglich.
+  die geplante Einheit noch voll, die Zahl ist eher zu hoch als zu niedrig. Regelmäßiges Wiegen morgens
+  (mindestens 6× in 14 Tagen, `energy.trend`) macht den Zuschlag erst möglich. Die Zeiträume im Blatt („Ø 28 Tage“,
+  „letzte 8 Wochen“, „seit 2 Wochen“) kommen ebenfalls aus `energy`.
 - **Testansicht:** Mit `?heute=2027-03-10` stehen die Einheiten des Tages als „geplant“; Grundumsatz und Alltag
   kommen aus den letzten Garmin-Tagen vor diesem Datum.
 - Tests: `node tests/energy.test.js`, `python3 tests/update_garmin_test.py`.
@@ -651,7 +719,7 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `commitDate` | Start der Vorbereitung (Anmeldung, ein Jahr vor dem Rennen) |
 | `goals` | Zielzeiten für Schwimmen, T1, Rad, T2, Laufen |
 | `gym` | Hauptübung je Split, Aliase, Karten (`lifts`), Progression, 1RM-Ziele, Maschinen nur am selben Ort (`perPlace`), Ort ohne @Ort ab Datum (`defaultPlace`) |
-| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`), Schwellen für erledigt/Wintersport (`dayRules`) und Termine (`events`) |
+| `season` | Saisonplan als feste Liste (`phases`: Daten, Stundenziel, `ramp`, `rules`, Fokus), Wochenvorlage (`week`), Erholungswochen (`deload`), Schwellen für erledigt/Wintersport (`dayRules`), Termine (`events`) und Testtage (`tests`) |
 | `energy` | Kalorien („Essen heute“): MET-Richtwerte, Schwimm-Stützpunkte, Tage für Grundumsatz, Alltag und eigenen Schnitt, Gewichtstrend-Zuschlag, Rundung |
 | `readiness` | `loadRatioThrottle`: ob eine hohe Garmin-Belastung die Bereitschaftsstufe senkt (`false` = nur Hinweis) |
 | `flex` | Reise-Zeitraum (`from`, `until`, `label`), Wochen-Minimum (`null` = keins), Zwift-Regel, Split-Rotation und -Erkennung |
@@ -661,6 +729,6 @@ Alles Persönliche steht in [`js/data.js`](js/data.js):
 | `layout` | Welche Abschnitte im Flex- und im Normalzeitraum standardmäßig eingeklappt sind |
 | `plan` | Nur ohne `season`: Wochen je Phase nach einem Flex-Zeitraum (Wiedereinstieg, Grundlage 2, Aufbau 1; Aufbau 2 = Rest) |
 | `zones`, `z2` | Eigene HF-Zonen und Parameter der Zone-2-Auswertung |
-| `prediction` | Parameter der Rennprognose (CSS-Tests, IF, CdA, Ironman-Faktor …) |
+| `prediction` | Testergebnisse mit Datum (`bike.ftpTests`, `swim.cssTests`, Höchstalter `testMaxWeeks`) und Parameter der Rennprognose (IF, CdA, Ironman-Faktor …) |
 
 Die Saisonphasen und ihre Wochenstunden stehen in `js/data.js` unter `season.phases` (siehe „Saisonplan“).

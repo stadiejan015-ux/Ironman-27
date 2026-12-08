@@ -159,13 +159,20 @@ test("Reise-Phasen: Flex-Optik; flex.until passt zum Ende der Reise; Regeln je P
   assert.deepEqual(SEASON.deload, { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 });
 });
 
-test("Fokuspunkte: Einstieg, Grundlage 1, Taper wie bisher; Wiedereinstieg mit 3–4× Schwimmen", () => {
+test("Fokuspunkte: Einstieg, Grundlage 1, Taper wie bisher; Wiedereinstieg mit 3–4× Schwimmen; der erste passt (Paket 8)", () => {
   const ps = fromData().phases, by = (k) => ps.find((p) => p.key === k);
   const base = Object.fromEntries(P.BASE.map((b) => [b.key, b.focus]));
-  assert.deepEqual(by("einstieg").focus, base.einstieg);
-  assert.deepEqual(by("base1").focus, base.base1);
+  // dieselben Punkte wie bisher, Paket 8 hat nur die Reihenfolge geändert (der erste steht im Kopf „Fokus aktuell“)
+  const same = (a, b, msg) => assert.deepEqual(a.slice().sort(), b.slice().sort(), msg);
+  same(by("einstieg").focus, base.einstieg, "Einstieg");
+  same(by("base1").focus, base.base1, "Grundlage 1");
   assert.deepEqual(by("taper").focus, base.taper);
-  assert.deepEqual(by("reentry").focus, P.REENTRY.focus.map((f) => (f === "3× Schwimmtechnik pro Woche" ? "3–4× Schwimmen, Technik" : f)));
+  same(by("reentry").focus, P.REENTRY.focus.map((f) => (f === "3× Schwimmtechnik pro Woche" ? "3–4× Schwimmen, Technik" : f)), "Wiedereinstieg");
+  assert.equal(by("einstieg").focus[0], "Lange Ausfahrten & Alpenpässe");
+  assert.equal(by("base1").focus[0], "Viel lockere Zone 2 auf Rad & Lauf");
+  assert.equal(by("reentry").focus[0], "Umfang Woche für Woche steigern");
+  // erster Punkt: nichts Erledigtes (✔) und nichts, was nur für die ersten Tage gilt (Rückflug)
+  ps.forEach((p) => assert.ok(!/✔|Rückflug/.test(p.focus[0]), `${p.short}: „${p.focus[0]}“ passt nicht in den Kopf`));
   ps.forEach((p) => assert.ok(p.focus.length > 0, `${p.short} ohne Fokus`));
   // keine Ländernamen (Repo ist öffentlich)
   const text = JSON.stringify(SEASON);

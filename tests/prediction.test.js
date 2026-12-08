@@ -129,4 +129,124 @@ test("Garmin-Gewicht hat Vorrang vor dem Strava-Profil", () => {
   assert.equal(p.inputs.weightKg, 73.9);
 });
 
+// ---------- Paket 8: FTP und CSS mit Datum, Hinweis zum Stand, Sub-12 ehrlich ----------
+const fs = require("fs");
+const path = require("path");
+const P = require("../js/prediction.js");
+const PL = require("../js/plan.js");
+const W = {};
+for (const f of ["data.js", "strava-data.js"]) new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))(W);
+const TR = W.TRAINING, SEASON = TR.season;
+const FTP_TESTS = TR.prediction.bike.ftpTests || [];
+const EXAMPLE = FTP_TESTS.concat({ date: "2027-01-27", ftp: 268, note: "Beispiel nur im Test" });   // nicht in data.js
+const ftpAt = (tests, date) => P.currentFtp({ tests, strava: 286, fallback: 250, date });
+const noteAt = (kind, current, date) => P.testNote({ kind, current, season: SEASON, date });
+
+test("Aktuelle FTP: neuestes Ergebnis bis heute, sonst Strava, sonst Fallback", () => {
+  assert.deepEqual(ftpAt(FTP_TESTS, "2027-01-20"), { ftp: 286, date: "2026-10-24", source: "Test", note: "Ramp-Test Zwift" });
+  assert.equal(ftpAt(EXAMPLE, "2027-01-26").ftp, 286);
+  assert.deepEqual(ftpAt(EXAMPLE, "2027-01-27"), { ftp: 268, date: "2027-01-27", source: "Test", note: "Beispiel nur im Test" });
+  assert.equal(ftpAt(EXAMPLE, "2027-02-02").ftp, 268);
+  assert.equal(ftpAt(EXAMPLE, new Date(2027, 0, 27, 9, 0)).ftp, 268, "Date in Ortszeit");
+  assert.deepEqual(ftpAt([], "2027-01-20"), { ftp: 286, date: null, source: "Strava", note: null });
+  assert.deepEqual(P.currentFtp({ tests: [], strava: null, fallback: 250, date: "2027-01-20" }), { ftp: 250, date: null, source: "Fallback", note: null });
+  assert.equal(ftpAt([{ date: "2026-08-01", ftp: 0 }, { ftp: 300 }], "2026-12-01").source, "Strava", "ohne Datum oder 0 W zählt nicht");
+});
+
+test("Beispiel 268 W am 27.01.: ab 27.01. Watt aus 268 W, am 20.01. weiter 286 W mit Hinweis „vor der Reise“", () => {
+  const z = (date) => ({ ftp: ftpAt(EXAMPLE, date).ftp });
+  assert.equal(PL.fill("{ss} W, Zone 2 {p2} W", z("2027-01-27")), "236–249 W, Zone 2 148–201 W");
+  assert.equal(PL.fill("{ss} W, Zone 2 {p2} W", z("2027-01-20")), "252–266 W, Zone 2 158–215 W");
+  assert.equal(noteAt("ftp", ftpAt(EXAMPLE, "2027-01-20"), "2027-01-20"),
+    "FTP 286 W vom 24.10., vor der Reise gemessen – Watt eher zu hoch, im Zweifel nach Puls. Neuer Test Mi 27.01.");
+  assert.equal(noteAt("ftp", ftpAt(EXAMPLE, "2027-01-27"), "2027-01-27"), null);
+  assert.equal(noteAt("ftp", ftpAt(EXAMPLE, "2027-02-02"), "2027-02-02"), null);
+  // ohne Ergebnis: am Testtag noch „vor der Reise … Neuer Test heute“, danach „noch nicht eingetragen“
+  assert.match(noteAt("ftp", ftpAt(FTP_TESTS, "2027-01-27"), "2027-01-27"), /vor der Reise gemessen.*Neuer Test heute\.$/);
+  assert.equal(noteAt("ftp", ftpAt(FTP_TESTS, "2027-02-02"), "2027-02-02"), "FTP-Test vom 27.01. noch nicht eingetragen – Wert Claude Code sagen");
+  // auf der Reise selbst (heute, 08.12.) schon „vor der Reise“
+  assert.match(noteAt("ftp", ftpAt(FTP_TESTS, "2026-12-08"), "2026-12-08"), /^FTP 286 W vom 24\.10\., vor der Reise gemessen/);
+  // vor der Reise: frisch, kein Hinweis
+  assert.equal(noteAt("ftp", ftpAt(FTP_TESTS, "2026-10-26"), "2026-10-26"), null);
+});
+
+test("Hinweis: über 8 Wochen alt, CSS geplant / nicht eingetragen / mit Tempo", () => {
+  const old = ftpAt([{ date: "2027-03-01", ftp: 270 }], "2027-04-27");
+  assert.equal(noteAt("ftp", old, "2027-04-26"), null);                    // genau 8 Wochen: noch gut
+  assert.equal(noteAt("ftp", old, "2027-04-27"), "FTP vom 01.03., über 8 Wochen alt – neuer Test sinnvoll");
+  // Reise (Mai) nach dem Test
+  assert.match(noteAt("ftp", ftpAt([{ date: "2027-03-01", ftp: 270 }], "2027-05-10"), "2027-05-10"), /^FTP 270 W vom 01\.03\., vor der Reise \(Mai\) gemessen – Watt eher zu hoch, im Zweifel nach Puls\.$/);
+  // FTP nur aus Strava (ohne Datum): nur der geplante Test
+  assert.equal(noteAt("ftp", ftpAt([], "2027-01-20"), "2027-01-20"), "FTP-Test geplant am Mi 27.01.");
+  // CSS ohne jeden Test
+  assert.equal(P.currentCss({ tests: [], date: "2027-01-20" }), null);
+  assert.equal(noteAt("css", null, "2027-01-20"), "CSS-Test geplant am Fr 29.01.");
+  assert.equal(noteAt("css", null, "2027-02-02"), "CSS-Test vom 29.01. noch nicht eingetragen – Zeiten Claude Code sagen");
+  // CSS-Test 29.01.: 400 m 7:05, 200 m 3:20 → CSS 1:52,5 /100 m
+  const tests = [{ date: "2027-01-29", t400: "7:05", t200: "3:20" }];
+  const css = P.currentCss({ tests, date: "2027-02-02" });
+  assert.deepEqual(css, { sec: 112.5, date: "2027-01-29", t400: 425, t200: 200 });
+  assert.equal(P.currentCss({ tests, date: "2027-01-28" }), null);
+  assert.equal(noteAt("css", css, "2027-02-02"), null);
+  assert.equal(PL.fill("{css}", { css: css.sec }), "im CSS-Tempo (1:53 /100 m)");
+  const preTrip = P.currentCss({ tests: [{ date: "2026-10-20", t400: "7:20", t200: "3:30" }], date: "2027-01-20" });
+  assert.equal(noteAt("css", preTrip, "2027-01-20"), "CSS 1:55 /100 m vom 20.10., vor der Reise gemessen – Tempo eher zu schnell, im Zweifel nach Gefühl. Neuer Test Fr 29.01.");
+});
+
+test("Kurzform für die FTP-Kachel und Zustand: missing, travel, old, planned, ok", () => {
+  const st = (current, date, kind = "ftp") => P.testState({ kind, current, season: SEASON, date });
+  const pick = (x) => [x.state, x.short];
+  assert.deepEqual(pick(st(ftpAt(FTP_TESTS, "2027-01-20"), "2027-01-20")), ["travel", "vom 24.10., vor der Reise"]);
+  assert.deepEqual(pick(st(ftpAt(FTP_TESTS, "2027-02-02"), "2027-02-02")), ["missing", "Test vom 27.01. fehlt"]);
+  assert.deepEqual(pick(st(ftpAt(EXAMPLE, "2027-02-02"), "2027-02-02")), ["ok", "Test vom 27.01."]);
+  assert.deepEqual(pick(st(ftpAt([{ date: "2027-03-01", ftp: 270 }], "2027-04-27"), "2027-04-27")), ["old", "vom 01.03., über 8 Wochen alt"]);
+  assert.deepEqual(pick(st(ftpAt([], "2027-01-20"), "2027-01-20")), ["planned", "Test geplant Mi 27.01."]);
+  assert.deepEqual(pick(st(ftpAt([], "2027-07-01"), "2027-07-01")), ["missing", "Test vom 27.01. fehlt"]);
+  assert.deepEqual(pick(P.testState({ kind: "ftp", current: ftpAt([], "2027-07-01"), season: { phases: [], tests: [] }, date: "2027-07-01" })), ["ok", "aus Strava"]);
+  assert.equal(st(ftpAt(EXAMPLE, "2027-02-02"), "2027-02-02").text, null);
+  assert.deepEqual(pick(st(null, "2027-01-20", "css")), ["planned", "Test geplant Fr 29.01."]);
+  // Wochen aus der Einstellung (prediction.testMaxWeeks)
+  assert.equal(P.testNote({ kind: "ftp", current: ftpAt([{ date: "2027-03-01", ftp: 270 }], "2027-04-20"), season: SEASON, date: "2027-04-20", maxWeeks: 6 }),
+    "FTP vom 01.03., über 6 Wochen alt – neuer Test sinnvoll");
+  assert.equal(TR.prediction.testMaxWeeks, 8);
+});
+
+test("Prognose rechnet mit derselben FTP wie die Seite; Testdatum unter „Wie berechnet?“, Vertrauen Rad", () => {
+  const cfg = (tests) => ({ ...config, bike: { ...config.bike, ftpTests: tests } });
+  const at = (asOf, tests) => predictRace({ ...data, asOf }, cfg(tests));
+  const p = at("2026-11-03", [{ date: "2026-10-01", ftp: 300, note: "Ramp-Test Zwift" }]);
+  assert.equal(p.inputs.ftp, 300); assert.equal(p.inputs.ftpSource, "Test"); assert.equal(p.inputs.ftpDate, "2026-10-01");
+  assert.match(p.bike.inputs[0], /^FTP 300 W \(Ramp-Test Zwift vom 01\.10\.2026\) × 0,70/);
+  assert.equal(p.bike.confidence, "mittel");                                  // 33 Tage alt
+  assert.equal(at("2026-11-26", [{ date: "2026-10-01", ftp: 300 }]).bike.confidence, "mittel");   // genau 8 Wochen
+  assert.equal(at("2026-11-27", [{ date: "2026-10-01", ftp: 300 }]).bike.confidence, "niedrig");  // älter als 8 Wochen
+  assert.equal(at("2026-09-30", [{ date: "2026-10-01", ftp: 300 }]).inputs.ftp, 286, "Test liegt nach asOf → Strava");
+  assert.match(at("2026-09-30", []).bike.inputs[0], /^FTP 286 W \(Strava\) × /);
+  // data.js + strava-data.js wie im Browser und in scripts/save_prediction.js (asOf = snapshotDate)
+  const asOf = W.STRAVA.snapshotDate;
+  const real = predictRace({ strava: W.STRAVA, garmin: { days: [] }, asOf }, TR.prediction);
+  assert.equal(real.inputs.ftp, P.currentFtp({ tests: FTP_TESTS, strava: W.STRAVA.zones.ftp, fallback: TR.prediction.fallback.ftp, date: asOf }).ftp);
+  assert.equal(real.inputs.ftp, 286);
+  // Tipp ohne CSS-Test: nichts mehr selbst in js/data.js eintragen
+  const tip = predictRace(data, config).swim.inputs.join(" ");
+  assert.doesNotMatch(tip, /js\/data\.js/); assert.match(tip, /Claude Code/);
+});
+
+test("Sub-12 ehrlich: Haken nur, wenn die ganze Spanne unter 12 h liegt", () => {
+  const h = (s) => P.subState({ ...s, target: 12 * 3600 });
+  const t = (hh, mm) => hh * 3600 + mm * 60;
+  const maybe = h({ realistic: t(11, 58), optimistic: t(11, 1), conservative: t(12, 35) });
+  assert.equal(maybe.state, "maybe"); assert.doesNotMatch(maybe.text, /✓/);
+  assert.equal(maybe.text, "Sub-12 möglich, nicht sicher (bis 12:35)");
+  const sure = h({ realistic: t(11, 40), optimistic: t(11, 10), conservative: t(11, 55) });
+  assert.equal(sure.state, "sure"); assert.equal(sure.text, "✓ Sub-12, 20 min Puffer");
+  assert.equal(h({ realistic: t(11, 59) + 30, optimistic: t(11, 30), conservative: t(11, 59) + 50 }).text, "✓ Sub-12");
+  const no = h({ realistic: t(12, 10), optimistic: t(11, 30), conservative: t(12, 50) });
+  assert.equal(no.state, "no"); assert.equal(no.text, "noch 10 min bis Sub-12");
+  assert.deepEqual([maybe.cls, sure.cls, no.cls], ["neutral", "good", "warn"]);
+  // predictRace liefert den Zustand mit
+  const p = predictRace(data, config);
+  assert.deepEqual(p.sub, P.subState({ ...p.total, target: p.subTarget }));
+});
+
 console.log(`\n${n} Tests bestanden.`);

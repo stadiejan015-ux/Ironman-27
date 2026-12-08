@@ -21,16 +21,17 @@ window.TRAINING = {
   // Einheiten), arrivalDays (so viele Tage nur „Locker ankommen“), noGym, noBike. travel: true = Reise (Optik
   // wie Flex auf der Zeitleiste). Namen ohne Länder – das Repo ist öffentlich. Stimmt etwas nicht, zeigt der
   // Tab Plan eine Warnung. Den Tagesvorschlag rechnet js/plan.js aus week (unten) und diesen Angaben.
+  // focus: Der erste Punkt steht im Kopf („Fokus aktuell“), alle im Tab Plan – den passendsten Punkt nach vorn.
   season: {
     phases: [
       { from: "2026-06-27", to: "2026-09-06", key: "einstieg", name: "Einstieg & Sommer", short: "Einstieg", hours: "6–10 h",
-        focus: ["Anmeldung Ironman Frankfurt ✔", "Lange Ausfahrten & Alpenpässe", "Krafttraining etablieren", "Laufbasis aufbauen"] },
+        focus: ["Lange Ausfahrten & Alpenpässe", "Anmeldung Ironman Frankfurt ✔", "Krafttraining etablieren", "Laufbasis aufbauen"] },
       { from: "2026-09-07", to: "2026-10-26", key: "base1", name: "Grundlage 1", hours: "8–11 h",
-        focus: ["Schwimmtechnik (3×/Woche, Drills, Wasserlage)", "Viel lockere Zone 2 auf Rad & Lauf", "2–3× Krafttraining (Beine, Rumpf)", "FTP- und Laufbasis stabilisieren"] },
+        focus: ["Viel lockere Zone 2 auf Rad & Lauf", "Schwimmtechnik (3×/Woche, Drills, Wasserlage)", "2–3× Krafttraining (Beine, Rumpf)", "FTP- und Laufbasis stabilisieren"] },
       { from: "2026-10-27", to: "2027-01-11", key: "travel", name: "Reise", hours: "frei", travel: true,
         focus: ["Gym nach Lust", "Ausdauer, wenn es passt", "Kein Soll"] },
       { from: "2027-01-12", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", ramp: "up", rules: { noHard: true, arrivalDays: 3 },
-        focus: ["Nach dem Rückflug die ersten 2–3 Tage nur locker", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren", "Umfang Woche für Woche steigern"] },
+        focus: ["Umfang Woche für Woche steigern", "Nach dem Rückflug die ersten 2–3 Tage nur locker", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren"] },
       { from: "2027-01-25", to: "2027-02-19", key: "base", name: "Grundlage", hours: "12–15 h", ramp: "up",
         focus: ["Viel Zone 2 auf Rad (Zwift) und Lauf", "4× Schwimmen", "2–3× Kraft, davon 2 Leg Days", "FTP-Test in der ersten Woche", "Langlauf ersetzt gern eine lockere Einheit"] },
       { from: "2027-02-20", to: "2027-02-28", key: "camp", name: "Trainingslager", hours: "15–18 h", rules: { noGym: true },
@@ -60,14 +61,15 @@ window.TRAINING = {
     // max = Obergrenze, wenn die Woche hochskaliert wird. type: easy = locker, hard = intensiv, strength = Kraft
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
     // mindestens 20 min. easy = Titel, wenn die Einheit locker statt intensiv sein soll; when = Tageszeit.
-    // Platzhalter: {ss} Sweet-Spot-Watt, {p2} Watt Zone 2, {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2.
+    // Platzhalter: {ss} Sweet-Spot-Watt und {p2} Watt Zone 2 (beide aus der aktuellen FTP, siehe prediction.bike.ftpTests),
+    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2.
     week: [
       { day: "Mo", note: "Puffertag – bei schlechter HRV Lauf 30 min, Leg Day nur Hauptübungen.", sessions: [
         { sport: "run", title: "Lauf locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2})." },
         { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
       ] },
       { day: "Di", sessions: [
-        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m zügig (20 s Pause), 200 m locker." },
+        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m {css} (20 s Pause), 200 m locker." },
         { sport: "bike", title: "Rad Zone 2", min: 105, max: 180, type: "easy", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." },
       ] },
       { day: "Mi", sessions: [
@@ -101,6 +103,18 @@ window.TRAINING = {
       { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25 },
       { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals" },
     ],
+    // Leistungstests: Am Testtag ersetzt der Test die erste Einheit derselben Sportart (sport), mit fester Dauer
+    // (min, zählt ins Soll). Eine andere harte Einheit an dem Tag wird locker; Termine gehen vor. Bei schlechter
+    // Bereitschaft wird der Test locker („Test an einem frischen Tag nachholen“). Liegt ein Testtag auf einem
+    // Termin, in einer Phase ohne harte Einheiten (noHard) oder an einem Tag ohne diese Sportart, zeigt der Tab Plan
+    // eine Warnung. Die Ergebnisse stehen unten bei prediction (bike.ftpTests, swim.cssTests); Claude trägt sie ein.
+    // Mittwoch statt Dienstag: Montag ist Leg Day (48 h Pause wie flex.legDayHours).
+    tests: [
+      { kind: "ftp", date: "2027-01-27", sport: "bike", title: "FTP-Test", min: 60,
+        detail: "Ramp-Test auf Zwift wie am 24.10. (gleiche Rolle, gleiche Powerquelle): 20 min einfahren, Test bis zum Abbruch, ausrollen. Danach Claude Code den Wert sagen, z. B. „FTP-Test 27.01.: 268 W“." },
+      { kind: "css", date: "2027-01-29", sport: "swim", title: "CSS-Test", min: 45,
+        detail: "10 min einschwimmen, 400 m Kraul so schnell wie gleichmäßig möglich, 5 min locker, 200 m Kraul voll, ausschwimmen – beide Zeiten merken. Danach Claude Code die Zeiten sagen, z. B. „CSS-Test 29.01.: 400 m 7:05, 200 m 3:20“. Gehen 400 m Kraul am Stück noch nicht: Test 2–3 Wochen später." },
+    ],
   },
 
   // Bereitschaft (Tagesvorschlag): loadRatioThrottle false = ein hohes Garmin-Belastungsverhältnis (über 1,5)
@@ -114,7 +128,6 @@ window.TRAINING = {
     from: "2026-10-27",
     until: "2027-01-11",        // Landung am 12.01. um 7 Uhr
     label: "Reise",
-    focus: "Gym-Block, Ausdauer zur Erhaltung",   // ersetzt im Header den Strava-Fokus, solange die Reise läuft
     ignoreVirtualRides: true,   // Zwift-Fahrten in der Reisezeit nicht werten (fährt jemand anderes über den Account); nur mit „Zwift“ im Namen
     // Wochen-Minimum pro Woche (Mo–So), z. B. { gym: 4, endurance: 2, enduranceMinMinutes: 20, swim: 0 }.
     // null = kein Minimum: keine Ringe, keine Häkchen, kein Soll.
@@ -153,8 +166,8 @@ window.TRAINING = {
 
   // Warnung bei veralteten Daten (Banner oben): Alter in Stunden, ab dem gelb bzw. rot gewarnt wird
   freshness: {
-    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft mittags und abends
-    garminWarnH: 8, garminBadH: 24,    // Garmin-Update stündlich geplant
+    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft zweimal am Tag
+    garminWarnH: 10, garminBadH: 24,   // Garmin: GitHub startet nur 1–4 der stündlichen Läufe, dazu einer nach jedem Strava-Update
     fallbackWarnDays: 2,               // alte Strava-Daten ohne Uhrzeit: erst ab 2 Tagen warnen
     watchDays: 2,                      // letzter Garmin-Tageswert älter als gestern → „Uhr nicht synchronisiert“
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
@@ -280,11 +293,15 @@ window.TRAINING = {
 
   // Rennprognose „Wenn heute Renntag wäre“ (js/prediction.js).
   // Spannen: [optimistisch, konservativ].
+  // Testergebnisse mit Datum (Testtage: season.tests): Es gilt das neueste Ergebnis bis heute. Die ganze Seite
+  // (Watt im Plan, FTP-Kachel, Prognose) und scripts/save_prediction.js rechnen damit. Ohne FTP-Test gilt die FTP
+  // aus Strava, ohne CSS-Test „zügig, gleichmäßig“ und in der Prognose die Trainings-Pace.
+  // Ist ein Wert älter als testMaxWeeks Wochen (oder vor einer Reise gemessen), steht ein Hinweis dabei.
   prediction: {
+    testMaxWeeks: 8,
     swim: {
       distanceKm: 3.8,
-      // CSS-Tests eintragen, sobald gemacht – dann wird statt der Trainings-Pace damit gerechnet:
-      // { date: "2026-11-20", t400: "7:20", t200: "3:30" }
+      // CSS-Tests (Claude trägt sie ein, wenn du die Zeiten nennst), z. B. { date: "2027-01-29", t400: "7:05", t200: "3:20" }
       cssTests: [],
       cssOffset: 8, cssOffsetRange: [5, 12],    // s/100 m auf die CSS
       wetsuitBonus: -4,                         // s/100 m mit Neo
@@ -298,6 +315,10 @@ window.TRAINING = {
       crr: 0.0045, rho: 1.18, eta: 0.97, bikeMassKg: 11,
       climbPowerFactor: 1.08, descentPowerFactor: 0.85, maxDescentKmh: 60,
       overheadFactor: 1.02,                     // Kurven & Verpflegung: +2 % Zeit
+      // FTP-Tests (Claude trägt sie ein, wenn du den Wert nennst), z. B. { date: "2027-01-27", ftp: 268, note: "Ramp-Test Zwift" }
+      ftpTests: [
+        { date: "2026-10-24", ftp: 286, note: "Ramp-Test Zwift" },
+      ],
       note: "FTP stammt aus einem Ramp-Test auf Zwift; die Watt auf dem Orbea (ohne Powermeter) sind geschätzt.",
     },
     run: {

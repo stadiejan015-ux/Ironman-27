@@ -4,12 +4,25 @@
  * predictRace(data, config) ist eine reine Funktion (kein DOM, kein Date.now()):
  *   data   = { strava: window.STRAVA, garmin: window.GARMIN, asOf: "YYYY-MM-DD" }
  *   config = window.TRAINING.prediction (siehe js/data.js)
- * Läuft im Browser (window.predictRace) und in Node (require("./js/prediction.js")).
+ *   → { …, inputs: { ftp, ftpSource, ftpDate, … }, sub: subState(…) }
+ * Testwerte mit Datum (dieselben Funktionen nutzt die Seite für Watt, FTP-Kachel und Hinweise):
+ *   currentFtp({ tests, strava, fallback, date }) → { ftp, date, source: "Test"|"Strava"|"Fallback", note }
+ *     neuestes Ergebnis aus prediction.bike.ftpTests bis date (einschließlich), sonst Strava, sonst Fallback
+ *   currentCss({ tests, date }) → { sec, date, t400, t200 } (Sekunden, CSS pro 100 m) oder null
+ *   testState({ kind: "ftp"|"css", current, season, date, maxWeeks }) → { state, text, short }
+ *     state: "missing" (Testtag vorbei, nichts eingetragen), "travel" (Reise-Phase zwischen Test und heute),
+ *     "old" (älter als maxWeeks Wochen), "planned" (kein Wert mit Datum, Test geplant), "ok"
+ *     text = Hinweis (null bei „ok“), short = Kurzform für die FTP-Kachel
+ *   testNote(…) → nur der Hinweis (testState(…).text)
+ *   subState({ realistic, conservative, target }) → { state: "sure"|"maybe"|"no", text, cls }
+ *     sicher nur, wenn die ganze Spanne unter dem Ziel liegt
+ * date: "YYYY-MM-DD" oder Date (Ortszeit).
+ * Läuft im Browser (window.predictRace, window.Prediction) und in Node (require("./js/prediction.js")).
  */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  else Object.assign(root, api);
+  else { Object.assign(root, api); root.Prediction = api; }
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
@@ -28,10 +41,75 @@
   const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
   const isoMinusDays = (iso, n) => new Date(utc(iso) - n * DAY).toISOString().slice(0, 10);
   const deDate = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split("-"); return `${d}.${m}.${y}`; };
+  const hm = (s) => { const m = Math.round(s / 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
   function quantile(sorted, q) {
     if (!sorted.length) return null;
     const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
     return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+
+  /* ---------- Testwerte mit Datum: FTP und CSS ---------- */
+  const pad2 = (x) => String(x).padStart(2, "0");
+  const isoDay = (d) => (d instanceof Date ? `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` : String(d || "").slice(0, 10));
+  const validIso = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || "")) && !Number.isNaN(utc(x));
+  const ddmm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+  const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const wdDdmm = (iso) => `${WD[new Date(utc(iso)).getUTCDay()]} ${ddmm(iso)}`;
+
+  function currentFtp({ tests, strava, fallback, date } = {}) {
+    const day = isoDay(date);
+    const t = (tests || []).filter((x) => x && validIso(x.date) && Number(x.ftp) > 0 && (!validIso(day) || x.date <= day))
+      .sort((a, b) => a.date.localeCompare(b.date)).pop();
+    if (t) return { ftp: Number(t.ftp), date: t.date, source: "Test", note: t.note || null };
+    if (Number(strava) > 0) return { ftp: Number(strava), date: null, source: "Strava", note: null };
+    return { ftp: fallback, date: null, source: "Fallback", note: null };
+  }
+
+  function currentCss({ tests, date } = {}) {
+    const day = isoDay(date);
+    const ok = (tests || []).map((x) => {
+      if (!x || !x.t400 || !x.t200) return null;
+      const t400 = toSec(x.t400), t200 = toSec(x.t200), sec = (t400 - t200) / 2;
+      const d = validIso(x.date) ? String(x.date).slice(0, 10) : null;
+      if (!(sec > 0) || (d && validIso(day) && d > day)) return null;
+      return { sec, date: d, t400, t200 };
+    }).filter(Boolean).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));   // ohne Datum = ältester
+    return ok.length ? ok[ok.length - 1] : null;
+  }
+
+  function testState({ kind, current, season, date, maxWeeks = 8 } = {}) {
+    const day = isoDay(date), css = kind === "css", name = css ? "CSS" : "FTP";
+    const weeks = Number(maxWeeks) > 0 ? Number(maxWeeks) : 8;
+    const planned = ((season && season.tests) || []).filter((t) => t && t.kind === kind && validIso(t.date)).map((t) => t.date).sort();
+    const valDate = current && validIso(current.date) ? current.date : null;
+    const ok = (short) => ({ state: "ok", text: null, short });
+    if (!validIso(day)) return ok(null);
+    // Testtag vorbei, aber kein Ergebnis von diesem Tag oder später
+    const missed = planned.filter((d) => d < day && !(valDate && valDate >= d)).pop();
+    if (missed) return { state: "missing", text: `${name}-Test vom ${ddmm(missed)} noch nicht eingetragen – ${css ? "Zeiten" : "Wert"} Claude Code sagen`, short: `Test vom ${ddmm(missed)} fehlt` };
+    const next = planned.find((d) => d >= day);
+    const nextText = next ? (next === day ? " Neuer Test heute." : ` Neuer Test ${wdDdmm(next)}`) : "";
+    if (valDate) {
+      const value = css ? `CSS ${mmss(current.sec)} /100 m` : `FTP ${current.ftp} W`;
+      // Reise-Phase, die nach dem Test begonnen hat (bis heute)
+      const trip = ((season && season.phases) || []).filter((p) => p && p.travel && validIso(p.from) && p.from > valDate && p.from <= day).pop();
+      if (trip) return { state: "travel", short: `vom ${ddmm(valDate)}, vor der ${trip.name}`,
+        text: `${value} vom ${ddmm(valDate)}, vor der ${trip.name} gemessen – ${css ? "Tempo eher zu schnell, im Zweifel nach Gefühl" : "Watt eher zu hoch, im Zweifel nach Puls"}.${nextText}` };
+      if (daysBetween(valDate, day) > weeks * 7) return { state: "old", short: `vom ${ddmm(valDate)}, über ${weeks} Wochen alt`,
+        text: `${name} vom ${ddmm(valDate)}, über ${weeks} Wochen alt – neuer Test sinnvoll` };
+      return ok(`Test vom ${ddmm(valDate)}`);
+    }
+    if (next) return { state: "planned", text: `${name}-Test geplant am ${wdDdmm(next)}`, short: `Test geplant ${wdDdmm(next)}` };
+    return ok(current && current.source ? `aus ${current.source}` : null);
+  }
+  const testNote = (o) => testState(o).text;
+
+  function subState({ realistic, conservative, target }) {
+    const h = Math.floor(target / 3600), m = Math.round((target % 3600) / 60);
+    const label = `Sub-${h}${m ? `:${pad2(m)}` : ""}`, gap = realistic - target;
+    if (conservative <= target) return { state: "sure", cls: "good", text: `✓ ${label}${gap < -60 ? `, ${Math.floor(-gap / 60)} min Puffer` : ""}` };
+    if (realistic <= target) return { state: "maybe", cls: "neutral", text: `${label} möglich, nicht sicher (bis ${hm(conservative)})` };
+    return { state: "no", cls: "warn", text: `noch ${Math.ceil(gap / 60)} min bis ${label}` };
   }
 
   /* ---------- Eingaben aus den Rohdaten ---------- */
@@ -41,8 +119,11 @@
     const warnings = [];
     const acts = (strava.activities || []).map(([date, sport, name, km, sec]) => ({ date, sport, name, km, sec }));
 
-    let ftp = strava.zones && strava.zones.ftp, ftpSource = "Strava";
-    if (!ftp) { ftp = fb.ftp; ftpSource = "Fallback"; warnings.push("FTP fehlt in den Strava-Daten – Fallback aus der Konfiguration."); }
+    // FTP wie auf der Seite: neuester Test bis asOf, sonst Strava, sonst Fallback
+    const fv = currentFtp({ tests: (cfg.bike || {}).ftpTests, strava: strava.zones && strava.zones.ftp, fallback: fb.ftp, date: asOf });
+    const ftp = fv.ftp, ftpSource = fv.source, ftpDate = fv.date, ftpNote = fv.note;
+    if (ftpSource === "Fallback") warnings.push("FTP fehlt in den Strava-Daten – Fallback aus der Konfiguration.");
+    const maxAgeDays = (Number(cfg.testMaxWeeks) > 0 ? Number(cfg.testMaxWeeks) : 8) * 7;
 
     let weightKg = null, weightSource = null;
     const gw = (garmin.days || []).filter((d) => d.weight != null).sort((a, b) => a.date.localeCompare(b.date)).pop();
@@ -58,7 +139,7 @@
     }
 
     return {
-      asOf, ftp, ftpSource, weightKg, weightSource, runBests, warnings,
+      asOf, ftp, ftpSource, ftpDate, ftpNote, maxAgeDays, weightKg, weightSource, runBests, warnings,
       fallbackSwimPace: fb.swimPace100 || 140,
       swims: acts.filter((a) => a.sport === "Swim" && a.km > 0 && a.sec > 0),
       runs: acts.filter((a) => a.sport === "Run" || a.sport === "TrailRun"),
@@ -70,13 +151,11 @@
     const meters = c.distanceKm * 1000;
     const distFactor = c.openWaterFactor;
     const raceTime = (pace100) => (pace100 + c.wetsuitBonus) * (meters / 100) * distFactor;
-    const tests = (c.cssTests || []).filter((t) => t && t.t400 && t.t200).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const cur = currentCss({ tests: c.cssTests, date: inp.asOf });
     const common = [`Neo ${c.wetsuitBonus < 0 ? "−" + Math.abs(c.wetsuitBonus) : "+" + c.wetsuitBonus} s/100 m`, `Freiwasser & Navigation +${nf((distFactor - 1) * 100)} % Strecke (${nf(meters * distFactor)} m)`];
 
-    if (tests.length) {
-      const t = tests[tests.length - 1];
-      const t400 = toSec(t.t400), t200 = toSec(t.t200);
-      const css = (t400 - t200) / 2;
+    if (cur) {
+      const t = cur, t400 = cur.t400, t200 = cur.t200, css = cur.sec;
       const age = t.date ? daysBetween(t.date, inp.asOf) : null;
       const [offOpt, offCons] = c.cssOffsetRange;
       return {
@@ -84,6 +163,7 @@
         realistic: raceTime(css + c.cssOffset), optimistic: raceTime(css + offOpt), conservative: raceTime(css + offCons),
         pace100: css + c.cssOffset + c.wetsuitBonus,
         confidence: age != null && age <= 42 ? "hoch" : "mittel",
+        test: cur,
         inputs: [
           `CSS-Test${t.date ? ` vom ${deDate(t.date)}` : ""}: 400 m ${mmss(t400)}, 200 m ${mmss(t200)} → CSS (${mmss(t400)} − ${mmss(t200)}) / 2 = ${mmss(css)} /100 m`,
           `Renn-Pace = CSS + ${c.cssOffset} s (Spanne +${offOpt} bis +${offCons} s)`,
@@ -112,7 +192,7 @@
           : `Keine Schwimmeinheiten ≥ ${nf(c.fallbackMinMeters)} m – Fallback ${mmss(med)} /100 m`,
         paces.length > 1 ? `Spanne aus 25.–75. Perzentil: ${mmss(fast)} bis ${mmss(slow)} /100 m` : "Keine Spanne (zu wenige Einheiten)",
         ...common,
-        "Tipp: CSS-Test (400 m + 200 m) in js/data.js eintragen für eine genauere Prognose",
+        "Genauer mit einem CSS-Test (400 m + 200 m): die beiden Zeiten danach Claude Code sagen",
       ],
     };
   }
@@ -162,10 +242,11 @@
     return {
       realistic: real.sec, optimistic: opt.sec, conservative: cons.sec,
       kmh: real.kmh, powerW: real.power, segments: real.segs,
-      confidence: inp.ftpSource === "Fallback" ? "niedrig" : "mittel",
+      // niedrig: FTP nur aus dem Fallback oder älter als testMaxWeeks Wochen
+      confidence: inp.ftpSource === "Fallback" || (inp.ftpDate && daysBetween(inp.ftpDate, inp.asOf) > inp.maxAgeDays) ? "niedrig" : "mittel",
       note: c.note,
       inputs: [
-        `FTP ${inp.ftp} W × ${nf(c.intensity, 2)} = ${nf(real.power)} W (Spanne IF ${nf(c.intensityRange[1], 2)}–${nf(c.intensityRange[0], 2)})`,
+        `FTP ${inp.ftp} W (${inp.ftpSource === "Test" ? `${inp.ftpNote || "Test"} vom ${deDate(inp.ftpDate)}` : inp.ftpSource}) × ${nf(c.intensity, 2)} = ${nf(real.power)} W (Spanne IF ${nf(c.intensityRange[1], 2)}–${nf(c.intensityRange[0], 2)})`,
         `CdA ${nf(c.cda, 2)} (Spanne ${nf(c.cdaRange[0], 2)}–${nf(c.cdaRange[1], 2)}), Crr ${nf(c.crr, 4)}, ρ ${nf(c.rho, 2)}, η ${nf(c.eta, 2)}`,
         `Systemmasse ${nf(inp.weightKg, 1)} kg (${inp.weightSource}) + ${c.bikeMassKg} kg = ${nf(mass, 1)} kg`,
         `${nf(c.elevationM)} Hm: ${nf(seg("bergauf").km, 0)} km bergauf (${nf(c.climbGrade * 100, 1)} %, ${nf(seg("bergauf").power)} W → ${nf(seg("bergauf").kmh, 1)} km/h)`,
@@ -233,12 +314,12 @@
     const sub = toSec(cfg.subTarget || "12:00:00");
     return {
       asOf: inp.asOf,
-      inputs: { ftp: inp.ftp, ftpSource: inp.ftpSource, weightKg: inp.weightKg, weightSource: inp.weightSource, runBests: inp.runBests },
+      inputs: { ftp: inp.ftp, ftpSource: inp.ftpSource, ftpDate: inp.ftpDate, weightKg: inp.weightKg, weightSource: inp.weightSource, runBests: inp.runBests },
       swim, t1, bike, t2, run, total,
-      subTarget: sub, subGap: total.realistic - sub,
+      subTarget: sub, subGap: total.realistic - sub, sub: subState({ ...total, target: sub }),
       warnings: inp.warnings,
     };
   }
 
-  return { predictRace, solveSpeed, riegel, bikeTime, quantile };
+  return { predictRace, solveSpeed, riegel, bikeTime, quantile, currentFtp, currentCss, testState, testNote, subState };
 });

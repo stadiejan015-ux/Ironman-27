@@ -39,8 +39,12 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   kein Wochen-Minimum. Die Wochenvorlage steht in `season.week` (Mo–So, `min` = Minuten in einer vollen Woche),
   Erholungswochen in `season.deload`, Regeln je Phase in `ramp`/`rules`; den Tagesvorschlag rechnet `js/plan.js`.
   Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten), ein Soll gibt es
-  erst ab `season.weekFrom`. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`; Gesamt-Soll = Summe
+  erst ab `season.weekFrom`. Testtage stehen in `season.tests` (FTP Mi 27.01., CSS Fr 29.01.), die Ergebnisse mit Datum
+  in `prediction.bike.ftpTests` und `prediction.swim.cssTests`. Es gilt das neueste bis heute (`Prediction.currentFtp`,
+  `currentCss`); `js/app.js` setzt `D.zones.ftp` beim Start, `scripts/save_prediction.js` rechnet mit derselben Zahl. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`; Gesamt-Soll = Summe
   der Zeilen (Schwimmen, Rad, Laufen, Kraft, Wettkampf), „Locker ankommen“ und Ruhetage zählen nicht.
+- Zahlen in Texten (Häufigkeiten, Stunden, Monate) kommen aus `js/data.js`, nie fest in `js/app.js`: `Plan.weekCounts`
+  (z. B. „4× Schwimmen“, „diese Woche 8,5 h Ausdauer“) und der erste `focus`-Punkt der Phase („Fokus aktuell“).
 - „Jetzt“ kommt nur aus `js/clock.js` (in `js/app.js` `nowDate()`), nie `new Date()` ohne Argument. Mit
   `?heute=JJJJ-MM-TT` zeigt die Seite einen anderen Tag (Testansicht, 09:00 Uhr, ohne Garmin-Bereitschaft, Ist nur bis
   zu diesem Tag). Nur das Alter der Daten (Datenstand) rechnet mit der echten Zeit (`realNow()`).
@@ -60,16 +64,22 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 - **Automatisch erzeugt, nie von Hand ändern:** `js/strava-data.js`, `js/garmin-data.js`, `data/*.json`.
 - `scripts/`: Strava-Update (`UPDATE.md`, `update_strava.py`, `process_streams.js`), Garmin-Update
   (`update_garmin.py`, `garmin_tokens.sh`), Prognose-Verlauf (`save_prediction.js`).
-- `.github/workflows/garmin.yml`: holt Garmin-Daten und pusht direkt auf `main`.
+- `.github/workflows/garmin.yml`: holt Garmin-Daten und pusht direkt auf `main`. Auslöser: Zeitplan (stündlich, GitHub
+  startet nur 1–4 am Tag), Push auf `main`, der `js/strava-data.js` ändert (also nach jedem Strava-Update), von Hand.
 
 ## Daten-Updates
 
 - **Strava:** geplante Claude-Aufgabe, zweimal täglich, genau nach `scripts/UPDATE.md`. Sie committet nur
   `js/strava-data.js`, `data/z2-metrics.json` und `data/prediction-history.json` direkt auf `main`.
-- **Garmin:** GitHub Action. Die Anmeldung liegt nur verschlüsselt im Zwischenspeicher. In Garmin gelöschte Einheiten
-  verschwinden im neu abgefragten Zeitraum (mehr als 5 auf einmal: nur WARNUNG, nichts gelöscht).
+- **Garmin:** GitHub Action, läuft auch nach jedem Strava-Update. Die Anmeldung liegt nur verschlüsselt im
+  Zwischenspeicher. In Garmin gelöschte Einheiten verschwinden im neu abgefragten Zeitraum (mehr als 5 auf einmal: nur
+  WARNUNG, nichts gelöscht).
+- **Garmin-Werte von gestern passen den Plan nie an.** Nur ein Garmin-Tag mit heutigem Datum und Schlaf oder
+  Bereitschaft zählt (`Freshness.garminToday`, in `js/app.js` `planLevel`). Sonst bleibt der Wert sichtbar, als
+  „gestern“ markiert, mit dem Link „Garmin jetzt holen“.
 - Nennt der Besitzer neue Testwerte (z. B. Schwimmtest, FTP, Körpergewicht) oder Termine, trägt Claude sie in
-  `js/data.js` ein.
+  `js/data.js` ein. FTP- und CSS-Tests immer mit Datum in `prediction.bike.ftpTests` bzw. `prediction.swim.cssTests`
+  (Format: README „Leistungstests“), nie aus Aktivitätstiteln lesen.
 
 ## Prüfen
 

@@ -1,13 +1,13 @@
 # Roadmap: vom Dashboard zum Trainings-Cockpit
 
-Stand: 08.12.2026 (Pakete 1–7 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
+Stand: 08.12.2026 (Pakete 1–8 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
 
 Die App soll drei Dinge können: alle Daten aus Strava und Garmin im Überblick zeigen, deinen Trainingsstand
 ehrlich einordnen und eine realistische Zielzeit nennen. Ohne KI-Coach und ohne laufende Kosten.
 
 ## Reihenfolge bis 12.01.2027 (Landung)
 
-Diese sieben Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle sieben sind fertig.
+Diese acht Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle acht sind fertig.
 
 - [x] **1 · Saison als feste Liste:** Phasen stehen in `js/data.js` (`season.phases`), „Reise“ bis 11.01. ohne
   Wochen-Minimum, ab 12.01. zeigen Heute und Plan die richtige Phase mit Stundenziel.
@@ -43,6 +43,13 @@ Diese sieben Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request
   8 Wochen) + Zuschlag, wenn das Gewicht sinkt. Antippen zeigt die Aufschlüsselung. Das Garmin-Update speichert
   dafür kcal je Tag und je Einheit. In Garmin gelöschte Einheiten verschwinden im neu abgefragten Zeitraum (mehr als
   5 auf einmal: nur Warnung).
+- [x] **8 · Leistungstests im Plan, Garmin morgens frisch, Texte aus der Saison:** FTP-Test Mi 27.01. und CSS-Test
+  Fr 29.01. stehen als echte Einheiten im Plan (`season.tests`), die Ergebnisse mit Datum in `prediction.bike.ftpTests`
+  und `prediction.swim.cssTests`. Watt (`{ss}`, `{p2}`) und CSS-Tempo (`{css}`) kommen aus dem neuesten Ergebnis,
+  dazu ein Hinweis, wenn der Wert vor der Reise gemessen, über 8 Wochen alt oder noch nicht eingetragen ist.
+  Garmin-Werte von gestern passen den Plan nie an (Markierung „gestern“, Link „Garmin jetzt holen“), Garmin läuft
+  zusätzlich nach jedem Strava-Update. Häufigkeiten, Stunden und Monate in Texten kommen aus `js/data.js`, der Kopf
+  zeigt den Fokus der Phase. Prognose: „✓ Sub-12“ nur, wenn die ganze Spanne darunter liegt.
 
 
 ## Deine Saison
@@ -53,7 +60,7 @@ So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`)
 |---|---|---|---|
 | 27.10.–11.01. | Reise | frei | kein Soll, kein Wochen-Minimum |
 | 12.–24.01. | Wiedereinstieg | 10–12 h, steigend | 12.–14.01. nur „Locker ankommen“ (zählt nicht ins Soll), keine harten Einheiten |
-| 25.01.–19.02. | Grundlage | 12–15 h, steigend | FTP-Test in der ersten Woche |
+| 25.01.–19.02. | Grundlage | 12–15 h, steigend | FTP-Test Mi 27.01., CSS-Test Fr 29.01. |
 | 20.–28.02. | Trainingslager | 15–18 h | kein Gym; Termin „Trainingslager“ 20.–27.02. |
 | 01.03.–18.04. | Aufbau | 17,5–25 h, steigend | Erholungswochen ab 01.03. und 29.03. (70 % der Vorwoche); Marathon in Zone 2 Mitte/Ende März (Datum offen, 4 h) |
 | 19.–30.04. | Wettkampf | ~10 h | Konstanzer Triathlon Sa 24.04. (Sprint, 1,25 h) |
@@ -125,9 +132,9 @@ um. Sag mir vorher kurz deinen Plan.“
 
 ### [ ] Prognose nach dem FTP-Test
 
-- **Ziel:** Nach dem FTP-Test (erste Woche Grundlage, ab 25.01.) trägt Claude den neuen Wert ein, und die Prognose
-  zeigt, was ihr noch fehlt: Liste „So wird die Prognose genauer“ (kein Schwimmtest, kein langer Lauf, FTP-Test
-  zu alt …; alter Schritt F1). Später prüft sie die Rad-Zeit an echten langen Fahrten (über 90 km) und nennt
+- **Ziel:** Den Testwert mit Datum einzutragen und „FTP zu alt“ zu melden, ist seit Paket 8 erledigt. Offen: Die
+  Prognose zeigt als Liste, was ihr noch fehlt: „So wird die Prognose genauer“ (kein Schwimmtest, kein langer Lauf,
+  FTP-Test zu alt …; alter Schritt F1). Später prüft sie die Rad-Zeit an echten langen Fahrten (über 90 km) und nennt
   eine angepasste Zeit, wenn das Modell mehr als 5 % daneben liegt (alter Schritt F3).
 - **Größe:** klein (F1) und mittel (F3). **Modell:** normal (F1), stark (F3).
 

@@ -7,6 +7,14 @@
  *     kind: "plan" (aus der Vorlage), "arrival" (Locker ankommen), "event" (Termin), "pre" (Tag davor),
  *           "recovery" (2 Tage danach), "free" (Phase ohne Stundenziel, z. B. Reise), "none" (außerhalb der Saison)
  *     Jeder Tag wird nach der Phase dieses Tages gerechnet (auch in Wochen mit Phasenwechsel).
+ *     Leistungstests (season.tests): am Testtag ersetzt der Test die erste Einheit derselben Sportart (feste Dauer,
+ *     type "hard", test: "ftp" | "css"); andere harte Einheiten an dem Tag werden locker (Grund in note).
+ *     Kein Test an Terminen (auch Tag davor, Erholung, Trainingslager), in Phasen mit noHard oder ohne Plan und an
+ *     Tagen ohne diese Sportart – dafür testIssues.
+ *   testIssues(season) → Warnungen (Text) für Testtage, an denen kein Test stehen kann (Tab Plan)
+ *   weekCounts(season, date) → Häufigkeiten und Stunden für Texte: Einheiten je Sportart aus der Wochenvorlage der
+ *     Phase (heute, sonst die nächste Phase mit Plan), Kraft nach Titel, Phasen ohne Gym, Ausdauer-Soll dieser Woche.
+ *     { phase, current, from, swim, bike, run, strength, strengthBy, noGym, week, enduranceH, text } oder null
  *   weekGoal(season, date) → Stundenziel der Woche für die Phase an diesem Tag (null = keins)
  *     ramp "up": von der unteren zur oberen Zahl über die Wochen der Phase, "down" umgekehrt, sonst die Mitte.
  *     Erholungswochen (deload.weeks) zählen nicht zur Rampe: Ziel = factor × Ziel der Vorwoche.
@@ -31,7 +39,10 @@
  *     zusammen targetMin. Was eine Einheit über ihr max hinaus bräuchte, geht an die anderen.
  *   adjust(day, level) → Einheiten nach Bereitschaft: 1 = harte Einheit locker und kürzer, sonst etwas kürzer;
  *     2 = nur die erste Einheit als lockere Regeneration; 3 = Ruhetag. Termine und Erholungstage bleiben.
- *   fill(text, zones) → Platzhalter {ss} {p2} {z2} {hr2} {hr1} ersetzen
+ *     Steht ein Test im Tag, kommt „Test an einem frischen Tag nachholen“ dazu.
+ *   fill(text, zones) → Platzhalter ersetzen: {ss} Sweet Spot (88–93 % FTP), {p2} Zone 2 wie bei Strava (über 55 %
+ *     bis 75 % FTP; ohne FTP Stravas Leistungszone), {css} Tempo aus dem CSS-Test (zones.css in s/100 m, ohne
+ *     Test „zügig, gleichmäßig“), {z2} {hr2} {hr1}. zones.ftp ist die aktuelle FTP (js/prediction.js, currentFtp).
  *   loadCheck({ level, ratio, throttle }) → { level, note, hint } – hohes Garmin-Belastungsverhältnis
  *   templateHours(week) → Stunden der Vorlage je Disziplin
  *   todayPlan({ season, date, level, acts }) → { day, sessions, winter } – der Plan des Tages mit dem, was schon da ist:
@@ -157,7 +168,12 @@
     run: "Gleiche Dauer, aber nur Zone 2 nach Puls ({hr2}) statt Intervallen.",
     bike: "Gleiche Dauer, ruhig in Zone 2 ({p2} W, Puls {hr2}) statt Sweet Spot oder Intervallen.",
   };
-  const easyVersion = (s) => ({ ...s, title: s.easy || s.title, type: "easy", detail: EASY_DETAIL[s.sport] || s.detail });
+  // Locker statt intensiv. Ein Test wird dabei zur Einheit, die er ersetzt hat (retest = welcher Test).
+  const easyVersion = (s) => {
+    const e = { ...s, title: s.easy || s.title, type: "easy", detail: s.easyDetail || EASY_DETAIL[s.sport] || s.detail };
+    if (s.test) { delete e.test; e.retest = s.test; }
+    return e;
+  };
 
   const ARRIVAL = { sport: "other", title: "Locker ankommen", min: 30, type: "easy",
     detail: "Nach dem Rückflug: 30 min ganz locker (Spaziergang, lockeres Rad oder Schwimmen), Mobility, viel trinken und früh schlafen. Kein Training nach Plan." };
@@ -197,8 +213,66 @@
     const rules = out.phase.rules || {};
     if (rules.arrivalDays && n - dn(out.phase.from) < rules.arrivalDays) return { ...out, kind: "arrival", sessions: [{ ...ARRIVAL }] };
     const wd = weekday(n), tpl = season.week[wd] || {};
-    const sessions = (scaleWeek(season.week, out.goal, rules)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
-    return { ...out, kind: "plan", sessions, note: tpl.note || null };
+    let sessions = (scaleWeek(season.week, out.goal, rules)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
+    const notes = [tpl.note];
+    if (!rules.noHard && !campAt(season, n)) for (const t of testsOn(season, n)) {
+      const p = placeTest(sessions, t);
+      if (!p) continue;
+      sessions = p.sessions;
+      if (p.eased.length) notes.push(`${t.title || "Test"} heute: ${p.eased.join(", ")} dafür locker.`);
+    }
+    return { ...out, kind: "plan", sessions, note: notes.filter(Boolean).join(" ") || null };
+  }
+
+  // ---------- Leistungstests (season.tests) ----------
+  const RETEST = "Test an einem frischen Tag nachholen";
+  const SPORT_WORD = { bike: "Rad", swim: "Schwimmen", run: "Laufen" };
+  const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const ddmm = (n) => { const d = ymd(n); return `${d.slice(8, 10)}.${d.slice(5, 7)}.`; };
+  const isDay = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && ymd(dn(x)) === x;
+  const testsOn = (season, n) => ((season && season.tests) || []).filter((t) => t && isDay(t.date) && dn(t.date) === n);
+  // Trainingslager (Termin über mehrere Tage) an diesem Tag?
+  const campAt = (season, n) => datedEvents(season).find((e) => e.type === "camp" && span(e)[0] <= n && n <= span(e)[1]) || null;
+  // Test an die Stelle der ersten Einheit derselben Sportart, andere harte Einheiten locker. null = keine solche Einheit.
+  function placeTest(sessions, t) {
+    const i = sessions.findIndex((s) => s.sport === t.sport && !s.test);
+    if (i < 0) return null;
+    const old = sessions[i], eased = [];
+    const test = {
+      sport: t.sport, title: t.title || "Test", min: t.min != null ? t.min : old.min, type: "hard", test: t.kind || "test",
+      when: t.when || old.when, detail: t.detail || "",
+      // bei schlechter Bereitschaft: die ersetzte Einheit, locker
+      easy: old.type === "hard" ? old.easy || old.title : old.title,
+      easyDetail: old.type === "hard" ? EASY_DETAIL[old.sport] || old.detail : old.detail,
+    };
+    const out = sessions.map((s, k) => {
+      if (k === i) return test;
+      if (s.type === "hard" && !s.test) { eased.push(s.title); return easyVersion(s); }
+      return s;
+    });
+    return { sessions: out, eased };
+  }
+
+  function testIssues(season) {
+    const out = [];
+    for (const t of (season && season.tests) || []) {
+      if (!t) continue;
+      const name = t.title || "Test";
+      if (!isDay(t.date)) { out.push(`${name}: kein gültiges Datum („${t.date}“)`); continue; }
+      const n = dn(t.date), d = dayPlan(season, t.date);
+      if (d.sessions.some((s) => s.test && s.test === (t.kind || "test"))) continue;      // steht im Plan
+      const camp = campAt(season, n), ph = d.phase ? `der Phase „${d.phase.name}“` : null;
+      const why = d.kind === "event" ? `liegt auf dem Termin „${d.event.name}“`
+        : d.kind === "pre" ? `liegt am Tag vor dem Termin „${d.event.name}“`
+        : d.kind === "recovery" ? `liegt in der Erholung nach dem Termin „${d.event.name}“`
+        : camp ? `liegt im Termin „${camp.name}“`
+        : d.kind === "free" || d.kind === "none" ? (ph ? `liegt in ${ph} ohne Plan` : "liegt außerhalb der Saison")
+        : d.kind === "arrival" || (d.phase && d.phase.rules && d.phase.rules.noHard) ? `liegt in ${ph} ohne harte Einheiten`
+        : !d.sessions.some((s) => s.sport === t.sport) ? `an diesem Tag gibt es kein ${SPORT_WORD[t.sport] || t.sport}`
+        : "passt nicht in den Plan";
+      out.push(`${name} am ${WD[weekday(n)]} ${ddmm(n)}: ${why}`);
+    }
+    return out;
   }
 
   function weekTargets(season, monday, opts = {}) {
@@ -282,11 +356,13 @@
     const list = ((day && day.sessions) || []).map((s) => ({ ...s, changed: s.changed || null }));
     const kind = day && day.kind;
     if (!level || !list.length || kind === "event" || kind === "recovery") return list;
-    if (level >= 3) return [{ ...REST }];
+    // Testtag: der Test fällt aus oder wird locker – dann an einem frischen Tag nachholen
+    const why = (txt) => (list.some((s) => s.test || s.retest) ? `${txt} – ${RETEST}` : txt);
+    if (level >= 3) return [{ ...REST, changed: why(REST.changed) }];
     if (kind === "arrival" || kind === "pre") return list;      // schon locker und kurz
-    if (level === 2) return [{ ...regen(list[0]), changed: "deutlich entschärft" }];
+    if (level === 2) return [{ ...regen(list[0]), changed: why("deutlich entschärft") }];
     return list.map((s) => {
-      if (s.type === "hard") return { ...easyVersion(s), min: roundMin(s.min * 0.8), changed: "Intensität raus, etwas kürzer" };
+      if (s.type === "hard") return { ...easyVersion(s), min: roundMin(s.min * 0.8), changed: s.test ? `Intensität raus, etwas kürzer – ${RETEST}` : "Intensität raus, etwas kürzer" };
       if (s.min != null && s.type !== "rest") return { ...s, min: roundMin(s.min * 0.85), changed: [s.changed, "etwas kürzer"].filter(Boolean).join(", ") };
       return s;
     });
@@ -295,15 +371,17 @@
   const mmss = (sec) => { sec = Math.round(sec); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
   function fill(text, zones) {
     const z = zones || {}, pair = (a) => Array.isArray(a) && a[0] != null && a[1] != null;
-    const ftp = Number(z.ftp), p2 = z.power && z.power[1], r2 = z.run && z.run[1], h2 = z.hr && z.hr[1];
+    const ftp = Number(z.ftp), css = Number(z.css), p2 = z.power && z.power[1], r2 = z.run && z.run[1], h2 = z.hr && z.hr[1];
     const map = {
       ss: ftp > 0 ? `${Math.round(ftp * 0.88)}–${Math.round(ftp * 0.93)}` : "88–93 % FTP",
-      p2: pair(p2) ? `${p2[0]}–${p2[1]}` : "Zone-2-",
+      // Zone 2 wie bei Strava: über 55 % bis 75 % der FTP (286 W → 158–215 W); ohne FTP Stravas Leistungszone
+      p2: ftp > 0 ? `${Math.round(ftp * 0.55) + 1}–${Math.round(ftp * 0.75)}` : pair(p2) ? `${p2[0]}–${p2[1]}` : "Zone-2-",
+      css: css > 0 ? `im CSS-Tempo (${mmss(css)} /100 m)` : "zügig, gleichmäßig",
       z2: pair(r2) && r2[0] > 0 && r2[1] > 0 ? `${mmss(1000 / r2[1])}–${mmss(1000 / r2[0])} /km` : "Zone-2-Tempo",
       hr2: pair(h2) ? `${h2[0]}–${h2[1]} bpm` : "Zone 2",
       hr1: pair(h2) ? `unter ${h2[0]} bpm` : "sehr locker",
     };
-    return String(text || "").replace(/\{(ss|p2|z2|hr2|hr1)\}/g, (_, k) => map[k]);
+    return String(text || "").replace(/\{(ss|p2|css|z2|hr2|hr1)\}/g, (_, k) => map[k]);
   }
 
   function loadCheck({ level = 0, ratio = null, throttle = true, limit = 1.5 } = {}) {
@@ -389,7 +467,7 @@
     let sessions = day.sessions.map((s) => ({ ...s }));
     if (day.kind === "plan" && prev.sec >= R.winterEasyNextDayMin * 60) {
       sessions = sessions.map((s) => (s.type === "hard"
-        ? { ...easyVersion(s), changed: `locker nach ${hmin(prev.min)} Wintersport gestern (${prev.label})` } : s));
+        ? { ...easyVersion(s), changed: `locker nach ${hmin(prev.min)} Wintersport gestern (${prev.label})${s.test ? ` – ${RETEST}` : ""}` } : s));
     }
     const closed = new Map(), used = new Set();
     sessions.forEach((s, i) => {      // erledigt: längste passende Einheit derselben Sportart
@@ -407,5 +485,37 @@
     return { day, sessions: open.concat(sessions.map((_, i) => closed.get(i)).filter(Boolean)), winter: { today: w, alpine: al, yesterday: prev } };
   }
 
-  return { dayPlan, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs };
+  // ---------- Häufigkeiten und Stunden für Texte (alles aus season in js/data.js) ----------
+  const h1 = (h) => String(Math.round(h * 10) / 10).replace(".", ",");
+  function weekCounts(season, date) {
+    const n = dn(date), from = dn(season && season.weekFrom);
+    if (!season || isNaN(n) || !(season.week || []).length) return null;
+    // Phase mit Plan: heute, sonst die nächste (Stundenziel und ab weekFrom)
+    const p = (season.phases || []).find((x) => x && dn(x.to) >= n && parseHours(x.hours) && !(dn(x.to) < from));
+    if (!p) return null;
+    const start = Math.max(n, dn(p.from), isNaN(from) ? -Infinity : from);
+    const rules = p.rules || {};
+    const all = scaleWeek(season.week, parseHours(p.hours)[0], rules).flat();
+    const count = (sport) => all.filter((s) => s.sport === sport && !isStrength(s)).length;
+    const strengthBy = [];
+    for (const s of all.filter(isStrength)) { const e = strengthBy.find((x) => x[0] === s.title); if (e) e[1]++; else strengthBy.push([s.title, 1]); }
+    const strength = sum(strengthBy.map((x) => x[1]));
+    const noGym = (season.phases || []).filter((x) => x && x !== p && x.rules && x.rules.noGym && dn(x.to) >= start).map((x) => x.name);
+    const week = weekTargets(season, ymd(mondayOf(n)));
+    const enduranceH = week ? week.swim + week.bike + week.run + week.event : null;
+    const c = { phase: p, current: start === n, from: ymd(start), swim: count("swim"), bike: count("bike"), run: count("run"), strength, strengthBy, noGym, week, enduranceH };
+    const say = (k) => (c[k] ? `${c[k]}× ${SPORT_WORD[k]}` : `kein ${SPORT_WORD[k]}`);
+    const kraft = `${strength}× Kraft (${strengthBy.map(([t, k]) => `${k}× ${t}`).join(", ")})`;
+    c.text = {
+      swim: say("swim"), bike: say("bike"), run: say("run"),
+      strength: strength ? `${kraft}${noGym.length ? `, im ${noGym.join(" und im ")} keins` : ""}` : `im ${p.name} keine Kraft`,
+      endurance: week ? `diese Woche ${h1(enduranceH)} h Ausdauer` : null,
+    };
+    // diese Phase in einem Satz, ohne Sportarten mit 0: „4× Schwimmen, 3× Rad, 4× Laufen und 3× Kraft (…)“
+    const parts = ["swim", "bike", "run"].filter((k) => c[k]).map(say).concat(strength ? [kraft] : []);
+    c.text.all = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]}` : parts[0] || "";
+    return c;
+  }
+
+  return { dayPlan, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs, testIssues, weekCounts };
 });
