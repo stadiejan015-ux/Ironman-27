@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von scripts/update_garmin.py – nicht von Hand bearbeiten. */
 window.GARMIN = {
-  "updated": "2026-12-11T04:42+00:00",
+  "updated": "2026-12-11T13:41+00:00",
   "days": [
     {"date": "2026-08-06", "rhr": 49, "stressAvg": 30, "bbHigh": 87, "bbLow": 20, "bbNow": 22, "bbCharged": 65, "steps": 12074, "sleepScore": 78, "sleepQuality": "FAIR", "sleepH": 9.2, "deepH": 1.07, "remH": 0.7, "lightH": 7.43, "awakeH": 0.05, "sleepHrv": 66.0, "hrv": 66, "hrvWeekly": 64, "hrvStatus": "BALANCED", "hrvLow": 64, "hrvHigh": 90, "readiness": 59, "readinessLevel": "MODERATE", "recoveryH": 2.0, "vo2run": 57.6, "trainingStatus": "RECOVERY_2", "acuteLoad": 47, "chronicLoad": 423, "loadRatio": 0.1, "loadAerobicLow": 948.0, "loadAerobicHigh": 390.0, "loadAnaerobic": 263.0},
     {"date": "2026-08-07", "rhr": 45, "stressAvg": 22, "bbHigh": 100, "bbLow": 22, "bbNow": 39, "bbCharged": 82, "steps": 6204, "sleepScore": 90, "sleepQuality": "EXCELLENT", "sleepH": 9.27, "deepH": 1.12, "remH": 2.02, "lightH": 6.13, "awakeH": 0.28, "sleepHrv": 77.0, "bbChange": 78, "hrv": 77, "hrvWeekly": 66, "hrvStatus": "BALANCED", "hrvLow": 64, "hrvHigh": 90, "readiness": 85, "readinessLevel": "HIGH", "recoveryH": 0.0, "vo2run": 57.6, "trainingStatus": "RECOVERY_2", "acuteLoad": 28, "chronicLoad": 395, "loadRatio": 0.0, "loadAerobicLow": 829.0, "loadAerobicHigh": 390.0, "loadAnaerobic": 235.0},
@@ -129,7 +129,7 @@ window.GARMIN = {
     {"date": "2026-12-08", "rhr": 50, "stressAvg": 43, "bbHigh": 33, "bbLow": 5, "bbNow": 9, "bbCharged": 32, "steps": 775, "bmrKcal": 1969, "activeKcal": 104, "totalKcal": 2073, "sleepScore": 38, "sleepQuality": "POOR", "sleepH": 8.43, "deepH": 0.23, "remH": 0.92, "lightH": 7.28, "awakeH": 1.35, "sleepHrv": 34.0, "bbChange": 28, "hrv": 34, "hrvWeekly": 50, "hrvStatus": "LOW", "hrvLow": 68, "hrvHigh": 93, "readiness": 24, "readinessLevel": "POOR", "recoveryH": 5.0, "vo2run": 57.3, "trainingStatus": "STRAINED_3", "acuteLoad": 28, "chronicLoad": 219, "loadRatio": 0.1, "loadStatus": "LOW", "loadAerobicLow": 267.0, "loadAerobicHigh": 127.0, "loadAnaerobic": 70.0},
     {"date": "2026-12-09", "rhr": 50, "stressAvg": 44, "bbHigh": 40, "bbLow": 5, "bbNow": 5, "bbCharged": 31, "steps": 7763, "bmrKcal": 1969, "activeKcal": 211, "totalKcal": 2180, "sleepScore": 48, "sleepQuality": "POOR", "sleepH": 7.97, "deepH": 0.95, "remH": 0.63, "lightH": 6.38, "awakeH": 0.53, "sleepHrv": 38.0, "bbChange": 35, "hrv": 38, "hrvWeekly": 45, "hrvStatus": "LOW", "hrvLow": 68, "hrvHigh": 93, "readiness": 31, "readinessLevel": "LOW", "recoveryH": 3.0, "vo2run": 57.3, "trainingStatus": "STRAINED_3", "acuteLoad": 23, "chronicLoad": 219, "loadRatio": 0.1, "loadStatus": "LOW", "loadAerobicLow": 267.0, "loadAerobicHigh": 127.0, "loadAnaerobic": 70.0},
     {"date": "2026-12-10", "rhr": 51, "stressAvg": 52, "bbHigh": 34, "bbLow": 5, "bbNow": 5, "bbCharged": 29, "steps": 11342, "bmrKcal": 1969, "activeKcal": 1243, "totalKcal": 3212, "sleepScore": 41, "sleepQuality": "POOR", "sleepH": 8.67, "deepH": 0.97, "remH": 0.3, "lightH": 7.4, "awakeH": 1.15, "sleepHrv": 33.0, "bbChange": 28, "hrv": 33, "hrvWeekly": 40, "hrvStatus": "LOW", "hrvLow": 68, "hrvHigh": 93, "readiness": 26, "readinessLevel": "LOW", "recoveryH": 5.0, "vo2run": 57.3, "trainingStatus": "STRAINED_3", "acuteLoad": 36, "chronicLoad": 219, "loadRatio": 0.1, "loadStatus": "LOW", "loadAerobicLow": 199.0, "loadAerobicHigh": 127.0, "loadAnaerobic": 70.0},
-    {"date": "2026-12-11", "rhr": 53, "stressAvg": 19, "bbHigh": 59, "bbLow": 5, "bbNow": 54, "bbCharged": 54, "steps": 536, "bmrKcal": 797, "activeKcal": 18, "totalKcal": 815, "sleepScore": 74, "sleepQuality": "FAIR", "sleepH": 9.33, "deepH": 0.73, "remH": 1.0, "lightH": 7.6, "awakeH": 0.33, "sleepHrv": 52.0, "bbChange": 54, "hrv": 52, "hrvWeekly": 38, "hrvStatus": "LOW", "hrvLow": 68, "hrvHigh": 93, "readiness": 50, "readinessLevel": "MODERATE", "recoveryH": 0.0, "vo2run": 57.3, "trainingStatus": "STRAINED_3", "acuteLoad": 30, "chronicLoad": 219, "loadRatio": 0.1, "loadStatus": "LOW", "loadAerobicLow": 133.0, "loadAerobicHigh": 127.0, "loadAnaerobic": 28.0}
+    {"date": "2026-12-11", "rhr": 53, "stressAvg": 30, "bbHigh": 59, "bbLow": 5, "bbNow": 26, "bbCharged": 54, "steps": 9708, "bmrKcal": 1426, "activeKcal": 853, "totalKcal": 2279, "sleepScore": 74, "sleepQuality": "FAIR", "sleepH": 9.33, "deepH": 0.73, "remH": 1.0, "lightH": 7.6, "awakeH": 0.33, "sleepHrv": 52.0, "bbChange": 54, "hrv": 52, "hrvWeekly": 38, "hrvStatus": "LOW", "hrvLow": 68, "hrvHigh": 93, "readiness": 50, "readinessLevel": "MODERATE", "recoveryH": 0.0, "vo2run": 57.3, "trainingStatus": "STRAINED_3", "acuteLoad": 72, "chronicLoad": 219, "loadRatio": 0.3, "loadStatus": "LOW", "loadAerobicLow": 159.0, "loadAerobicHigh": 127.0, "loadAnaerobic": 28.0}
   ],
   "activities": [
     {"id": "23399475012", "start": "2026-06-27T18:55", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 4522},
@@ -202,7 +202,8 @@ window.GARMIN = {
     {"id": "25274900771", "start": "2026-12-03T09:54", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 3692},
     {"id": "25285454236", "start": "2026-12-04T09:33", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 3481},
     {"id": "25295271895", "start": "2026-12-05T09:04", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 3734},
-    {"id": "25349365943", "start": "2026-12-10T09:23", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 7198}
+    {"id": "25349365943", "start": "2026-12-10T09:23", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 7198},
+    {"id": "25360511264", "start": "2026-12-11T15:29", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 3722}
   ],
   "loadsSince": "2026-08-27",
   "kcalSince": "2026-11-03",
@@ -324,6 +325,8 @@ window.GARMIN = {
     {"id": "25275251322", "start": "2026-12-03T12:25", "type": "open_water_swimming", "sec": 603, "load": 1.1, "kcal": 99, "hr": true},
     {"id": "25285454236", "start": "2026-12-04T09:33", "type": "strength_training", "sec": 3481, "load": 5.3, "kcal": 251, "hr": true},
     {"id": "25295271895", "start": "2026-12-05T09:04", "type": "strength_training", "sec": 3734, "load": 18.9, "kcal": 360, "hr": true},
-    {"id": "25349365943", "start": "2026-12-10T09:23", "type": "strength_training", "sec": 7198, "load": 14.2, "kcal": 523, "hr": true}
+    {"id": "25349365943", "start": "2026-12-10T09:23", "type": "strength_training", "sec": 7198, "load": 14.2, "kcal": 523, "hr": true},
+    {"id": "25359148649", "start": "2026-12-11T10:45", "type": "hiking", "sec": 2396, "load": 24.9, "kcal": 556, "hr": true},
+    {"id": "25360511264", "start": "2026-12-11T15:29", "type": "strength_training", "sec": 3722, "load": 8.0, "kcal": 293, "hr": true}
   ]
 };
