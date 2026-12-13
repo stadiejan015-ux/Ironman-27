@@ -1,12 +1,13 @@
 /* Automatisch erzeugt von scripts/update_strava.py – nicht von Hand bearbeiten. */
 window.STRAVA = {
   "snapshotDate": "2026-12-13",
-  "snapshotAt": "2026-12-13T04:41+00:00",
+  "snapshotAt": "2026-12-13T13:41+00:00",
   "athlete": {"weightKg": 73, "focus": "Build – Zone 2 verbessern und schneller am berg werden", "streakWeeks": 69},
   "zones": {"ftp": 286, "hr": [[0, 134], [135, 155], [156, 175], [176, 200], [201, null]], "power": [[0, 157], [158, 215], [216, 257], [258, 300], [301, 343], [344, 429], [430, null]], "run": [[0, 2.817], [2.817, 3.273], [3.273, 3.646], [3.646, 3.894], [3.894, 4.143], [4.143, null]]},
   "bests": {"run": [["1 Meile", 380, "2026-04-02"], ["5 km", 1288, "2026-03-27"], ["10 km", 2945, "2026-07-19"], ["Halbmarathon", 9805, "2026-03-07"]], "bike": [["5 s", "646 W", "2024-12-25"], ["1 min", "336 W", "2024-12-25"], ["5 min", "281 W", "2025-07-22"], ["20 min", "240 W", "2026-04-14"], ["1 h", "157 W", "2026-03-31"], ["Längste Fahrt", "206 km", "2023-09-05"], ["Größter Anstieg", "1.861 m", "2025-08-15"]]},
   "activities": [
-    ["2026-12-13T07:13", "WeightTraining", "Gewichtstraining am Morgen", 0.0, 11496, 0],
+    ["2026-12-13T15:19", "Swim", "Recovery Swim", 1.34, 1308, 7, "1:37 /100m"],
+    ["2026-12-13T07:13", "RockClimbing", "Morning sesh tonsai", 0.0, 11496, 0],
     ["2026-12-12T08:02", "RockClimbing", "Morning sesh tonsai", 0.0, 8754, 0],
     ["2026-12-11T15:29", "RockClimbing", "Bisschen deep water soloing", 0.0, 3722, 0],
     ["2026-12-11T10:45", "Hike", "Bisschen exploren", 7.58, 4194, 204],
