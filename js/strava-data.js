@@ -1,11 +1,14 @@
 /* Automatisch erzeugt von scripts/update_strava.py – nicht von Hand bearbeiten. */
 window.STRAVA = {
-  "snapshotDate": "2026-12-15",
-  "snapshotAt": "2026-12-15T13:41+00:00",
+  "snapshotDate": "2026-12-16",
+  "snapshotAt": "2026-12-16T04:42+00:00",
   "athlete": {"weightKg": 73, "focus": "Build – Zone 2 verbessern und schneller am berg werden", "streakWeeks": 69},
   "zones": {"ftp": 286, "hr": [[0, 134], [135, 155], [156, 175], [176, 200], [201, null]], "power": [[0, 157], [158, 215], [216, 257], [258, 300], [301, 343], [344, 429], [430, null]], "run": [[0, 2.811], [2.811, 3.266], [3.266, 3.638], [3.638, 3.886], [3.886, 4.135], [4.135, null]]},
   "bests": {"run": [["1 Meile", 380, "2026-04-02"], ["5 km", 1288, "2026-03-27"], ["10 km", 2945, "2026-07-19"], ["Halbmarathon", 9805, "2026-03-07"]], "bike": [["5 s", "646 W", "2024-12-25"], ["1 min", "336 W", "2024-12-25"], ["5 min", "281 W", "2025-07-22"], ["20 min", "240 W", "2026-04-14"], ["1 h", "157 W", "2026-03-31"], ["Längste Fahrt", "206 km", "2023-09-05"], ["Größter Anstieg", "1.861 m", "2025-08-15"]]},
   "activities": [
+    ["2026-12-16T07:53", "RockClimbing", "Morning sesh tonsai", 0.0, 8030, 0],
+    ["2026-12-15T19:46", "VirtualRide", "Zwift - 1 x 4 Min Lightning Lap in Watopia", 10.24, 1108, 18, "33,3 km/h"],
+    ["2026-12-15T18:44", "VirtualRide", "Zwift - Ham Sandwich", 33.99, 3730, 252, "32,8 km/h"],
     ["2026-12-15T15:01", "RockClimbing", "Afternoon sesh thaiwand wall", 0.0, 7542, 0],
     ["2026-12-15T07:52", "RockClimbing", "Morning sesh tonsai", 0.0, 13803, 0],
     ["2026-12-14T12:56", "Swim", "Mittagschwimmen", 0.56, 616, 0, "1:49 /100m"],
@@ -20,7 +23,7 @@ window.STRAVA = {
     ["2026-12-04T09:33", "WeightTraining", "Leg day", 0.0, 3481, 0],
     ["2026-12-03T12:25", "Swim", "Mittagschwimmen", 0.47, 672, 0, "2:21 /100m"],
     ["2026-12-03T09:54", "WeightTraining", "Pull", 0.0, 3691, 0],
-    ["2026-12-02T17:00", "Swim", "Schwimmen am Nachmittag", 0.54, 639, 4, "1:57 /100m"],
+    ["2026-12-02T17:00", "Swim", "Schwimmen am Nachmittag", 0.55, 639, 4, "1:57 /100m"],
     ["2026-12-02T10:25", "WeightTraining", "Push", 0.0, 3137, 0],
     ["2026-11-29T12:19", "Hike", "Für Strava Streak", 1.51, 1420, 75],
     ["2026-11-19T19:46", "Run", "Phnom Penh 🇰🇭", 6.63, 2322, 25, "5:50 /km"],
