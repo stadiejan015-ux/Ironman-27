@@ -171,6 +171,73 @@ def t_cli():
         assert data["snapshotDate"] == "2026-12-07"
 
 
+# Antworten der Strava-Tools, so wie sie heute aussehen (gekürzt)
+PROFILE = {
+    "athlete": {"id": 1, "weight": 73, "weight_display": "73.0 kg"},
+    "zones": {"ftp": 286, "heart_rate_zones": [{"zone": 1, "min": 0, "max": 134}], "power_zones": [{"zone": 1, "min": 0, "max": 157}],
+              "run_zones": [{"zone": 1, "min": 0, "max": 2.808}]},
+    "streak": {"period": "Weekly", "end_date": "2026-12-20", "streak_length": 71, "streak_status": "Pending"},
+    "bests": {"efforts": [{"sport": "Run", "best_effort_type": "Fastest10k", "value": 2945, "unit": "seconds", "date": "2026-07-19"},
+                          {"sport": "Ride", "best_effort_type": "GreatestPower20min", "value": 240, "unit": "watts", "date": "2026-04-14"}]},
+}
+
+
+def stored():
+    return {"athlete": {"weightKg": 72, "streakWeeks": 69}, "zones": {"ftp": 280, "run": [[0, 2.7]]},
+            "bests": {"run": [["10 km", 3000, "2026-05-01"]], "bike": [["20 min", "230 W", "2026-01-01"]]}}
+
+
+def t_profile():
+    d = stored()
+    assert us.apply_profile(d, PROFILE) == []
+    assert d["athlete"] == {"weightKg": 73, "streakWeeks": 71}
+    assert d["zones"]["ftp"] == 286 and d["zones"]["run"] == [[0, 2.808]]
+    assert d["bests"] == {"run": [["10 km", 2945, "2026-07-19"]], "bike": [["20 min", "240 W", "2026-04-14"]]}
+    # früherer Name des Feldes
+    d = stored()
+    assert us.apply_profile(d, {"streak": {"length": 70}}) == [] and d["athlete"]["streakWeeks"] == 70
+    # nicht abgefragt: kein Hinweis, alles bleibt
+    d = stored()
+    assert us.apply_profile(d, {}) == [] and d == stored()
+
+
+def t_profile_renamed_fields():
+    # Strava benennt Felder um: alter Wert bleibt, aber nie still
+    d = stored()
+    warn = us.apply_profile(d, {"athlete": {"mass": 73}, "streak": {"weeks": 71}, "zones": {"ftp": 286},
+                                "bests": {"efforts": [{"sport": "Run", "best_effort_type": "Best10k", "value": 2945, "unit": "seconds"}]}})
+    assert d["athlete"] == {"weightKg": 72, "streakWeeks": 69} and d["bests"] == stored()["bests"]
+    assert d["zones"] == {"ftp": 286, "run": [[0, 2.7]]}
+    assert len(warn) == 1
+    for word in ("Gewicht", "Serie", "Puls-Zonen", "Lauf-Zonen", "Bestzeiten Laufen", "Bestwerte Rad"):
+        assert word in warn[0], word
+    assert "FTP" not in warn[0]
+
+
+def t_cli_format():
+    with tempfile.TemporaryDirectory() as d:
+        tmp = pathlib.Path(d)
+        us.OUT, us.CONFIG = tmp / "strava-data.js", tmp / "data.js"
+        us.CONFIG.write_text('commitDate: "2026-06-27",\n', encoding="utf-8")
+        us.write({"snapshotDate": "2026-12-04", "snapshotAt": "x", **stored(), "activities": [list(r) for r in OLD]})
+        prof, acts = tmp / "profile.json", tmp / "acts.json"
+        # Serie ohne Zahl: Zeile „WARNUNG“ in der Ausgabe, alter Wert bleibt
+        prof.write_text(json.dumps({**PROFILE, "streak": {"weeks": 71}}), encoding="utf-8")
+        text, data = run_cli(tmp, ["--profile", str(prof), "--date", "2026-12-25"])
+        assert "WARNUNG: " in text and "Serie" in text and data["athlete"]["streakWeeks"] == 69
+        # Dauer heißt anders: nichts überschreiben (sonst stünden 14 Tage lang 0 Minuten da)
+        before = us.OUT.read_text(encoding="utf-8")
+        acts.write_text(json.dumps([{"name": "Lauf", "sport_type": "Run", "start_local": "2026-11-25T07:00:00",
+                                     "summary": {"distance": 5, "time_moving": 1800, "elevation_gain": 5}}]), encoding="utf-8")
+        try:
+            run_cli(tmp, ["--activities", str(acts), "--date", "2026-12-25", "--since", "2026-11-21"])
+        except SystemExit as e:
+            assert "moving_time" in str(e) and "nichts geschrieben" in str(e)
+        else:
+            raise AssertionError("ohne Dauer darf nichts geschrieben werden")
+        assert us.OUT.read_text(encoding="utf-8") == before
+
+
 def t_gym_desc():
     # Oberkörper und Beinstrecker sind gym-relevant wie Push/Pull/Legs (Zeilen ohne Zahlen bleiben sonst weg)
     assert us.gym_desc("Oberkörper") == "Oberkörper"
@@ -191,6 +258,9 @@ for name, fn in [
     ("Ohne --since wie bisher", t_without_since_as_before),
     ("Stand-Datum = neueste Einheit, wenn später (S8)", t_snapshot_date),
     ("Aufruf mit --since: Datei, Ausgabe, Stand", t_cli),
+    ("Profil: Gewicht, Serie, Zonen und Bestzeiten aus der heutigen Strava-Antwort", t_profile),
+    ("Umbenannte Felder: alter Wert bleibt, eine Warnung nennt sie", t_profile_renamed_fields),
+    ("Aufruf: Warnung in der Ausgabe, ohne Dauer wird nichts geschrieben", t_cli_format),
 ]:
     test(name, fn)
 

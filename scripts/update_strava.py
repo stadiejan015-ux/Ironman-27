@@ -24,6 +24,10 @@ erkannt und ersetzt, neue werden ergänzt. Alles vor commitDate (js/data.js)
 wird ignoriert. Schutz beim Löschen: Liefert Strava ab --since gar nichts,
 wird nichts gelöscht; mehr als 3 Löschungen nur mit --force. Jede gelöschte
 Einheit steht in der Ausgabe.
+
+Benennt Strava Felder um, fällt das auf: Fehlt im Profil eine Angabe, bleibt der
+alte Wert und eine Zeile WARNUNG nennt sie. Haben die Einheiten keine Dauer oder
+Distanz mehr, bricht das Skript ab, ohne etwas zu schreiben.
 """
 import argparse
 import datetime as dt
@@ -38,6 +42,7 @@ CONFIG = ROOT / "js" / "data.js"
 PREFIX = "window.STRAVA = "
 
 MAX_DELETE = 3   # mehr Löschungen auf einmal nur mit --force
+ZONE_NAMES = {"ftp": "FTP", "hr": "Puls-Zonen", "power": "Watt-Zonen", "run": "Lauf-Zonen"}
 
 RUN_LIKE = {"Run", "TrailRun", "VirtualRun", "Walk", "Hike"}
 RIDE_LIKE = {"Ride", "VirtualRide", "GravelRide", "MountainBikeRide", "EBikeRide"}
@@ -116,8 +121,8 @@ def fmt_dist(v, unit):
     return f"{round(v):,} m".replace(",", ".")
 
 
-def convert_bests(raw, old):
-    efforts = raw.get("efforts", raw if isinstance(raw, list) else [])
+def convert_bests(raw):
+    efforts = raw if isinstance(raw, list) else raw.get("efforts", [])
     run, bike = [], []
     for e in efforts:
         t, v, unit, date = e.get("best_effort_type"), e.get("value"), e.get("unit"), e.get("date")
@@ -132,7 +137,7 @@ def convert_bests(raw, old):
     order = list(BEST_LABELS.values())
     run.sort(key=lambda r: order.index(r[0]))
     bike.sort(key=lambda r: order.index(r[0]))
-    return {"run": run or old.get("run", []), "bike": bike or old.get("bike", [])}
+    return {"run": run, "bike": bike}
 
 
 def convert_zones(z):
@@ -147,6 +152,52 @@ def convert_zones(z):
     if z.get("run_zones"):
         out["run"] = rng(z["run_zones"])
     return out
+
+
+def apply_profile(data, p):
+    """Übernimmt Gewicht, Serie, Zonen und Bestzeiten aus dem Profil in data.
+
+    Fehlt eine abgefragte Angabe (Strava hat ein Feld umbenannt), bleibt der alte
+    Wert stehen. Zurück kommt dafür eine Warnung, sonst fiele es nie auf.
+    """
+    missing = []
+    ath = data.setdefault("athlete", {})
+    if "athlete" in p:
+        a = p["athlete"] or {}
+        if a.get("weight"):
+            ath["weightKg"] = a["weight"]
+        else:
+            missing.append("Gewicht")
+        focus = a.get("current_focus") or {}
+        if focus.get("open_text"):
+            ath["focus"] = f"{focus.get('focus_type', '').strip()} – {focus['open_text']}".strip(" –")
+    if "streak" in p:
+        s = p["streak"] or {}
+        weeks = s.get("streak_length", s.get("length"))   # hieß bis Anfang Dezember 2026 „length“
+        if weeks is None:
+            missing.append("Serie")
+        else:
+            ath["streakWeeks"] = weeks
+    if "zones" in p:
+        z = convert_zones(p["zones"] or {})
+        missing += [name for key, name in ZONE_NAMES.items() if key not in z]
+        data["zones"] = {**data.get("zones", {}), **z}
+    if "bests" in p:
+        new = convert_bests(p["bests"] or {})
+        missing += [name for key, name in (("run", "Bestzeiten Laufen"), ("bike", "Bestwerte Rad")) if not new[key]]
+        data["bests"] = {**data.get("bests", {}), **{k: v for k, v in new.items() if v}}
+    if not missing:
+        return []
+    return [f"Strava-Antwort ohne {', '.join(missing)} – dort bleibt der alte Wert stehen. "
+            "Vermutlich heißt das Feld jetzt anders: scripts/update_strava.py anpassen."]
+
+
+def check_format(raw):
+    """Hat keine einzige Einheit eine Dauer oder Distanz, heißt das Feld jetzt anders: nichts überschreiben."""
+    acts = [a for a in raw if isinstance(a, dict)]
+    gone = [f for f in ("moving_time", "distance") if acts and all((a.get("summary") or a).get(f) is None for a in acts)]
+    if gone:
+        sys.exit(f"FEHLER: Strava-Antwort ohne {' und '.join(gone)} – nichts geschrieben. scripts/update_strava.py anpassen.")
 
 
 def merge(old, rows, since=None, force=False, cutoff="1970-01-01", max_delete=MAX_DELETE):
@@ -248,28 +299,14 @@ def main():
         raw = json.loads(pathlib.Path(args.activities).read_text(encoding="utf-8"))
         if isinstance(raw, dict):
             raw = raw.get("activities", [])
+        check_format(raw)
         rows = [a if isinstance(a, list) else convert_activity(a) for a in raw]
         data["activities"], rep = merge(data["activities"], rows, since, args.force, cutoff)
     elif since:
         print("WARNUNG: --since ohne --activities – nichts gelöscht.")
     data["activities"].sort(key=lambda r: r[0], reverse=True)
 
-    if args.profile:
-        p = json.loads(pathlib.Path(args.profile).read_text(encoding="utf-8"))
-        ath = data.setdefault("athlete", {})
-        if p.get("athlete"):
-            a = p["athlete"]
-            if a.get("weight"):
-                ath["weightKg"] = a["weight"]
-            focus = a.get("current_focus") or {}
-            if focus.get("open_text"):
-                ath["focus"] = f"{focus.get('focus_type', '').strip()} – {focus['open_text']}".strip(" –")
-        if p.get("streak") and p["streak"].get("length") is not None:
-            ath["streakWeeks"] = p["streak"]["length"]
-        if p.get("zones"):
-            data["zones"] = {**data.get("zones", {}), **convert_zones(p["zones"])}
-        if p.get("bests"):
-            data["bests"] = convert_bests(p["bests"], data.get("bests", {}))
+    warnings = apply_profile(data, json.loads(pathlib.Path(args.profile).read_text(encoding="utf-8"))) if args.profile else []
 
     data["snapshotDate"] = snapshot_date(args.date, data["activities"])
     # Genauer Zeitpunkt des Abrufs mit Zeitzone (wie "updated" bei Garmin) – daran erkennt die Website veraltete Daten
@@ -277,7 +314,7 @@ def main():
     data = {"snapshotDate": data["snapshotDate"], "snapshotAt": at, **{k: v for k, v in data.items() if k not in ("snapshotDate", "snapshotAt")}}
     n = len(data["activities"])
     write(data)
-    for line in report_lines(rep) if rep else []:
+    for line in (report_lines(rep) if rep else []) + [f"WARNUNG: {w}" for w in warnings]:
         print(line)
     extra = f", {len(rep['added'])} neu, {len(rep['deleted'])} gelöscht" if rep else ""
     print(f"strava-data.js: {n} Aktivitäten ({n - before:+d}{extra}), Stand {data['snapshotDate']} ({at})")

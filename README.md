@@ -83,6 +83,9 @@ Die geplante Aufgabe neu anlegen (unabhängig von einem Chat): [`scripts/STRAVA_
   gelöschte Einheit mit Datum, Sportart und Name.
 - **Schutz:** Liefert Strava für den Zeitraum gar nichts, wird nichts gelöscht. Mehr als 3 Löschungen auf einmal
   macht das Skript nur mit `--force`; sonst meldet es die Liste und lässt alles stehen.
+- **Umbenannte Felder:** Nennt Strava eine Angabe plötzlich anders, bleibt der alte Wert stehen und das Update meldet eine
+  WARNUNG. Fehlt den Einheiten die Dauer, schreibt es gar nichts. Einen Lauf mit unbekannten Feldern wertet es nicht aus,
+  statt ihn falsch zu speichern.
 - **Älter als 14 Tage:** Löschst du etwas Älteres, braucht es einmal ein Update mit früherem Start, z. B. „Strava-Update
   laut scripts/UPDATE.md, aber ab 27.06.“ (Ablauf in `UPDATE.md`, Abschnitt „Gelöschte Einheiten, die älter als
   14 Tage sind“).

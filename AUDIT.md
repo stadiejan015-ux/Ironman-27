@@ -71,6 +71,16 @@ Keine Funde.
   im Wochenumfang und beim Wochen-Minimum. Bisher gibt es keine solche Einheit, die Zahlen stimmen also noch.
 - **Status: behoben.** Es gibt jetzt eine einzige Liste, die überall gilt.
 
+### W7 · Strava benannte ein Feld um, deine Serie blieb stehen (gefunden am 25.12.2026)
+
+- **Was:** Seit Anfang Dezember heißt die Länge deiner Trainings-Serie in der Antwort von Strava anders. Das
+  Update-Skript fand sie nicht mehr und ließ den alten Wert stehen: 69 statt 71 Wochen.
+- **Warum ein Problem:** Die Zahl war falsch und niemand hätte es gemerkt. Dasselbe könnte bei Bestzeiten, Zonen oder
+  Einheiten passieren, und davon hängen Prognose und Plan ab.
+- **Status: behoben** (Paket 9). Das Skript kennt den neuen Namen. Fehlt künftig eine Angabe, meldet das Update eine
+  WARNUNG. Fehlt den Einheiten die Dauer oder Distanz, schreibt es nichts. Geprüft mit echten Antworten vom 25.12.:
+  Bestzeiten, Zonen, Gewicht und die Zone-2-Auswertung kommen richtig an.
+
 ## Später
 
 Diese Punkte waren bei der Prüfung dokumentiert, aber nicht geändert. Nichts davon verfälschte eine Zahl. Was seitdem

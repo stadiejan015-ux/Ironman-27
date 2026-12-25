@@ -57,6 +57,15 @@ function zoneState(db, zones, fresh) {
   return { zones: db.zones, warning: `Puls-Zonen in js/data.js geändert (Zone 2 früher ${z2(db.zones)}, jetzt ${z2(zones)}). Die Zone-2-Auswertung älterer Einheiten rechnet noch mit den alten. Bitte Claude Code sagen: „Zone-2-Daten mit den neuen Zonen neu berechnen“.` };
 }
 
+// Hat Strava ein Feld umbenannt, fehlt ein wichtiges und ein unbekanntes ist da. Dann nicht auswerten: Gespeicherte Einheiten
+// werden nicht noch einmal gerechnet, ein falsches Ergebnis (z. B. „ohne Puls“) bliebe für immer stehen.
+const CORE = ["time", "heart_rate", "velocity_smooth", "moving"];
+const KNOWN = [...CORE, "watts", "cadence", "cadence_unit", "distance", "altitude", "grade_smooth", "temp", "location"];
+function renamed(streams) {
+  const keys = Object.keys(streams || {}), gone = CORE.filter((k) => !keys.includes(k)), extra = keys.filter((k) => !KNOWN.includes(k));
+  return gone.length && extra.length ? `Strava-Antwort ohne ${gone.join(", ")}, dafür mit ${extra.join(", ")}. Vermutlich heißt ein Feld jetzt anders: scripts/process_streams.js anpassen.` : null;
+}
+
 function main() {
   const Z2 = require("../js/z2.js");
   const args = process.argv.slice(2);
@@ -92,6 +101,8 @@ function main() {
       console.error(`! ${id}: Stream-Datei unlesbar (${e.message}) – übersprungen, wird beim nächsten Lauf erneut versucht`);
       continue;
     }
+    const odd = renamed(streams);
+    if (odd) { console.log(`WARNUNG: ${id} nicht ausgewertet. ${odd}`); continue; }
     byId.set(id, Z2.analyzeActivity(meta, streams, T.z2, T.zones.hr));
     fresh.add(id);
     done++;
@@ -115,4 +126,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { pruneOrphans, stravaRows, zoneState };
+module.exports = { pruneOrphans, stravaRows, zoneState, renamed };

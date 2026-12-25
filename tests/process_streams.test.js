@@ -67,4 +67,13 @@ test("Puls-Zonen geändert: Warnung, bis alle alten Einheiten neu gerechnet sind
   assert.deepEqual(PS.zoneState({ zones: OLD, activities: acts }, NEW, new Set(["1", "2"])), { zones: NEW, warning: null });
 });
 
+test("Umbenanntes Feld in der Strava-Antwort: nicht auswerten, sondern melden", () => {
+  const ok = { time: [0, 1], heart_rate: [95, 96], velocity_smooth: [0, 3], moving: [false, true], cadence: [0, 80], cadence_unit: "steps/min" };
+  const { heart_rate, ...ohnePuls } = ok;
+  assert.equal(PS.renamed(ok), null);
+  assert.equal(PS.renamed(ohnePuls), null, "ohne Pulsgurt gelaufen");
+  assert.equal(PS.renamed({ ...ok, neues_feld: [1] }), null, "neues Feld, aber nichts fehlt");
+  assert.match(PS.renamed({ ...ohnePuls, heartrate: heart_rate }), /ohne heart_rate, dafür mit heartrate/);
+});
+
 console.log(`\n${n} Tests bestanden.`);
