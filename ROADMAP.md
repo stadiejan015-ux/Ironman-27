@@ -215,7 +215,8 @@ dich an den Marathon und das Trainingslager, wenn es Zeit wird.
 6. **Bezeichnungen:** Die Zeiträume stehen öffentlich im Repo. Sollen sie neutral heißen („Flex-Block“) statt
    „Reise“?
 7. **Aufbau (01.03.–18.04.):** 17,5–25 h pro Woche liegen weit über deiner größten Woche bisher (13,9 h). Soll ich den
-   Aufbau begrenzen, z. B. auf 18 h? Die langen Einheiten bleiben dabei, nur lockere kurze werden weniger.
+   Aufbau begrenzen, z. B. auf 18 h? Die langen Einheiten sollen dabei bleiben, nur die kurzen werden kürzer. Dafür braucht es
+   eine kleine neue Regel: Nur die Stunden zu senken würde auch die lange Fahrt von 5:30 auf 3:45 h kürzen.
 8. **Rad-Ziel 5:15 h:** Dafür bräuchtest du nach dem Modell 342 W FTP, heute sind es 286 W. Neu festlegen nach dem Test am
    27.01.?
 9. **Startzeit in Frankfurt:** Sobald sie in der Athleten-Info steht, zeigt der Rennplan echte Uhrzeiten.

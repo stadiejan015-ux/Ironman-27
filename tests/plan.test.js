@@ -643,6 +643,7 @@ test("Rund um den Marathon im Training: 5 Tage davor und 7 Tage danach leichter 
   assert.equal(PL.dayPlan(S, "2027-03-18").note, "Keine Kraft mehr: noch 2 Tage bis „Marathon in Zone 2, privat“. Dazu kürzer und nichts Hartes.");
   assert.ok(!rowsOf(S, "2027-03-25").some((x) => /Leg/.test(x)), "Do 25.03., 5 Tage danach: kein Leg Day");
   assert.ok(rowsOf(S, "2027-03-26").includes("Oberkörper 70 strength"), "Oberkörper bleibt");
+  assert.equal(PL.weekCounts(S, "2027-03-17").text.strength, "1× Kraft (1× Leg Day)", "Texte zählen nur, was in der Woche stattfindet");
   // In der Erholungswoche ist die Dauer schon kürzer: Sie bleibt, nur nichts Hartes und kein Leg Day
   const E = marathon("2027-03-27");
   assert.deepEqual(rowsOf(E, "2027-03-31"), ["Lauf locker 45 easy", "Rad Zone 2 55 easy"]);

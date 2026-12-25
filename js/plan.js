@@ -259,11 +259,11 @@
   }
   const dropped = (r, s) => !!r && isStrength(s) && (r.rule === "gym" || isLegs(s));
   // Vorlage für genau diese Woche: Einheiten der Phase (swap), ohne die Kraft, die vor einem Termin ausfällt. Vor einem Termin
-  // mit calm zählt sie hier noch mit und fällt erst in dayPlan weg: Die freie Zeit soll nicht in die Ausdauer gehen.
-  function weekTemplate(season, phase, mon) {
+  // mit calm zählt sie für die Dauer noch mit und fällt erst in dayPlan weg: Die freie Zeit soll nicht in die Ausdauer gehen.
+  function weekTemplate(season, phase, mon, forMinutes = true) {
     return (season.week || []).map((d, i) => {
       const x = swapDay(d, phase && phase.swap), r = raceRule(season, mon + i);
-      return r && !r.event.calm && x && x.sessions ? { ...x, sessions: x.sessions.filter((s) => !dropped(r, s)) } : x;
+      return r && !(forMinutes && r.event.calm) && x && x.sessions ? { ...x, sessions: x.sessions.filter((s) => !dropped(r, s)) } : x;
     });
   }
 
@@ -703,7 +703,7 @@
     if (!p) return null;
     const start = Math.max(n, dn(p.from), isNaN(from) ? -Infinity : from);
     const rules = p.rules || {};
-    const all = scaleWeek(weekTemplate(season, p, mondayOf(start)), parseHours(p.hours)[0], rules).flat();      // ohne Kraft, die vor einem Termin ausfällt
+    const all = scaleWeek(weekTemplate(season, p, mondayOf(start), false), parseHours(p.hours)[0], rules).flat();      // ohne Kraft, die vor einem Termin ausfällt
     const count = (sport) => all.filter((s) => s.sport === sport && !isStrength(s)).length;
     const strengthBy = [];
     for (const s of all.filter(isStrength)) { const e = strengthBy.find((x) => x[0] === s.title); if (e) e[1]++; else strengthBy.push([s.title, 1]); }
