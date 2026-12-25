@@ -1,12 +1,14 @@
 /*
  * Abnahme im Browser: jeder Stichtag nur über den Link ?heute=JJJJ-MM-TT (keine feste Uhr), iPhone und iPad,
  * hell und dunkel (hell in Europe/Berlin, dunkel in Asia/Makassar = Bali-Zeit). Dazu: ungültiges Datum, ohne Parameter,
- * „Beenden“, nichts gespeichert und die Seite mit Parameter aus dem Service Worker (Server aus).
+ * „Beenden“, nichts gespeichert, die eigenen Ansichten (Wochenplan, Alle Wochen, Rennplan), das Kalender-Abo und die
+ * Seite mit Parameter aus dem Service Worker (Server aus).
  *
  * Läuft nicht im normalen Testlauf (braucht Playwright mit Chromium). Aufruf aus dem Repo-Ordner:
  *   node tests/browser/abnahme.mjs              → Bericht, Exit-Code 1 bei Problemen
  *   node tests/browser/abnahme.mjs <Ordner>     → zusätzlich Bildschirmfotos (iPhone) in <Ordner>
- *   ABNAHME_NUR=2027-01-12 node tests/browser/abnahme.mjs  → nur dieser Stichtag (plus die Prüfungen am Ende)
+ *   ABNAHME_NUR=2027-01-12,2027-06-27 node tests/browser/abnahme.mjs  → nur diese Stichtage (plus die Prüfungen am Ende);
+ *     mit aufgeteilten Tagen in mehreren Aufrufen nebeneinander geht es schneller
  * Die Erwartungen stehen auch in README.md („Abnahme vor dem 12.01.“). Weicht etwas ab: Ursache suchen, nicht die
  * Erwartung anpassen.
  */
@@ -35,14 +37,19 @@ const CASES = [
   { date: "2027-02-02", sessions: ["Schwimmen Serie · 35 min", "Rad Zone 2 · 65 min"], soll: "13",
     notes: { "Schwimmen Serie": "CSS-Test vom 29.01. noch nicht eingetragen – Zeiten Claude Code sagen", "Rad Zone 2": "FTP-Test vom 27.01. noch nicht eingetragen – Wert Claude Code sagen" } },
   { date: "2027-02-18", sessions: ["Leg Day · 70 min", "Schwimmen Technik · 45 min"], soll: "17,3", head: "Noch 2 Tage bis Trainingslager" },
+  { date: "2027-02-20", sessions: ["Langer Lauf · 1:30 h", "Technik-Schwimmen · 60 min"], soll: "17,3", noSport: "Kraft" },
   { date: "2027-02-22", sessions: ["Lauf locker · 65 min"], soll: "16,5", noSport: "Kraft", focus: "Lange Fahrten mit echten Watt" },
   { date: "2027-03-10", sessions: ["Lauf-Intervalle · 55 min", "Rad Zone 2 · 70 min"], soll: "17,5" },
   { date: "2027-03-30", sessions: ["Schwimmen Serie · 45 min", "Rad Zone 2 · 75 min"], soll: "14,9" },
   { date: "2027-04-24", head: "Heute: Konstanzer Triathlon", soll: "6,9", event: "1,3" },
+  { date: "2027-05-08", sessions: ["Langer Lauf · 1:50 h", "Technik-Schwimmen · 20 min"], soll: "8", noSport: "Rad" },
   { date: "2027-05-16", sessions: ["Lauf locker · 20 min"], soll: "8", noSport: "Rad", focus: "Erhaltung mit Laufen, Schwimmen, Gym" },
-  { date: "2027-06-27", head: "Heute: Ironman Frankfurt", soll: "18", event: "11,7" },
+  { date: "2027-06-06", sessions: ["Lange Fahrt im Renntempo · 4:00 h", "Koppellauf · 30 min"], soll: "14,8" },
+  { date: "2027-06-17", sessions: ["Schwimmen Technik · 25 min"], soll: "9", noSport: "Kraft", dayNote: "Kein Leg Day: noch 10 Tage bis „Ironman Frankfurt“." },
+  { date: "2027-06-24", sessions: ["Schwimmen Technik · 20 min"], soll: "15,2", event: "11,7", noSport: "Kraft", head: "Noch 3 Tage bis Frankfurt" },
+  { date: "2027-06-27", head: "Heute: Ironman Frankfurt", soll: "15,2", event: "11,7" },
 ];
-if (process.env.ABNAHME_NUR) CASES.splice(0, CASES.length, ...CASES.filter((c) => c.date === process.env.ABNAHME_NUR));
+if (process.env.ABNAHME_NUR) { const nur = process.env.ABNAHME_NUR.split(","); CASES.splice(0, CASES.length, ...CASES.filter((c) => nur.includes(c.date))); }
 const WD = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];
 const ddmm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 const utc = (iso) => new Date(`${iso}T12:00:00Z`);
@@ -84,7 +91,8 @@ const ready = (page) => page.waitForFunction(() => window.__appReady && document
 // Text und Überlauf eines Bereichs (sichtbare Seite)
 const pageCheck = (page) => page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, text: document.body.innerText }));
 
-for (const [dk, devName] of DEVICES) for (const [sk, scheme, tz] of SCHEMES) {
+// iPhone und iPad, hell und dunkel laufen gleichzeitig (vier Fenster), je Fenster ein Stichtag nach dem anderen
+await Promise.all(DEVICES.flatMap(([dk, devName]) => SCHEMES.map(async ([sk, scheme, tz]) => {
   for (const c of CASES) {
     const id = `${ddmm(c.date)} [${dk} ${sk}]`;
     const bad = (msg) => problems.push(`${id} ${msg}`);
@@ -179,7 +187,37 @@ for (const [dk, devName] of DEVICES) for (const [sk, scheme, tz] of SCHEMES) {
     errs.forEach((e) => bad(e));
     await ctx.close();
   }
-}
+})));
+
+// ---------- eigene Ansichten: Wochenplan, Alle Wochen, Rennplan, Kalender-Abo, nach dem Rennen ----------
+await Promise.all(DEVICES.map(async ([dk, devName], k) => {
+  const [sk, scheme, tz] = SCHEMES[k], { ctx, page, errs } = await newPage(devName, scheme, tz);
+  const bad = (msg) => problems.push(`Ansichten [${dk} ${sk}] ${msg}`);
+  const open = async (hash, day) => {
+    await page.goto(`${BASE}?heute=${day}#${hash}`, { waitUntil: "load" });
+    await page.waitForFunction(() => window.__appReady, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const pc = await pageCheck(page);
+    if (pc.sw > pc.iw) bad(`#${hash}: seitlicher Überlauf ${pc.sw} > ${pc.iw}`);
+    if (BAD_TEXT.test(pc.text)) bad(`#${hash}: NaN/undefined/null`);
+    return pc.text.replace(/\u00a0/g, " ");
+  };
+  const woche = await open("plan-woche-2027-02-20", "2027-02-10");
+  for (const t of ["15.02. – 21.02.", "Soll 17,3 h", "Montag 15.02.", "Sonntag 21.02.", "Lange Ausfahrt · 4:55 h"]) if (!woche.includes(t)) bad(`Wochenplan: „${t}“ fehlt`);
+  const alle = await open("plan-wochen", "2027-02-10");
+  for (const t of ["Umfangreichste Woche", "12.04. – 18.04.", "langer Lauf 2:45 h, lange Fahrt 5:30 h", "Gestrichelt: deine größte Woche bisher"]) if (!alle.includes(t)) bad(`Alle Wochen: „${t}“ fehlt`);
+  const rennen = await open("plan-rennen", "2027-06-20");
+  for (const t of ["Prognose ", "Ziel 11:40 h", "Wechsel 1, 6 min.", "g Kohlenhydrate pro Stunde", "Packliste"]) if (!rennen.includes(t)) bad(`Rennplan: „${t}“ fehlt`);
+  const danach = await open("heute", "2027-07-05");
+  if (!/Ironman Frankfurt war vor 8 Tagen/.test(danach)) bad("nach dem Rennen: „Ironman Frankfurt war vor 8 Tagen“ fehlt");
+  // Kalender-Abo: Link öffnet die Kalender-App (webcal), die Datei liegt daneben und ist ein Kalender
+  await page.click("#settingsBtn");
+  const cal = await page.evaluate(async () => { const a = document.querySelector('#calBox a'), r = await fetch("plan.ics"); return { href: a && a.href, status: r.status, start: (await r.text()).slice(0, 15) }; });
+  if (!/^webcal:\/\/.+\/plan\.ics$/.test(cal.href || "") || cal.status !== 200 || cal.start !== "BEGIN:VCALENDAR") bad(`Kalender-Abo: ${JSON.stringify(cal)}`);
+  if (dk === "iPhone") console.log(`Ansichten: Wochenplan, Alle Wochen, Rennplan, nach dem Rennen, Kalender-Abo (${cal.href})`);
+  errs.forEach((e) => bad(e));
+  await ctx.close();
+}));
 
 // ---------- ungültiges Datum, ohne Parameter, „Beenden“ ----------
 {
