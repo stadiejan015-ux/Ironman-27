@@ -374,6 +374,7 @@
     if (isNaN(m)) return null;
     const days = Array.from({ length: 7 }, (_, k) => dayPlan(season, ymd(m + k)));
     if (!days.some((d) => d.kind !== "free" && d.kind !== "none")) return null;      // kein Soll (Reise, alte Wochen)
+    if (!days.some((d) => d.sessions.some((s) => s.min && (s.sport === "event" || SPORTS.includes(s.sport))))) return null;   // nur Erholung (nach dem Rennen)
     const until = opts.until != null ? dn(opts.until) : m + 6;
     days.forEach((d, k) => {
       if (m + k > until) return;
@@ -465,7 +466,7 @@
   const mmss = (sec) => { sec = Math.round(sec); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
   function fill(text, zones) {
     const z = zones || {}, pair = (a) => Array.isArray(a) && a[0] != null && a[1] != null;
-    const ftp = Number(z.ftp), css = Number(z.css), p2 = z.power && z.power[1], r2 = z.run && z.run[1], h2 = z.hr && z.hr[1];
+    const ftp = Number(z.ftp), css = Number(z.css), p2 = z.power && z.power[1], r2 = z.run && z.run[1], h2 = z.hr && z.hr[1], h3 = z.hr && z.hr[2];
     const map = {
       ss: ftp > 0 ? `${Math.round(ftp * 0.88)}–${Math.round(ftp * 0.93)}` : "88–93 % FTP",
       // Zone 2 wie bei Strava: über 55 % bis 75 % der FTP (286 W → 158–215 W); ohne FTP Stravas Leistungszone
@@ -475,9 +476,10 @@
       rp: Number(z.rp) > 0 ? `${mmss(Number(z.rp))} /km` : "Marathon-Tempo",
       z2: pair(r2) && r2[0] > 0 && r2[1] > 0 ? `${mmss(1000 / r2[1])}–${mmss(1000 / r2[0])} /km` : "Zone-2-Tempo",
       hr2: pair(h2) ? `${h2[0]}–${h2[1]} bpm` : "Zone 2",
+      hr3: pair(h3) ? `${h3[0]}–${h3[1]} bpm` : "Zone 3",
       hr1: pair(h2) ? `unter ${h2[0]} bpm` : "sehr locker",
     };
-    return String(text || "").replace(/\{(ss|p2|css|im|rp|z2|hr2|hr1)\}/g, (_, k) => map[k]);
+    return String(text || "").replace(/\{(ss|p2|css|im|rp|z2|hr3|hr2|hr1)\}/g, (_, k) => map[k]);
   }
 
   function loadCheck({ level = 0, ratio = null, throttle = true, limit = 1.5 } = {}) {

@@ -52,14 +52,14 @@ window.TRAINING = {
         // rund 10 % länger als im Mai (größere Sprünge erhöhen das Verletzungsrisiko).
         swap: {
           "Langer Lauf": { keep: true, min: 120 },
-          "Lange Ausfahrt": { keep: true, title: "Lange Fahrt im Renntempo", detail: "Zone 2 ({p2} W), darin 3 × 40 min im Ironman-Tempo ({im} W) mit 10 min locker dazwischen, am ersten Wochenende nur 3 × 20 min. Rad, Kleidung und Verpflegung wie am Renntag." },
+          "Lange Ausfahrt": { keep: true, title: "Lange Fahrt im Renntempo", detail: "Zone 2 ({p2} W, draußen Puls {hr2}), darin 3 × 40 min im Ironman-Tempo ({im} W, draußen Puls oben in Zone 2) mit 10 min locker dazwischen, am ersten Wochenende nur 3 × 20 min. Rad, Kleidung und Verpflegung wie am Renntag." },
           "Koppellauf": { keep: true, detail: "Direkt nach dem Rad: 20 min im geplanten Marathon-Tempo ({rp}), dann locker auslaufen. Bewusst bremsen, die Beine laufen am Anfang zu schnell." },
           "Schwimmen locker": { title: "Freiwasser mit Neo", detail: "Gleichmäßig locker im Neo, alle 8–10 Züge nach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken, Fokus Wasserlage." },
         },
         focus: ["Radgefühl zurückholen", "Lange Fahrt im Renntempo", "Koppeleinheit", "Freiwasser mit Neo"] },
       { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", ramp: "down",
         swap: {
-          "Lange Ausfahrt": { title: "Ausfahrt im Renntempo", detail: "Locker in Zone 2 ({p2} W), darin 3 × 10 min im Ironman-Tempo ({im} W) mit 5 min locker dazwischen. Danach Reifen, Schaltung und Bremsen prüfen." },
+          "Lange Ausfahrt": { title: "Ausfahrt im Renntempo", detail: "Locker in Zone 2 ({p2} W, draußen Puls {hr2}), darin 3 × 10 min im Ironman-Tempo ({im} W, draußen Puls oben in Zone 2) mit 5 min locker dazwischen. Danach Reifen, Schaltung und Bremsen prüfen." },
           "Koppellauf": { detail: "Direkt nach dem Rad im geplanten Marathon-Tempo ({rp}), kurze schnelle Schritte." },
           "Schwimmen locker": { title: "Freiwasser mit Neo", detail: "Locker im Neo mit 4 × 1 min im Renntempo, alle 8–10 Züge nach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken." },
         },
@@ -86,7 +86,7 @@ window.TRAINING = {
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
     // mindestens 20 min. easy = Titel, wenn die Einheit locker statt intensiv sein soll; when = Tageszeit.
     // Platzhalter: {ss} Sweet-Spot-Watt und {p2} Watt Zone 2 (beide aus der aktuellen FTP, siehe prediction.bike.ftpTests),
-    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2,
+    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} und {hr3} Puls Zone 2 und 3,
     // {im} Watt im Ironman-Tempo (prediction.bike.intensityRange × FTP), {rp} Marathon-Tempo aus der Zielzeit (goals.run).
     // short: kürzerer Text für kürzere Einheiten, [unter so vielen Minuten, Text]. long: true = zählt als lange Einheit
     // in der Übersicht „Alle Wochen“.
@@ -119,7 +119,7 @@ window.TRAINING = {
         { sport: "swim", title: "Technik-Schwimmen", min: 45, max: 60, type: "easy", detail: "Drills und lockere 50er, Fokus Atmung und Wasserlage." },
       ] },
       { day: "So", sessions: [
-        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", long: true, easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W), darin 3 × 15 min Sweet Spot ({ss} W) mit 5 min locker dazwischen. Verpflegung üben." },
+        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", long: true, easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W, draußen Puls {hr2}), darin 3 × 15 min Sweet Spot ({ss} W, draußen Puls oben in Zone 3, {hr3}) mit 5 min locker dazwischen. Verpflegung üben." },
         { sport: "run", title: "Koppellauf", min: 30, max: 75, type: "easy", brick: true, detail: "Direkt nach dem Rad locker in Zone 2 ({z2}), kurze schnelle Schritte." },
       ] },
     ],
@@ -139,11 +139,11 @@ window.TRAINING = {
         prep: [[7, "Strecke und Verpflegung festlegen. Kein Rennen: von Anfang an in Zone 2 bleiben."], [1, "Schuhe, Gels und Getränke bereitlegen, nichts Neues ausprobieren."]] },
       { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25, noLegsDays: 4, noGymDays: 2,
         prep: [[7, "Rad prüfen und beide Wechsel einmal durchspielen: Helm, Startnummernband, Schuhe. Startzeit beim Veranstalter nachsehen."],
-          [1, "Tasche packen, Reifen aufpumpen, früh schlafen. Frühstück 2–3 h vor dem Start, so wie du es kennst."]] },
+          [1, "Tasche packen (Packliste: Tab Plan, Rennplan), Reifen aufpumpen, früh schlafen. Frühstück 2–3 h vor dem Start, so wie du es kennst."]] },
       { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals", noLegsDays: 10, noGymDays: 5,
         prep: [[28, "Rad zur Durchsicht geben: Reifen, Kette, Bremsen. Lange Einheiten ab jetzt nur mit der Verpflegung vom Renntag."],
           [14, "Ab jetzt nichts Neues mehr: Schuhe, Kleidung, Riegel und Gels wie in den langen Einheiten. Rennplan im Tab Plan durchgehen."],
-          [7, "Umfang runter, kurze schnelle Abschnitte bleiben. Viel schlafen. Athleten-Info lesen: Startzeit, Check-in, Beutel."],
+          [7, "Umfang runter, kurze schnelle Abschnitte bleiben. Viel schlafen. Athleten-Info lesen: Startzeit, Check-in, Beutel. Packliste im Rennplan durchgehen."],
           [1, "Rad und Beutel abgeben, die Zeiten stehen in der Athleten-Info. Früh und bekannt essen, alles für morgen hinlegen."]] },
     ],
     // Leistungstests: Am Testtag ersetzt der Test die erste Einheit derselben Sportart (sport), mit fester Dauer
@@ -311,6 +311,29 @@ window.TRAINING = {
     mixFrom: 60,
     drinkMl: [400, 800],
     loading: { days: 2, gPerKg: [10, 12], fromH: 1.5 },
+  },
+
+  // Rennplan (Tab Plan, js/raceplan.js): Zwischenzeiten ab dem Start aus Prognose oder Zielzeiten, je Abschnitt
+  // gleichmäßig gerechnet. start = deine Startzeit („06:30“), sobald sie feststeht: dann stehen auch Uhrzeiten da.
+  // marks = Punkte auf Rad und Lauf in km. powerMeter: false = das Rad misst draußen keine Watt, dann steht der Puls vorn.
+  // rules = eine Regel je Abschnitt (Platzhalter wie in season.week). packing = Packliste, Häkchen bleiben auf dem Gerät.
+  racePlan: {
+    start: null,
+    powerMeter: false,
+    marks: { bike: [45, 90, 135], run: [10, 21.1, 30] },
+    rules: {
+      swim: "Die ersten 200 m bewusst ruhig, dann gleichmäßig. Hinter ähnlich Schnellen zu schwimmen spart Kraft.",
+      t1: "Erst den Helm aufsetzen und schließen, dann das Rad nehmen.",
+      bike: "Gleichmäßig in Zone 2 bleiben: Puls {hr2}, das entspricht etwa {im} W. In der ersten Stunde eher am unteren Rand, an Anstiegen kaum mehr drücken, bergab rollen lassen. Alle 15–20 min essen, alle 10 min trinken.",
+      t2: "Die letzten 10 min locker treten. Schuhe, Kappe, Gels, dann ruhig loslaufen.",
+      run: "Die ersten 5 km bewusst bremsen, sie fühlen sich zu leicht an. An den Verpflegungsstellen darfst du gehen, trinken und weiterlaufen. Ab Kilometer 30 zählt nur noch, gleichmäßig weiterzukommen.",
+    },
+    packing: [
+      ["Schwimmen", ["Neoprenanzug", "Triathlon-Anzug", "Schwimmbrille", "Ersatzbrille", "Creme gegen Scheuern"]],
+      ["Rad", ["Rad, geprüft und geputzt", "Helm", "Radschuhe", "Sonnenbrille", "Startnummernband", "Trinkflaschen, gefüllt", "Riegel und Gels fürs Rad", "Ersatzschlauch, Reifenheber, Pumpe", "Radcomputer, geladen"]],
+      ["Laufen", ["Laufschuhe", "Socken", "Kappe", "Gels fürs Laufen"]],
+      ["Allgemein", ["Ausweis und Anmeldung", "Startnummer und Zeitmess-Chip", "Uhr, geladen", "Pulsgurt", "Sonnencreme", "Frühstück wie im Training", "Warme Sachen für danach"]],
+    ],
   },
 
   // Eigene Herzfrequenz-Zonen (ersetzen die Strava-Standardzonen auf der ganzen Seite).

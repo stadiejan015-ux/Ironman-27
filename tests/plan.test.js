@@ -814,4 +814,22 @@ test("Alle Wochen bis zum Rennen: Soll, langer Lauf und lange Fahrt je Woche", (
   assert.equal(PL.seasonWeeks(SEASON, "2027-07-15").length, 0);
 });
 
+test("Nach dem Rennen gibt es kein Soll mehr (nur Erholung): null statt 0 h", () => {
+  assert.strictEqual(PL.weekTargets(T.season, "2027-06-28"), null);
+  assert.strictEqual(PL.weekTargets(T.season, "2027-07-05"), null);
+  assert.ok(PL.weekTargets(T.season, "2027-01-11").total > 0);
+  // Teilwoche bis zu einem Tag, an dem noch nichts zählt („Locker ankommen“): Soll bis heute 0, aber die Woche hat eins
+  assert.strictEqual(PL.weekTargets(T.season, "2027-01-11", { until: "2027-01-12" }).total, 0);
+});
+
+test("Puls-Platzhalter: Zone 2 und Zone 3 aus den eigenen Zonen; lange Fahrt nennt für draußen den Puls", () => {
+  const hr = T.zones.hr;
+  assert.strictEqual(PL.fill("{hr2} {hr3}", { hr }), "130–152 bpm 153–175 bpm");
+  assert.strictEqual(PL.fill("{hr3}", {}), "Zone 3");
+  const long = T.season.week.flatMap((d) => d.sessions).find((x) => x.title === "Lange Ausfahrt");
+  assert.ok(/draußen Puls 130–152 bpm.*draußen Puls oben in Zone 3, 153–175 bpm/.test(PL.fill(long.detail, { ftp: 286, hr })));
+  // Rennspezifisch und Taper: auch die Abschnitte im Ironman-Tempo mit Puls für draußen
+  for (const p of T.season.phases) for (const x of Object.values(p.swap || {})) if (/\{im\}/.test(x.detail || "")) assert.ok(/draußen Puls/.test(x.detail), `${p.name}: ${x.detail}`);
+});
+
 console.log(`\n${n} Tests bestanden.`);
