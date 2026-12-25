@@ -164,4 +164,29 @@ test("Eigene Symbole: Schritte, Body Battery und Belastung statt überall dem Bl
   for (const m of M.REGISTRY) if (m.icon) assert.ok(known.includes(m.icon), `${m.key}: ${m.icon}`);
 });
 
+test("HRV-Status: Wort und Punkte; „NONE“ nach Nächten ohne Uhr ist kein schlechter Wert", () => {
+  const h = (d) => M.hrvStatus(d);
+  assert.deepEqual(h({ hrv: 80, hrvStatus: "BALANCED" }), { label: "Ausgeglichen", score: 85 });
+  assert.deepEqual(h({ hrv: 64, hrvStatus: "UNBALANCED" }), { label: "Unausgeglichen", score: 55 });
+  assert.deepEqual(h({ hrv: 29, hrvStatus: "LOW" }), { label: "Niedrig", score: 30 });
+  // echter Tag 25.12.2026: 69 ms, Normalbereich 62–103, Garmin ohne Status → gut, kein englisches Wort
+  assert.deepEqual(h({ hrv: 69, hrvStatus: "NONE", hrvLow: 62, hrvHigh: 103 }), { label: null, score: 100 });
+  // ohne Status gegen den Normalbereich: 85 % davon → (0,85 − 0,7) / 0,3 = 50 Punkte
+  assert.deepEqual(h({ hrv: 51, hrvStatus: "NONE", hrvLow: 60 }), { label: null, score: 50 });
+  assert.deepEqual(h({ hrv: 30, hrvStatus: null, hrvLow: 60 }), { label: null, score: 0 });
+  assert.deepEqual(h({ hrv: 72, hrvWeekly: 80 }), { label: null, score: 67 });      // ohne Normalbereich gegen den Wochenschnitt
+  assert.deepEqual(h({ hrv: 69, hrvStatus: "NONE" }), { label: null, score: null }, "nichts zum Vergleichen: keine Aussage");
+  assert.deepEqual(h(null), { label: null, score: null });
+});
+
+test("Ø 7 Tage: nur die letzten 7 Kalendertage, auch wenn dazwischen Tage fehlen (wie in der Detailansicht)", () => {
+  const D = (date, rhr) => ({ date, ...(rhr == null ? {} : { rhr }) });
+  // 20. und 21.12. fehlen ganz (Uhr nicht synchronisiert): 17. und 18.12. gehören nicht mehr zu den 7 Tagen bis zum 25.12.
+  const days = [D("2026-12-17", 44), D("2026-12-18", 46), D("2026-12-19", 49), D("2026-12-22"), D("2026-12-23"), D("2026-12-24", 49), D("2026-12-25", 50)];
+  assert.equal(M.recentAvg(days, "rhr", "2026-12-25"), (49 + 49 + 50) / 3);
+  assert.equal(M.recentAvg(days, "rhr", "2027-01-20"), null, "nur alte Werte: kein Durchschnitt");
+  assert.equal(M.recentAvg([], "rhr", "2026-12-25"), null);
+  assert.equal(M.recentAvg(days, "hrv", "2026-12-25"), null);
+});
+
 console.log(`\n${n} Tests bestanden.`);

@@ -1,0 +1,54 @@
+name: Tests
+
+# Prüft jeden Pull Request: grüner Haken = alle Tests bestanden, rotes Kreuz = noch nicht mergen.
+# Nur Lesezugriff, keine Secrets. Die Abnahme im Browser (tests/browser/abnahme.mjs) läuft weiter von Hand.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Alle Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          package-manager-cache: false   # keine Pakete im Repo, nichts zum Zwischenspeichern
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Alle Dateien laufen durch, auch wenn eine scheitert: So stehen alle Fehler in einem Lauf
+      - name: JavaScript-Tests in deutscher und in asiatischer Zeit
+        run: |
+          rot=0
+          for tz in Europe/Berlin Asia/Bangkok; do
+            for f in tests/*.test.js; do
+              if ! TZ=$tz node "$f" > "$RUNNER_TEMP/ausgabe.txt" 2>&1; then
+                echo "::error file=$f::Test fehlgeschlagen ($tz)"
+                cat "$RUNNER_TEMP/ausgabe.txt"
+                rot=1
+              fi
+            done
+          done
+          echo "$(ls tests/*.test.js | wc -l) Dateien geprüft"
+          exit $rot
+
+      - name: Python-Tests
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tests/update_garmin_test.py
+          python3 tests/update_strava_test.py

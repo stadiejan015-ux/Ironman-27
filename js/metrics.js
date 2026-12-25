@@ -21,6 +21,8 @@
  *   availablePeriods(points, today, allowed) → Zeiträume mit Daten („Alle“ nur, wenn es mehr als 60 T zeigt)
  *   defaultPeriod(metric, periods)      → Zeitraum beim Öffnen
  *   liftMetric(exercise, goal), register(metric), slug(text) → 1RM je Übung im Register (Hash #training-1rm-…)
+ *   recentAvg(days, field, today, n)    → Durchschnitt der letzten n Kalendertage (7), null ohne Werte
+ *   hrvStatus(day)                      → { label, score }: Garmins HRV-Status in Worten und als Punkte 0–100
  *   axis(metric, values)                → Achse (über js/charts.js), mit clamp/zero aus dem Register
  * Läuft im Browser (window.Metrics, braucht window.Charts) und in Node.
  */
@@ -85,7 +87,7 @@
     refs: goal ? [{ v: goal, label: `Ziel ${goal}` }] : [],
     about: bodyKg
       ? `Geschätztes 1RM als Zusatzgewicht aus den Titeln deiner Krafteinheiten in Garmin Connect, z. B. „Pull 5x20 @Bali“ (5 Wiederholungen mit 20 kg Zusatz). Das Körpergewicht zählt mit: (Körpergewicht + Zusatz) × (1 + Wiederholungen ÷ 30) − Körpergewicht, mit ${String(bodyKg).replace(".", ",")} kg Körpergewicht (Garmin-Waage oder eigener Eintrag in js/data.js, der neuere zählt). Ein PR ist ein neues bestes 1RM.${goal ? ` Ziel: ${goal} kg Zusatzgewicht für eine Wiederholung.` : ""}`
-      : `Geschätztes 1RM nach Epley (Gewicht × (1 + Wiederholungen ÷ 30)) aus den Titeln deiner Krafteinheiten in Garmin Connect, z. B. „Push 6x100 @Bali“. Ein PR ist ein neues bestes 1RM.${goal ? ` Ziel: ${goal} kg.` : ""}`,
+      : `Geschätztes 1RM nach Epley (Gewicht × (1 + Wiederholungen ÷ 30)) aus den Titeln deiner Krafteinheiten in Garmin Connect, z. B. „Oberkörper 6x100“. Auch eine einzelne Wiederholung rechnet die Formel etwas hoch: 1 × 100 kg ergibt 103,3 kg. Ein PR ist ein neues bestes 1RM.${goal ? ` Ziel: ${goal} kg.` : ""}`,
   });
   // Weitere Kennzahl zur Laufzeit ins Register (z. B. eine 1RM-Übung); gleicher Schlüssel wird ersetzt
   function register(m) {
@@ -137,6 +139,8 @@
     if (!s) return null;
     return mode === "sum" ? s.sum : mode === "last" ? s.last : mode === "max" ? s.max : mode === "median" ? s.median : s.avg;
   }
+  // „Ø 7 Tage“ auf den Kacheln: Kalendertage bis heute wie in der Detailansicht, fehlende Tage holen keine älteren nach
+  const recentAvg = (days, field, today, n = 7) => summarize(inWindow(series(days, field), windowOf(String(n), today)), "avg");
   // Zusammenfassung einer Kennzahl: eigene Rechnung (z. B. zeitgewichteter Anteil) oder per avg/sum/last/max
   const summarizeMetric = (m, points) => (m.aggregate ? (points.length ? m.aggregate(points) : null) : summarize(points, m.summary));
   // Veränderung zum gleich langen Zeitraum davor (bei „Alle“ gibt es keinen); mode: avg|median|sum|last|max oder eine Kennzahl
@@ -172,5 +176,14 @@
     return Charts.padAxis(vs, { clamp: metric.clamp || null });
   }
 
-  return { REGISTRY, byKey, SUMMARY_LABEL, PERIODS, series, windowOf, previousWindow, inWindow, daily, stats, summarize, summarizeMetric, change, availablePeriods, defaultPeriod, axis, slug, liftMetric, register, isoOf, addDays, daysBetween };
+  // HRV-Status von Garmin. Ohne Status (nach Nächten ohne Uhr meldet Garmin „NONE“) zählt der Wert der Nacht gegen die untere
+  // Grenze deines Normalbereichs, sonst gegen den Wochenschnitt: ab 100 % volle Punkte, bei 70 % keine.
+  const HRV = { BALANCED: ["Ausgeglichen", 85], UNBALANCED: ["Unausgeglichen", 55], LOW: ["Niedrig", 30], POOR: ["Schlecht", 30] };
+  function hrvStatus(day) {
+    const d = day || {}, known = HRV[d.hrvStatus], ref = d.hrvLow || d.hrvWeekly;
+    if (known) return { label: known[0], score: known[1] };
+    return { label: null, score: d.hrv && ref ? Math.round(Math.max(0, Math.min(1, (d.hrv / ref - 0.7) / 0.3)) * 100) : null };
+  }
+
+  return { REGISTRY, byKey, hrvStatus, recentAvg, SUMMARY_LABEL, PERIODS, series, windowOf, previousWindow, inWindow, daily, stats, summarize, summarizeMetric, change, availablePeriods, defaultPeriod, axis, slug, liftMetric, register, isoOf, addDays, daysBetween };
 });

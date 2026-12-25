@@ -92,7 +92,7 @@
   }
   const trend = (cur, prev, eps) => (cur == null || prev == null ? null : cur - prev > eps ? "up" : prev - cur > eps ? "down" : "flat");
 
-  function weeklySummary({ acts = [], gymSessions = [], garminDays = [], garminLoads = null, today, weekStart, cfg = {}, equipment = null }) {
+  function weeklySummary({ acts = [], gymSessions = [], garminDays = [], garminLoads = null, today, weekStart, cfg = {}, equipment = null, legsDue = true }) {
     const c = { ...DEFAULTS, ...(cfg.weekly || {}) };
     const flexCfg = cfg.flex || {}, gymCfg = cfg.gym || {};
     const mon = mondayOf(weekStart), sun = addDays(mon, 6);
@@ -203,7 +203,8 @@
       const nStag = Gym.progOf(stagnant[0], gymCfg).stagnation;
       hints.push({ key: "stagnation", text: `Seit ${nStag} Einheiten kein Fortschritt bei ${stagnant.join(", ")}.` });
     }
-    if (!splits.Legs) hints.push({ key: "legs", text: running ? "Legs kam diese Woche bisher nicht vor." : "Legs kam in dieser Woche nicht vor." });
+    // legsDue = false: laut Plan war in dieser Woche bis heute kein Leg Day dran (Trainingslager, Rennwoche)
+    if (!splits.Legs && legsDue !== false) hints.push({ key: "legs", text: running ? "Legs kam diese Woche bisher nicht vor." : "Legs kam in dieser Woche nicht vor." });
     const swimCfg = { ...Flex.SINCE_DEFAULTS.swim, ...((cfg.sinceLast || {}).swim || {}) };
     const poolOk = !(week.flex && equipment && !equipment.includes("pool"));
     if (poolOk) {

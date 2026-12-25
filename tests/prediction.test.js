@@ -135,8 +135,8 @@ const path = require("path");
 const P = require("../js/prediction.js");
 const PL = require("../js/plan.js");
 const W = {};
-for (const f of ["data.js", "strava-data.js"]) new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))(W);
-const TR = W.TRAINING, SEASON = TR.season;
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "strava-data.js"), "utf8"))(W);
+const TR = require("./stand.js").stand(), SEASON = TR.season;
 const FTP_TESTS = TR.prediction.bike.ftpTests || [];
 const EXAMPLE = FTP_TESTS.concat({ date: "2027-01-27", ftp: 268, note: "Beispiel nur im Test" });   // nicht in data.js
 const ftpAt = (tests, date) => P.currentFtp({ tests, strava: 286, fallback: 250, date });
@@ -247,6 +247,94 @@ test("Sub-12 ehrlich: Haken nur, wenn die ganze Spanne unter 12 h liegt", () => 
   // predictRace liefert den Zustand mit
   const p = predictRace(data, config);
   assert.deepEqual(p.sub, P.subState({ ...p.total, target: p.subTarget }));
+});
+
+// ---------- Paket 9: genug Schwimmeinheiten, was das Ziel braucht, was Zeit bringt ----------
+test("Schwimmen ohne CSS-Test: zu wenige Einheiten in 6 Wochen → die neuesten 5 ab 1.000 m, der Text sagt es", () => {
+  const cfg = { ...config, swim: { ...config.swim, fallbackMinSwims: 5 } };
+  const swim = (date, km, pace) => [`${date}T09:00`, "Swim", "x", km, km * 10 * pace, 0];
+  const list = [swim("2026-12-13", 1.5, 98), swim("2026-10-11", 2, 126), swim("2026-10-07", 2, 129), swim("2026-10-05", 0.6, 90),
+    swim("2026-10-04", 1.5, 145), swim("2026-09-30", 1.2, 139), swim("2026-09-26", 1.2, 200)];
+  const p = predictRace({ strava: { ...strava, activities: list }, garmin: { days: [] }, asOf: "2026-12-25" }, cfg);
+  // Median von 98, 126, 129, 145, 139 = 129 s/100 m (nicht 98 aus der einen neuen Einheit)
+  approx(p.swim.pace100, 129 - 4, 1e-9, "Renn-Pace");
+  assert.equal(p.swim.confidence, "niedrig");
+  assert.match(p.swim.inputs[0], /Median-Pace aus den neuesten 5 Einheiten ab 1\.000 m \(30\.09\.–13\.12\.2026; in den letzten 6 Wochen nur 1\): 2:09 \/100 m/);
+  assert.ok(p.swim.optimistic < p.swim.realistic && p.swim.realistic < p.swim.conservative, "mit Spanne");
+  // genug neue Einheiten: wie bisher nur die letzten 6 Wochen
+  const many = Array.from({ length: 5 }, (_, i) => swim(`2026-12-${10 + i}`, 1.5, 120)).concat(list.slice(1));
+  approx(predictRace({ strava: { ...strava, activities: many }, garmin: { days: [] }, asOf: "2026-12-25" }, cfg).swim.pace100, 116, 1e-9, "letzte 6 Wochen");
+  // ohne die Einstellung wie bisher (eine Einheit genügt)
+  approx(predictRace({ strava: { ...strava, activities: list }, garmin: { days: [] }, asOf: "2026-12-25" }, config).swim.pace100, 94, 1e-9, "alt");
+  assert.equal(TR.prediction.swim.fallbackMinSwims, 5);
+});
+
+test("Was das Ziel braucht: mit genau diesen Werten kommt die Zielzeit heraus", () => {
+  const goals = { swim: "1:25:00", bike: "5:15:00", run: "4:50:00" };
+  const g = P.goalNeeds(data, config, goals);
+  assert.deepEqual([g.swim.goal, g.bike.goal, g.run.goal], [5100, 18900, 17400]);
+  // Gegenprobe: die nötigen Werte einsetzen → Zielzeit
+  const withFtp = predictRace(data, { ...config, bike: { ...config.bike, ftpTests: [{ date: "2026-11-01", ftp: g.bike.need }] } });
+  approx(withFtp.bike.realistic, 18900, 1, "Rad");
+  assert.ok(g.bike.need > 330 && g.bike.need < 350, `FTP ${g.bike.need}`);
+  assert.deepEqual([g.bike.now, g.bike.ok], [286, false]);
+  const css = { ...config, swim: { ...config.swim, cssTests: [{ date: "2026-11-01", t400: g.swim.need * 4 + 0, t200: g.swim.need * 2 }] } };
+  approx(predictRace(data, css).swim.realistic, 5100, 0.5, "Schwimmen");
+  assert.deepEqual([g.swim.now, g.swim.ok], [null, null], "ohne CSS-Test kein Vergleich");
+  assert.equal(P.goalNeeds(data, css, goals).swim.ok, true);
+  const fast = { ...data, strava: { ...strava, bests: { run: [["5 km", 1288, "2026-03-27"], ["10 km", g.run.need, "2026-07-19"]] } } };
+  approx(predictRace(fast, config).run.realistic, 17400, 0.5, "Laufen");
+  assert.deepEqual([g.run.now, g.run.ok, g.run.km, g.run.date], [2945, true, 10, "2026-07-19"]);
+});
+
+test("Was Zeit bringt: Wirkung je Hebel, größter zuerst", () => {
+  const list = P.levers(data, config);
+  const by = Object.fromEntries(list.map((x) => [x.key, x]));
+  // von Hand: 5 s /100 m × 38 × 1,03 = 195,7 s
+  approx(by.swim.sec, 195.7, 0.05, "Schwimmen");
+  // 10 km 1 min schneller: 60 × 4,2195^1,06 × 1,18 × 1,04
+  approx(by.run.sec, 60 * Math.pow(4.2195, 1.06) * 1.18 * 1.04, 0.05, "Laufen");
+  assert.ok(by.ftp.sec > 280 && by.ftp.sec < 400, `10 W: ${by.ftp.sec}`);
+  assert.deepEqual(list.map((x) => x.sec), list.map((x) => x.sec).slice().sort((a, b) => b - a), "sortiert");
+  assert.deepEqual([by.ftp.text, by.run.text, by.swim.text], ["10 W mehr FTP", "10 km 1 min schneller laufen", "5 s /100 m schneller schwimmen"]);
+  assert.deepEqual(P.racePower(286, config.bike), [194, 209], "Ironman-Watt 0,68–0,73 × FTP");
+  assert.equal(P.racePower(null, config.bike), null);
+});
+
+test("Gegenprobe Rad: beste echte Fahrt ab 150 km, umgerechnet auf die Rennstrecke", () => {
+  const acts = [
+    ["2026-09-23T07:00", "Ride", "lang, zäh", 190.8, 23148, 771],
+    ["2026-07-03T06:00", "Ride", "180 km", 176.5, 20916, 1239],
+    ["2026-08-01T06:00", "VirtualRide", "Rolle zählt nicht", 180, 16200, 200],
+    ["2026-07-25T06:00", "Ride", "zu kurz", 103.7, 11268, 369],
+    ["2025-06-01T06:00", "Ride", "älter als ein Jahr", 180, 17000, 1000],
+  ];
+  const cfg = { ...config, bike: { ...config.bike, compare: { minKm: 150, days: 365 } } };
+  const at = (activities, c = cfg) => predictRace({ strava: { ...strava, activities }, garmin: { days: [{ date: "2026-12-20", weight: 74 }] }, asOf: "2026-12-25" }, c).bike;
+  const b = at(acts), k = b.check;
+  assert.deepEqual([k.date, k.km], ["2026-07-03", 176.5]);
+  approx(k.kmh, 30.38, 0.01, "Tempo");          // 176,5 km in 5:48:36
+  approx(k.powerW, 172, 1.5, "Watt laut Modell");
+  // von Hand mit 172 W: 64 km bergauf 21,1 km/h, 64 km bergab 45,5 km/h, 52 km flach 32,7 km/h, +2 % → 6:09 h
+  approx(k.raceSec, 22140, 90, "Zeit auf der Rennstrecke");
+  assert.ok(b.inputs.some((x) => /Gegenprobe/.test(x) && /176,5 km/.test(x) && /03\.07\./.test(x) && /6:0[89] h/.test(x)), b.inputs.join(" | "));
+  // Gegenprobe ändert die Prognose nicht, ohne passende Fahrt fehlt sie
+  assert.equal(b.realistic, at([]).realistic);
+  assert.equal(at([]).check, null);
+  assert.equal(at(acts, config).check, null, "ohne Einstellung keine Gegenprobe");
+  assert.deepEqual(TR.prediction.bike.compare, { minKm: 150, days: 365 });
+});
+
+test("Prognose-Verlauf: der letzte Punkt ist die Prognose von jetzt, ältere Punkte bleiben wie gespeichert", () => {
+  const hist = [{ date: "2026-12-23", total: 41424, swim: 3664 }, { date: "2026-12-24", total: 41424 }, { date: "2026-12-25", total: 41424 }, { date: "2026-12-22" }];
+  const p = predictRace({ strava, garmin: { days: [{ date: "2026-12-20", weight: 74 }] }, asOf: "2026-12-25" }, config);
+  const l = P.withToday(hist, p, "2026-12-25");
+  assert.deepEqual(l.map((e) => e.date), ["2026-12-23", "2026-12-24", "2026-12-25"], "ohne Zeit kein Punkt");
+  assert.equal(l[1].total, 41424);
+  assert.deepEqual([l[2].total, l[2].swim, l[2].bike, l[2].run], [p.total, p.swim, p.bike, p.run].map((x) => Math.round(x.realistic)));
+  assert.equal(P.withToday(hist, p, "2026-12-26").length, 4, "neuer Tag: neuer Punkt");
+  assert.equal(P.withToday(hist, null, "2026-12-25").length, 3, "ohne Prognose bleibt der Verlauf");
+  assert.deepEqual(P.withToday(null, null, "2026-12-25"), []);
 });
 
 console.log(`\n${n} Tests bestanden.`);

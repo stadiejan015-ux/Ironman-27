@@ -11,6 +11,20 @@
  *     type "hard", test: "ftp" | "css"); andere harte Einheiten an dem Tag werden locker (Grund in note).
  *     Kein Test an Terminen (auch Tag davor, Erholung, Trainingslager), in Phasen mit noHard oder ohne Plan und an
  *     Tagen ohne diese Sportart – dafür testIssues.
+ *     Kraft vor einem Termin (noLegsDays, noGymDays am Termin in season.events): In den letzten noLegsDays Tagen vor dem
+ *     Termin fällt der Leg Day aus, in den letzten noGymDays Tagen jede Kraft (Grund in note). Die Zeit bekommt die
+ *     Ausdauer, das Wochenziel bleibt.
+ *     phase.swap: Einheiten der Vorlage in dieser Phase anpassen, nach ihrem Titel: anderer Titel, Text oder
+ *     keep: true = volle Dauer aus der Vorlage behalten (die übrigen Einheiten werden kürzer).
+ *     short: [[50, "Text"], …] an einer Einheit: Text, wenn sie kürzer als 50 min ist (sonst detail).
+ *     season.longRun: Der lange Lauf (long: true) wächst gleichmäßig, höchstens bis runLimit über dem längsten geplanten
+ *     Lauf der Wochen davor. Die übrige Zeit bekommt das Schwimmen am selben Tag, dann die lange Ausfahrt (je bis max).
+ *   runLimit(longest, rule) → so viele Minuten darf ein Lauf höchstens dauern, wenn der längste der letzten Tage longest
+ *     Minuten hatte: + stepPct %, mindestens + stepMin, auf 5 min; nach einer Pause start + stepMin. Auch für js/hints.js.
+ *   weekPlan(season, date, { acts, today }) → { monday, sunday, days, phases, deload, event, targets } – die ganze Woche:
+ *     je Tag dayPlan mit when (past|today|future) und Status je Einheit (done, replaced, missed = vorbei und nicht gemacht)
+ *   seasonWeeks(season, date) → alle Wochen ab dieser Woche (frühestens weekFrom) bis zum Saisonende:
+ *     { monday, sunday, phases, deload, event, targets, longRun, longRide } (Minuten der langen Einheiten, long: true)
  *   testIssues(season) → Warnungen (Text) für Testtage, an denen kein Test stehen kann (Tab Plan)
  *   weekCounts(season, date) → Häufigkeiten und Stunden für Texte: Einheiten je Sportart aus der Wochenvorlage der
  *     Phase (heute, sonst die nächste Phase mit Plan), Kraft nach Titel, Phasen ohne Gym, Ausdauer-Soll dieser Woche.
@@ -29,12 +43,13 @@
  *     planned = was der Plan kennt (Ausdauer + Kraft + Wettkampf, ohne other).
  *   hoursWords(h) → „1 Stunde“, „1,5 Stunden“ (auf 0,1 gerundet; Einzahl nur bei genau 1) – für Vorlesetexte
  *   withGoals(season, goals) → season mit durationH "goals" als Summe der Zielzeiten (swim, t1, bike, t2, run)
+ *   legDays(season, from, to) → geplante Leg Days im Zeitraum (["2027-02-01", …])
  *   nextEvent(season, date) → { event, days, today } nächster Termin mit Datum (Trainingslager bis „to“), sonst null
  *   eventList(season, date) → alle Termine nach Datum: { ...event, days, state: past|today|future|open }
  *     Ein Termin ohne Datum (state "open") steht hinter dem Termin, nach dem er in data.js kommt.
  *   scaleWeek(week, goalHours, rules) → 7 Tage mit skalierten Einheiten. Kraft bleibt bei ihren Minuten,
  *     die Ausdauer wird gemeinsam auf das Wochenziel skaliert (allocate). Ohne Rad (noBike) wird ein Koppellauf
- *     (brick: true) zum normalen „Lauf locker“.
+ *     (brick: true) zum normalen „Lauf locker“. Einheiten mit keep: true behalten ihre Minuten wie Kraft.
  *   allocate(items, targetMin) → Minuten je Einheit: anteilig zu min, zwischen 20 und max, in 5-min-Schritten,
  *     zusammen targetMin. Was eine Einheit über ihr max hinaus bräuchte, geht an die anderen.
  *   adjust(day, level) → Einheiten nach Bereitschaft: 1 = harte Einheit locker und kürzer, sonst etwas kürzer;
@@ -43,14 +58,18 @@
  *   fill(text, zones) → Platzhalter ersetzen: {ss} Sweet Spot (88–93 % FTP), {p2} Zone 2 wie bei Strava (über 55 %
  *     bis 75 % FTP; ohne FTP Stravas Leistungszone), {css} Tempo aus dem CSS-Test (zones.css in s/100 m, ohne
  *     Test „zügig, gleichmäßig“), {z2} {hr2} {hr1}. zones.ftp ist die aktuelle FTP (js/prediction.js, currentFtp).
+ *     {im} Watt im Ironman-Tempo (zones.im), {rp} Marathon-Tempo aus der Zielzeit (zones.rp in s/km).
  *   loadCheck({ level, ratio, throttle }) → { level, note, hint } – hohes Garmin-Belastungsverhältnis
  *   templateHours(week) → Stunden der Vorlage je Disziplin
  *   todayPlan({ season, date, level, acts }) → { day, sessions, winter } – der Plan des Tages mit dem, was schon da ist:
  *     acts = Einheiten aus Strava und Garmin [{ start: "YYYY-MM-DDTHH:MM", sport, sec, src: "strava" | "garmin" }].
  *     status "done": heute schon eine Einheit derselben Sportart, mindestens dayRules.doneShare × geplante Dauer.
+ *     Ein Termin ist erledigt, wenn alle Einheiten des Tages zusammen so lang sind (ohne Ski alpin).
  *     status "replaced": Wintersport ab winterReplaceMin (Ski alpin ab alpineReplaceMin) ersetzt alle offenen
  *     Einheiten, nachgeholt wird nichts. Gestern ab winterEasyNextDayMin Wintersport → harte Einheit heute locker.
  *     Offene Einheiten stehen vorn (die zweite rückt nach) und werden an die Bereitschaft angepasst.
+ *     Getauschte Tage: Was in dieser Woche an einem anderen Tag gemacht wurde und dort nicht im Plan stand, schließt die
+ *     offene Einheit derselben Sportart (mindestens dayRules.movedShare der Dauer; by.on = Datum). Nie Tests und Termine.
  *   mergeActs(acts, { twins }) → Strava und Garmin ohne Doppelte: Garmin-Einheit fällt weg, wenn Strava sie auch hat
  *     (Start ±20 min, egal welche Sportart; oder gleiche Gruppe, Dauer ±60 s, Start ±12 h). Stravas Sportart gilt.
  *     twins: true hängt die weggefallene Garmin-Einheit als twin an die Strava-Einheit (Kalorien, js/energy.js).
@@ -157,8 +176,9 @@
     const days = (week || []).map((d) => ((d && d.sessions) || [])
       .filter((s) => !(rules.noGym && isStrength(s)) && !(rules.noBike && s.sport === "bike"))
       .map((s) => (rules.noBike && s.brick ? { ...s, ...SOLO_RUN } : { ...s })));
-    const all = days.flat(), endu = all.filter((s) => !isStrength(s));
-    const target = goalHours * 60 - sum(all.filter(isStrength).map((s) => s.min || 0));
+    const fixed = (s) => isStrength(s) || s.keep;
+    const all = days.flat(), endu = all.filter((s) => !fixed(s));
+    const target = goalHours * 60 - sum(all.filter(fixed).map((s) => s.min || 0));
     allocate(endu, target).forEach((m, i) => { endu[i].min = m; });
     return days;
   }
@@ -171,9 +191,20 @@
   // Locker statt intensiv. Ein Test wird dabei zur Einheit, die er ersetzt hat (retest = welcher Test).
   const easyVersion = (s) => {
     const e = { ...s, title: s.easy || s.title, type: "easy", detail: s.easyDetail || EASY_DETAIL[s.sport] || s.detail };
+    delete e.short;      // Text der lockeren Variante gilt für jede Dauer
     if (s.test) { delete e.test; e.retest = s.test; }
     return e;
   };
+  // Text passend zur Dauer: short = [[unter so vielen Minuten, Text], …], der engste passende Eintrag gilt
+  const fitText = (s) => {
+    const hit = (Array.isArray(s.short) && s.min != null ? s.short : []).filter(([below]) => s.min < below).sort((a, b) => a[0] - b[0])[0];
+    return hit ? { ...s, detail: hit[1] } : s;
+  };
+  // Einheiten der Vorlage in einer Phase anpassen (phase.swap, nach dem Titel in der Vorlage)
+  const swapDay = (d, swap) => (!swap || !d || !d.sessions ? d : { ...d, sessions: d.sessions.map((s) => {
+    const x = swap[s.title];
+    return x ? { ...s, ...(x.detail ? { short: undefined } : {}), ...x } : s;
+  }) });
 
   const ARRIVAL = { sport: "other", title: "Locker ankommen", min: 30, type: "easy",
     detail: "Nach dem Rückflug: 30 min ganz locker (Spaziergang, lockeres Rad oder Schwimmen), Mobility, viel trinken und früh schlafen. Kein Training nach Plan." };
@@ -199,6 +230,84 @@
     return null;
   }
 
+  // Kraft vor einem Termin (noLegsDays, noGymDays in season.events): Regel für diesen Tag oder null
+  const isLegs = (s) => isStrength(s) && /\blegs?\b|beine/i.test(`${s.split || ""} ${s.title || ""}`);
+  function raceRule(season, n) {
+    let r = null;
+    for (const e of datedEvents(season)) {
+      const k = dn(e.date) - n;
+      if (k < 1) continue;
+      const rule = k <= (Number(e.noGymDays) || 0) ? "gym" : k <= (Number(e.noLegsDays) || 0) ? "legs" : null;
+      if (rule && (!r || (rule === "gym" && r.rule !== "gym"))) r = { rule, days: k, event: e };
+    }
+    return r;
+  }
+  // Rund um einen langen Termin im Training (calm am Termin in season.events: before/after = Tage davor und danach, factor =
+  // Anteil der Dauer): kürzer und nichts Hartes, danach auch kein Leg Day. In einer Erholungswoche bleibt die Dauer.
+  function calmAround(season, n) {
+    for (const e of datedEvents(season)) {
+      const c = e.calm, k = dn(e.date) - n;
+      if (c && k && k <= (Number(c.before) || 0) && -k <= (Number(c.after) || 0)) return { event: e, before: k > 0, factor: Number(c.factor) > 0 ? Number(c.factor) : 1 };
+    }
+    return null;
+  }
+  function calmDown(sessions, c, factor) {
+    return sessions.filter((s) => c.before || !isLegs(s)).map((s) => {
+      const e = s.type === "hard" ? easyVersion(s) : s;
+      return isStrength(e) || !e.min ? e : { ...e, min: Math.min(e.min, Math.max(FLOOR, Math.round((e.min * factor) / 5) * 5)) };
+    });
+  }
+  const dropped = (r, s) => !!r && isStrength(s) && (r.rule === "gym" || isLegs(s));
+  // Vorlage für genau diese Woche: Einheiten der Phase (swap), ohne die Kraft, die vor einem Termin ausfällt. Vor einem Termin
+  // mit calm zählt sie für die Dauer noch mit und fällt erst in dayPlan weg: Die freie Zeit soll nicht in die Ausdauer gehen.
+  function weekTemplate(season, phase, mon, forMinutes = true) {
+    return (season.week || []).map((d, i) => {
+      const x = swapDay(d, phase && phase.swap), r = raceRule(season, mon + i);
+      return r && !(forMinutes && r.event.calm) && x && x.sessions ? { ...x, sessions: x.sessions.filter((s) => !dropped(r, s)) } : x;
+    });
+  }
+
+  // ---------- Langer Lauf: gleichmäßig länger (season.longRun) ----------
+  const RUN_RULE = { start: 30, stepPct: 10, stepMin: 10, days: 30 };
+  function runLimit(longest, rule) {
+    const r = { ...RUN_RULE, ...rule }, x = Math.max(Number(longest) || 0, r.start);
+    return Math.max(Math.floor((x + r.stepMin) / 5) * 5, Math.ceil((x * (1 + r.stepPct / 100)) / 5 - 1e-9) * 5);
+  }
+  const isLongRun = (s) => !!s.long && s.sport === "run";
+  // Langer Lauf dieser Woche nur nach Vorlage und Wochenziel, 0 = keiner (Reise, Termin, Erholung)
+  function rawLongRun(season, mon) {
+    const k = season.week.findIndex((d) => d && (d.sessions || []).some(isLongRun)), n = mon + k, i = k < 0 ? -1 : phaseIndex(season, n);
+    if (i < 0 || n < dn(season.weekFrom) || eventAround(season, n)) return 0;
+    const P = season.phases[i], rules = P.rules || {}, goal = goalFor(season, i, mon);
+    if (goal == null || (rules.arrivalDays && n - dn(P.from) < rules.arrivalDays)) return 0;
+    const s = (scaleWeek(weekTemplate(season, P, mon), goal, rules)[k] || []).find(isLongRun);
+    return s ? s.min : 0;
+  }
+  // Obergrenze je Woche, von weekFrom an gerechnet (gemerkt: season wird nach dem ersten Rechnen nicht mehr geändert)
+  const CAPS = new WeakMap();
+  function longRunCap(season, mon) {
+    const first = mondayOf(dn(season.weekFrom)), rule = { ...RUN_RULE, ...season.longRun }, back = Math.max(1, Math.floor(rule.days / 7));
+    if (isNaN(first)) return Infinity;
+    if (!CAPS.has(season)) CAPS.set(season, []);
+    const runs = CAPS.get(season), cap = (i) => runLimit(Math.max(0, ...runs.slice(Math.max(0, i - back), i)), rule);
+    const w = Math.max(0, Math.round((mon - first) / 7));
+    while (runs.length < w) runs.push(Math.min(rawLongRun(season, first + runs.length * 7), cap(runs.length)));
+    return cap(w);
+  }
+  // Woche mit gekürztem langem Lauf: Die Zeit bekommt das Schwimmen am selben Tag, dann die lange Ausfahrt, dann der Rest
+  function steadyRun(days, cap) {
+    const k = days.findIndex((d) => d.some((s) => isLongRun(s) && s.min > cap));
+    if (k < 0) return days;
+    const run = days[k].find(isLongRun), of = (list, sport) => list.filter((s) => s.sport === sport), all = days.flat();
+    let rest = run.min - cap;
+    run.min = cap;
+    for (const s of [...of(days[k], "swim"), ...of(all, "bike").sort((a, b) => !!b.long - !!a.long), ...of(all, "swim")]) {
+      const add = Math.min(rest, Math.max(0, (s.max == null ? Infinity : s.max) - s.min));
+      s.min += add; rest -= add;
+    }
+    return days;
+  }
+
   function dayPlan(season, date) {
     const n = dn(date);
     const out = { date: isNaN(n) ? null : ymd(n), kind: "none", phase: null, goal: null, sessions: [], note: null, event: null };
@@ -212,16 +321,25 @@
     if (out.goal == null || !(season.week || []).length || n < from) return { ...out, kind: "free" };
     const rules = out.phase.rules || {};
     if (rules.arrivalDays && n - dn(out.phase.from) < rules.arrivalDays) return { ...out, kind: "arrival", sessions: [{ ...ARRIVAL }] };
-    const wd = weekday(n), tpl = season.week[wd] || {};
-    let sessions = (scaleWeek(season.week, out.goal, rules)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
-    const notes = [tpl.note];
+    const wd = weekday(n), tpl = season.week[wd] || {}, mon = mondayOf(n), week = scaleWeek(weekTemplate(season, out.phase, mon), out.goal, rules);
+    let sessions = ((season.longRun ? steadyRun(week, longRunCap(season, mon)) : week)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
+    const rr = raceRule(season, n), noStrength = !rules.noGym && (tpl.sessions || []).some((s) => dropped(rr, s));
+    const notes = [noStrength ? `${rr.rule === "gym" ? "Keine Kraft mehr" : "Kein Leg Day"}: noch ${rr.days === 1 ? "1 Tag" : `${rr.days} Tage`} bis „${rr.event.name}“.` : tpl.note];
     if (!rules.noHard && !campAt(season, n)) for (const t of testsOn(season, n)) {
       const p = placeTest(sessions, t);
       if (!p) continue;
       sessions = p.sessions;
       if (p.eased.length) notes.push(`${t.title || "Test"} heute: ${p.eased.join(", ")} dafür locker.`);
     }
-    return { ...out, kind: "plan", sessions, note: notes.filter(Boolean).join(" ") || null };
+    const calm = calmAround(season, n);
+    if (calm) {
+      const f = deloadSet(season).has(mon) ? 1 : calm.factor;
+      sessions = calmDown(sessions.filter((s) => !dropped(rr, s)), calm, f);
+      const what = [f < 1 ? "kürzer" : "", "nichts Hartes", calm.before ? "" : "kein Leg Day"].filter(Boolean).join(", ").replace(/, (?=[^,]*$)/, " und ");
+      notes.push(calm.before && noStrength ? `Dazu ${what}.` : `${calm.before ? "Vor" : "Nach"} „${calm.event.name}“: ${what}.`);
+    }
+    if (!sessions.length) sessions = [{ ...REST, changed: null }];      // alles ausgefallen (kein Rad, keine Kraft): Ruhetag
+    return { ...out, kind: "plan", sessions: sessions.map(fitText), note: notes.filter(Boolean).join(" ") || null };
   }
 
   // ---------- Leistungstests (season.tests) ----------
@@ -280,6 +398,7 @@
     if (isNaN(m)) return null;
     const days = Array.from({ length: 7 }, (_, k) => dayPlan(season, ymd(m + k)));
     if (!days.some((d) => d.kind !== "free" && d.kind !== "none")) return null;      // kein Soll (Reise, alte Wochen)
+    if (!days.some((d) => d.sessions.some((s) => s.min && (s.sport === "event" || SPORTS.includes(s.sport))))) return null;   // nur Erholung (nach dem Rennen)
     const until = opts.until != null ? dn(opts.until) : m + 6;
     days.forEach((d, k) => {
       if (m + k > until) return;
@@ -310,6 +429,17 @@
     t.endurance = t.swim + t.bike + t.run + t.winter + t.event;
     t.planned = t.endurance + t.strength;
     return t;
+  }
+
+  // Größte echte Woche (Ausdauer, Kraft und Wettkampf wie „gemacht“ in weekActual) → { monday, hours } oder null
+  function biggestWeek(acts, season) {
+    const mondays = [...new Set(mergeActs(acts).map((a) => mondayOf(a.n)))].filter((m) => !isNaN(m)).sort((a, b) => a - b);
+    let best = null;
+    for (const m of mondays) {
+      const h = weekActual(acts, ymd(m), season).planned;
+      if (h > 0 && (!best || h > best.hours)) best = { monday: ymd(m), hours: h };
+    }
+    return best;
   }
 
   // Stunden als Wort für Vorlesetexte: auf 0,1 gerundet, Einzahl nur bei genau 1
@@ -363,7 +493,7 @@
     if (level === 2) return [{ ...regen(list[0]), changed: why("deutlich entschärft") }];
     return list.map((s) => {
       if (s.type === "hard") return { ...easyVersion(s), min: roundMin(s.min * 0.8), changed: s.test ? `Intensität raus, etwas kürzer – ${RETEST}` : "Intensität raus, etwas kürzer" };
-      if (s.min != null && s.type !== "rest") return { ...s, min: roundMin(s.min * 0.85), changed: [s.changed, "etwas kürzer"].filter(Boolean).join(", ") };
+      if (s.min != null && s.type !== "rest") return fitText({ ...s, min: roundMin(s.min * 0.85), changed: [s.changed, "etwas kürzer"].filter(Boolean).join(", ") });
       return s;
     });
   }
@@ -371,17 +501,20 @@
   const mmss = (sec) => { sec = Math.round(sec); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
   function fill(text, zones) {
     const z = zones || {}, pair = (a) => Array.isArray(a) && a[0] != null && a[1] != null;
-    const ftp = Number(z.ftp), css = Number(z.css), p2 = z.power && z.power[1], r2 = z.run && z.run[1], h2 = z.hr && z.hr[1];
+    const ftp = Number(z.ftp), css = Number(z.css), p2 = z.power && z.power[1], r2 = z.run && z.run[1], h2 = z.hr && z.hr[1], h3 = z.hr && z.hr[2];
     const map = {
       ss: ftp > 0 ? `${Math.round(ftp * 0.88)}–${Math.round(ftp * 0.93)}` : "88–93 % FTP",
       // Zone 2 wie bei Strava: über 55 % bis 75 % der FTP (286 W → 158–215 W); ohne FTP Stravas Leistungszone
       p2: ftp > 0 ? `${Math.round(ftp * 0.55) + 1}–${Math.round(ftp * 0.75)}` : pair(p2) ? `${p2[0]}–${p2[1]}` : "Zone-2-",
       css: css > 0 ? `im CSS-Tempo (${mmss(css)} /100 m)` : "zügig, gleichmäßig",
+      im: pair(z.im) ? `${z.im[0]}–${z.im[1]}` : "68–73 % FTP",
+      rp: Number(z.rp) > 0 ? `${mmss(Number(z.rp))} /km` : "Marathon-Tempo",
       z2: pair(r2) && r2[0] > 0 && r2[1] > 0 ? `${mmss(1000 / r2[1])}–${mmss(1000 / r2[0])} /km` : "Zone-2-Tempo",
       hr2: pair(h2) ? `${h2[0]}–${h2[1]} bpm` : "Zone 2",
+      hr3: pair(h3) ? `${h3[0]}–${h3[1]} bpm` : "Zone 3",
       hr1: pair(h2) ? `unter ${h2[0]} bpm` : "sehr locker",
     };
-    return String(text || "").replace(/\{(ss|p2|css|z2|hr2|hr1)\}/g, (_, k) => map[k]);
+    return String(text || "").replace(/\{(ss|p2|css|im|rp|z2|hr3|hr2|hr1)\}/g, (_, k) => map[k]);
   }
 
   function loadCheck({ level = 0, ratio = null, throttle = true, limit = 1.5 } = {}) {
@@ -402,7 +535,7 @@
   }
 
   // ---------- Was heute schon da ist: erledigt, ersetzt durch Wintersport, Folgetag locker ----------
-  const RULES = { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 };
+  const RULES = { doneShare: 0.5, movedShare: 0.8, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 };
   const GROUP_LABEL = { swim: "Schwimmen", bike: "Rad", run: "Lauf", strength: "Kraft" };
   const STRAVA = {
     Swim: ["swim"], Run: ["run"], TrailRun: ["run"], VirtualRun: ["run"],
@@ -460,18 +593,24 @@
     return { sec, min: Math.round(sec / 60), label: best ? best.g.label : null };
   }
 
-  function todayPlan({ season, date, level = 0, acts = [] } = {}) {
-    const R = { ...RULES, ...((season && season.dayRules) || {}) };
-    const n = dn(date), day = dayPlan(season, date);
-    const all = mergeActs(acts), now = actsOn(all, n), prev = groupDay(actsOn(all, n - 1), "winter");
-    let sessions = day.sessions.map((s) => ({ ...s }));
-    if (day.kind === "plan" && prev.sec >= R.winterEasyNextDayMin * 60) {
-      sessions = sessions.map((s) => (s.type === "hard"
-        ? { ...easyVersion(s), changed: `locker nach ${hmin(prev.min)} Wintersport gestern (${prev.label})${s.test ? ` – ${RETEST}` : ""}` } : s));
-    }
+  // Nach langem Wintersport am Vortag wird die harte Einheit locker
+  function easeAfterWinter(day, sessions, prev, R) {
+    if (day.kind !== "plan" || !(prev.sec >= R.winterEasyNextDayMin * 60)) return sessions;
+    return sessions.map((s) => (s.type === "hard"
+      ? { ...easyVersion(s), changed: `locker nach ${hmin(prev.min)} Wintersport gestern (${prev.label})${s.test ? ` – ${RETEST}` : ""}` } : s));
+  }
+  // Erledigt (längste passende Einheit derselben Sportart; am Termin alle Einheiten zusammen) oder durch Wintersport ersetzt
+  function closeSessions(day, sessions, now, R) {
     const closed = new Map(), used = new Set();
-    sessions.forEach((s, i) => {      // erledigt: längste passende Einheit derselben Sportart
-      if (s.min == null || !GROUP_LABEL[s.sport]) return;
+    sessions.forEach((s, i) => {
+      if (s.min == null) return;
+      if (s.sport === "event") {
+        const sec = sum(now.filter((a) => a.g.group !== "alpine").map((a) => a.sec));
+        now.forEach((_, j) => used.add(j));      // alles am Termin gehört zum Wettkampf
+        if (sec > 0 && sec >= s.min * 60 * R.doneShare) closed.set(i, { ...s, status: "done", by: { label: "Wettkampf", min: Math.round(sec / 60) } });
+        return;
+      }
+      if (!GROUP_LABEL[s.sport]) return;
       let k = -1;
       now.forEach((a, j) => { if (!used.has(j) && a.g.group === s.sport && a.sec >= s.min * 60 * R.doneShare && (k < 0 || a.sec > now[k].sec)) k = j; });
       if (k >= 0) { used.add(k); closed.set(i, { ...s, status: "done", by: { label: GROUP_LABEL[s.sport], min: Math.round(now[k].sec / 60) } }); }
@@ -481,8 +620,77 @@
     if (rep && day.kind !== "event") sessions.forEach((s, i) => {
       if (!closed.has(i) && s.min != null) closed.set(i, { ...s, status: "replaced", by: { label: rep.label, min: rep.min } });
     });
-    const open = adjust({ ...day, sessions: sessions.filter((_, i) => !closed.has(i)) }, level);
-    return { day, sessions: open.concat(sessions.map((_, i) => closed.get(i)).filter(Boolean)), winter: { today: w, alpine: al, yesterday: prev } };
+    return { closed, winter: w, alpine: al, left: now.filter((_, j) => !used.has(j)) };
+  }
+  // Getauschte Tage: Eine offene Einheit gilt als erledigt, wenn in derselben Woche an einem anderen Tag noch eine übrige
+  // Einheit derselben Sportart da ist (mindestens movedShare der Dauer). Jede Einheit zählt einmal, der nächste Tag zuerst,
+  // bei Gleichstand der frühere. Tests und Termine gehören an ihren Tag.
+  function moveSessions(days, R) {
+    const pairs = [];
+    days.forEach((d, k) => d.sessions.forEach((s, i) => {
+      if (s.min == null || !GROUP_LABEL[s.sport] || s.test || (s.status && s.status !== "missed")) return;
+      days.forEach((x, kx) => { if (kx !== k) x.left.forEach((a, j) => {
+        if (a.g.group === s.sport && a.sec >= s.min * 60 * R.movedShare) pairs.push([Math.abs(kx - k), k > kx ? 1 : 0, -s.min, k, i, kx, j]);
+      }); });
+    }));
+    pairs.sort((a, b) => { const q = a.findIndex((v, z) => v !== b[z]); return q < 0 ? 0 : a[q] - b[q]; });
+    const shut = new Set(), used = new Set();
+    for (const [, , , k, i, kx, j] of pairs) {
+      if (shut.has(`${k}-${i}`) || used.has(`${kx}-${j}`)) continue;
+      shut.add(`${k}-${i}`); used.add(`${kx}-${j}`);
+      const s = days[k].sessions[i], a = days[kx].left[j];
+      days[k].sessions[i] = { ...s, status: "done", by: { label: GROUP_LABEL[s.sport], min: Math.round(a.sec / 60), on: ymd(a.n) } };
+    }
+  }
+  // Mo–So mit dem, was schon da ist (all = Einheiten ohne Doppelte, t = heute): Status je Einheit
+  function weekDays(season, mon, all, t, R) {
+    const days = Array.from({ length: 7 }, (_, k) => {
+      const n = mon + k, day = dayPlan(season, ymd(n));
+      const when = isNaN(t) || n > t ? "future" : n === t ? "today" : "past", now = when === "future" ? [] : actsOn(all, n);
+      const prev = groupDay(actsOn(all, n - 1), "winter");
+      const sessions = easeAfterWinter(day, day.sessions.map((s) => ({ ...s })), prev, R);
+      const c = closeSessions(day, sessions, now, R);
+      // vorbei und nicht gemacht: nur Einheiten nach Plan (kein Ruhetag, kein „Locker ankommen“)
+      const counts = (s) => s.min != null && (s.sport === "event" || SPORTS.includes(s.sport));
+      return { day, when, left: c.left, winter: { today: c.winter, alpine: c.alpine, yesterday: prev },
+        sessions: sessions.map((s, i) => c.closed.get(i) || (when === "past" && counts(s) ? { ...s, status: "missed" } : s)) };
+    });
+    moveSessions(days, R);
+    return days;
+  }
+
+  function todayPlan({ season, date, level = 0, acts = [] } = {}) {
+    const R = { ...RULES, ...((season && season.dayRules) || {}) };
+    const n = dn(date), day = dayPlan(season, date);
+    if (isNaN(n)) return { day, sessions: [], winter: { today: groupDay([], "winter"), alpine: groupDay([], "alpine"), yesterday: groupDay([], "winter") } };
+    const d = weekDays(season, mondayOf(n), mergeActs(acts), n, R)[weekday(n)];
+    const open = adjust({ ...day, sessions: d.sessions.filter((s) => !s.status) }, level);
+    return { day, sessions: open.concat(d.sessions.filter((s) => s.status)), winter: d.winter };
+  }
+
+  // ---------- Ganze Wochen: Wochenplan mit Haken und alle Wochen bis zum Rennen ----------
+  const uniq = (list) => list.filter((x, i) => x && list.indexOf(x) === i);
+  function weekPlan(season, date, { acts = [], today = null } = {}) {
+    const R = { ...RULES, ...((season && season.dayRules) || {}) };
+    const mon = mondayOf(dn(date)), t = dn(today);
+    if (!season || isNaN(mon)) return null;
+    const days = weekDays(season, mon, mergeActs(acts), t, R).map(({ day, when, sessions }) => ({ ...day, when, sessions }));
+    return { monday: ymd(mon), sunday: ymd(mon + 6), days, ...weekInfo(season, mon, days) };
+  }
+  function weekInfo(season, mon, days) {
+    const ev = datedEvents(season).find((e) => e.type !== "camp" && dn(e.date) >= mon && dn(e.date) <= mon + 6) || null;
+    return { phases: uniq(days.map((d) => d.phase)), deload: deloadSet(season).has(mon), event: ev, targets: weekTargets(season, ymd(mon)) };
+  }
+  function seasonWeeks(season, date) {
+    const P = (season && season.phases) || [], n = dn(date), from = dn(season && season.weekFrom);
+    if (!P.length || isNaN(n)) return [];
+    const first = mondayOf(Math.max(n, isNaN(from) ? n : from)), last = mondayOf(dn(P[P.length - 1].to)), out = [];
+    for (let mon = first; mon <= last; mon += 7) {
+      const days = Array.from({ length: 7 }, (_, k) => dayPlan(season, ymd(mon + k)));
+      const long = (sport) => { const m = days.flatMap((d) => d.sessions).filter((s) => s.long && s.sport === sport).map((s) => s.min || 0); return m.length ? Math.max(...m) : null; };
+      out.push({ monday: ymd(mon), sunday: ymd(mon + 6), ...weekInfo(season, mon, days), longRun: long("run"), longRide: long("bike") });
+    }
+    return out;
   }
 
   // ---------- Häufigkeiten und Stunden für Texte (alles aus season in js/data.js) ----------
@@ -495,7 +703,7 @@
     if (!p) return null;
     const start = Math.max(n, dn(p.from), isNaN(from) ? -Infinity : from);
     const rules = p.rules || {};
-    const all = scaleWeek(season.week, parseHours(p.hours)[0], rules).flat();
+    const all = scaleWeek(weekTemplate(season, p, mondayOf(start), false), parseHours(p.hours)[0], rules).flat();      // ohne Kraft, die vor einem Termin ausfällt
     const count = (sport) => all.filter((s) => s.sport === sport && !isStrength(s)).length;
     const strengthBy = [];
     for (const s of all.filter(isStrength)) { const e = strengthBy.find((x) => x[0] === s.title); if (e) e[1]++; else strengthBy.push([s.title, 1]); }
@@ -517,5 +725,13 @@
     return c;
   }
 
-  return { dayPlan, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, sportGroup, mergeActs, testIssues, weekCounts };
+  // Geplante Leg Days von from bis to (einschließlich), für Hinweise wie „Legs kommen zu kurz“
+  function legDays(season, from, to) {
+    const out = [], a = dn(from), b = dn(to);
+    if (!season || isNaN(a) || isNaN(b)) return out;
+    for (let n = a; n <= b; n++) if (dayPlan(season, ymd(n)).sessions.some((s) => s.sport === "strength" && /leg/i.test(s.title))) out.push(ymd(n));
+    return out;
+  }
+
+  return { dayPlan, legDays, runLimit, weekGoal, weekTargets, weekActual, biggestWeek, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
 });

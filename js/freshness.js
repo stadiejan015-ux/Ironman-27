@@ -1,17 +1,21 @@
 /*
  * Datenstand – reine Funktionen (kein DOM, kein Date.now()).
  * ---------------------------------------------------------
- *   freshness({ now, strava: { snapshotAt, snapshotDate }, garmin: { updated, lastDay }, cfg }) →
+ *   freshness({ now, strava: { snapshotAt, snapshotDate }, garmin: { updated, lastDay, lastSleep }, cfg }) →
  *     { strava, garmin, watch, messages, worst, stamp, footer }
  * strava.snapshotAt / garmin.updated: ISO-Zeit mit Zeitzone (z. B. "2026-11-05T13:40+00:00").
  * Fehlt snapshotAt (ältere Daten), zählt snapshotDate (nur Datum) – dann erst ab 2 Tagen eine Warnung.
- * garmin.lastDay: neuester Garmin-Tag mit Schlafwert ("YYYY-MM-DD") – für „Uhr nicht synchronisiert“.
+ * garmin.lastDay: neuester Garmin-Tag mit Messwerten der Uhr ("YYYY-MM-DD") – für „Uhr nicht synchronisiert“.
+ * garmin.lastSleep: neuester Garmin-Tag mit Schlaf – für „Letzte Schlafdaten vom …“ (Uhr synchronisiert, nachts nicht getragen).
+ *   watchDays(days) → { lastDay, lastSleep } aus GARMIN.days (Kalorien und Belastung allein zählen nicht als Uhr)
+ * stamp: gilt „Ausblenden“ bis zu neuen Daten; bei bloßen Infos, bis sich der letzte Tag bzw. Schlaf ändert.
  *   isBeforeToday(dayIso, now) → true, wenn der Tag ("YYYY-MM-DD") vor dem heutigen Kalendertag des Geräts liegt
  *     (für „Garmin-Daten vom …, nicht von heute“ – gilt ab Mitternacht, nicht erst ab mittags)
  *   garminToday(days, now) → { usable, day, shown, when } – Garmin-Werte gelten nur für heute, wenn der neueste Tag
  *     das heutige Datum hat (Kalendertag des Geräts) und Schlaf (sleepScore, sleepH) oder Garmin-Bereitschaft
  *     (readiness) da sind. Nur dann passen sie Plan und Reise-Vorschlag an (day). shown = neuester Tag mit Schlaf oder
  *     Bereitschaft zum Anzeigen, when = „heute“, „gestern“ oder „vom 05.12.“ – ein Wert von gestern ändert nie den Plan.
+ *   localTimes(utc, offsetMin) → Uhrzeiten der Strava-Updates (freshness.stravaRunsUtc) in der Zeit des Geräts
  * Alle Zeiten werden in der lokalen Zeit des Geräts angezeigt.
  * Läuft im Browser (window.Freshness) und in Node (require("./js/freshness.js")).
  */
@@ -29,7 +33,7 @@
     // Strava-Update mit (push auf js/strava-data.js). Deshalb gelb erst ab 10 h.
     garminWarnH: 10, garminBadH: 24,
     fallbackWarnDays: 2,               // ohne snapshotAt: erst ab so vielen Tagen warnen
-    watchDays: 2,                      // letzter Tageswert älter als gestern → Uhr nicht synchronisiert
+    watchDays: 2,                      // letzter Tageswert (oder Schlaf) älter als gestern → Hinweis zur Uhr
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
   };
   const pad = (n) => String(n).padStart(2, "0");
@@ -83,14 +87,20 @@
       watch = { daysSince, show: g.level === "ok" && daysSince >= c.watchDays };
       if (watch.show) messages.push({ source: "watch", level: "info", text: `Deine Uhr hat seit ${daysSince} Tagen nicht mit Garmin Connect synchronisiert.` });
     }
+    // Uhr synchronisiert, aber nachts nicht getragen (Schlaf von heute kann morgens noch fehlen, deshalb erst ab watchDays)
+    const sleepDay = garmin && garmin.lastSleep ? parseDay(garmin.lastSleep) : null;
+    if (sleepDay && g.level === "ok" && !watch.show && daysBetween(sleepDay, now) >= c.watchDays) {
+      messages.push({ source: "sleep", level: "info", text: `Letzte Schlafdaten vom ${dm(sleepDay)} Ohne die Uhr in der Nacht fehlen Schlaf, HRV und Bereitschaft.` });
+    }
 
     const worst = messages.reduce((w, m) => (RANK[m.level] > RANK[w] ? m.level : w), "ok");
     const footer = [
       strava ? `Strava ${s.exact ? stamp(s.at) : s.date ? dm(s.date) : "–"}` : null,
       garmin && g.at ? `Garmin ${stamp(g.at)}` : null,
     ].filter(Boolean).join(", ");
-    // ändert sich mit jedem Update → „Ausblenden“ gilt nur bis zu neuen Daten
-    const key = [strava && (strava.snapshotAt || strava.snapshotDate), garmin && garmin.updated, garmin && garmin.lastDay].map((x) => x || "").join("|");
+    // ändert sich mit jedem Update → „Ausblenden“ gilt nur bis zu neuen Daten. Nur Infos: bis sich der Tag dahinter ändert
+    const key = worst === "info" ? messages.map((m) => `${m.source}:${m.source === "sleep" ? garmin.lastSleep : garmin.lastDay}`).join("|")
+      : [strava && (strava.snapshotAt || strava.snapshotDate), garmin && garmin.updated, garmin && garmin.lastDay].map((x) => x || "").join("|");
     return { strava: s, garmin: g, watch, messages, worst, stamp: key, footer };
   }
 
@@ -98,6 +108,13 @@
   function isBeforeToday(dayIso, now) {
     const d = dayIso ? parseDay(dayIso) : null;
     return !!(d && now && d < dayStart(now));
+  }
+
+  // Neuester Tag mit Messwerten der Uhr und neuester mit Schlaf
+  const WATCH_KEYS = ["sleepScore", "sleepH", "rhr", "stressAvg", "bbNow", "bbHigh", "hrv"];
+  function watchDays(days) {
+    const newest = (ok) => (Array.isArray(days) ? days : []).filter((d) => d && parseDay(d.date) && ok(d)).map((d) => String(d.date).slice(0, 10)).sort().pop() || null;
+    return { lastDay: newest((d) => WATCH_KEYS.some((k) => d[k] != null) || Number(d.steps) > 0), lastSleep: newest((d) => d.sleepScore != null || d.sleepH != null) };
   }
 
   // Garmin-Tag für heute: nur mit heutigem Datum und Schlaf oder Garmin-Bereitschaft
@@ -113,5 +130,12 @@
     return { usable, day: usable ? newest : null, shown, when };
   }
 
-  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday };
+  // Uhrzeiten in Weltzeit → Zeit des Geräts: localTimes(["04:40", "13:40"], 60) → ["05:40", "14:40"]
+  function localTimes(utc, offsetMin) {
+    return (Array.isArray(utc) ? utc : []).map((t) => /^(\d{1,2}):(\d{2})$/.exec(String(t))).filter(Boolean)
+      .map((m) => (((+m[1] * 60 + +m[2] + (offsetMin || 0)) % 1440) + 1440) % 1440).sort((a, b) => a - b)
+      .map((x) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
+  }
+
+  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday, watchDays, localTimes };
 });

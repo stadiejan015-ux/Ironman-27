@@ -16,6 +16,13 @@
  *   testNote(…) → nur der Hinweis (testState(…).text)
  *   subState({ realistic, conservative, target }) → { state: "sure"|"maybe"|"no", text, cls }
  *     sicher nur, wenn die ganze Spanne unter dem Ziel liegt
+ *   racePower(ftp, config.bike) → [W, W] Watt im Ironman-Tempo (intensityRange × FTP)
+ *   goalNeeds(data, config, goals) → { swim, bike, run }: je { goal (s), need, now, ok } – der Wert, mit dem das Modell genau
+ *     die Zielzeit ergibt: CSS in s/100 m, FTP in W, Bestzeit über km (5 oder 10) in s. now = heute (null = nicht gemessen),
+ *     date = Tag der Bestzeit; bike.kmh = Tempo der Zielzeit, bike.ride = beste echte Fahrt (wie bike.check)
+ *   predictRace(…).bike.check → Gegenprobe mit der besten echten Fahrt ab bike.compare.minKm: { date, km, sec, elev, kmh,
+ *     powerW (Leistung, die das Modell dafür bräuchte), raceSec (Zeit damit auf der Rennstrecke) } oder null
+ *   levers(data, config) → [{ key, text, sec }] – so viele Sekunden bringt ein Schritt im Modell, größter zuerst
  * date: "YYYY-MM-DD" oder Date (Ortszeit).
  * Läuft im Browser (window.predictRace, window.Prediction) und in Node (require("./js/prediction.js")).
  */
@@ -117,7 +124,7 @@
     const strava = data.strava || {}, garmin = data.garmin || {}, fb = cfg.fallback || {};
     const asOf = String(data.asOf || strava.snapshotDate || "").slice(0, 10);
     const warnings = [];
-    const acts = (strava.activities || []).map(([date, sport, name, km, sec]) => ({ date, sport, name, km, sec }));
+    const acts = (strava.activities || []).map(([date, sport, name, km, sec, elev]) => ({ date, sport, name, km, sec, elev }));
 
     // FTP wie auf der Seite: neuester Test bis asOf, sonst Strava, sonst Fallback
     const fv = currentFtp({ tests: (cfg.bike || {}).ftpTests, strava: strava.zones && strava.zones.ftp, fallback: fb.ftp, date: asOf });
@@ -143,6 +150,7 @@
       fallbackSwimPace: fb.swimPace100 || 140,
       swims: acts.filter((a) => a.sport === "Swim" && a.km > 0 && a.sec > 0),
       runs: acts.filter((a) => a.sport === "Run" || a.sport === "TrailRun"),
+      rides: acts.filter((a) => a.sport === "Ride" && a.km > 0 && a.sec > 0),   // draußen, ohne Rolle
     };
   }
 
@@ -172,11 +180,18 @@
       };
     }
 
-    const minKm = c.fallbackMinMeters / 1000;
+    // Ohne CSS-Test: Einheiten der letzten Wochen. Sind es weniger als fallbackMinSwims, die neuesten so vielen – sonst
+    // hinge die ganze Schwimmzeit an einer einzigen Einheit.
+    const minKm = c.fallbackMinMeters / 1000, minN = Number(c.fallbackMinSwims) || 0;
     const since = isoMinusDays(inp.asOf, c.fallbackWeeks * 7);
-    let pool = inp.swims.filter((s) => s.km >= minKm && s.date.slice(0, 10) >= since);
-    let span = `letzte ${c.fallbackWeeks} Wochen`;
-    if (!pool.length) { pool = inp.swims.filter((s) => s.km >= minKm); span = "alle Einheiten (keine in den letzten Wochen)"; }
+    const all = inp.swims.filter((s) => s.km >= minKm).sort((a, b) => b.date.localeCompare(a.date));
+    const recent = all.filter((s) => s.date.slice(0, 10) >= since);
+    const few = recent.length < Math.max(1, minN);
+    const pool = !few ? recent : minN ? all.slice(0, minN) : all;
+    const minM = nf(c.fallbackMinMeters);
+    const from = !few ? `${pool.length} Einheiten ab ${minM} m (letzte ${c.fallbackWeeks} Wochen)`
+      : minN && pool.length ? `den neuesten ${pool.length} Einheiten ab ${minM} m (${ddmm(pool[pool.length - 1].date)}–${deDate(pool[0].date)}; in den letzten ${c.fallbackWeeks} Wochen ${recent.length ? `nur ${recent.length}` : "keine"})`
+      : `${pool.length} Einheiten ab ${minM} m (alle, keine in den letzten Wochen)`;
     const paces = pool.map((s) => s.sec / (s.km * 10)).sort((a, b) => a - b);
     const med = paces.length ? quantile(paces, 0.5) : inp.fallbackSwimPace;
     const fast = paces.length > 1 ? quantile(paces, 0.25) : med;
@@ -188,8 +203,8 @@
       confidence: "niedrig",
       inputs: [
         paces.length
-          ? `Kein CSS-Test – Median-Pace aus ${paces.length} Einheiten ≥ ${nf(c.fallbackMinMeters)} m (${span}): ${mmss(med)} /100 m`
-          : `Keine Schwimmeinheiten ≥ ${nf(c.fallbackMinMeters)} m – Fallback ${mmss(med)} /100 m`,
+          ? `Kein CSS-Test – Median-Pace aus ${from}: ${mmss(med)} /100 m`
+          : `Keine Schwimmeinheiten ab ${minM} m – Fallback ${mmss(med)} /100 m`,
         paces.length > 1 ? `Spanne aus 25.–75. Perzentil: ${mmss(fast)} bis ${mmss(slow)} /100 m` : "Keine Spanne (zu wenige Einheiten)",
         ...common,
         "Genauer mit einem CSS-Test (400 m + 200 m): die beiden Zeiten danach Claude Code sagen",
@@ -233,15 +248,33 @@
     return { sec, power: P, segs, kmh: c.distanceKm / (sec / 3600) };
   }
 
+  // FTP, bei der bikeTime die gewünschte Zeit ergibt (Bisektion, mehr Watt = kürzer)
+  function ftpFor(sec, intensity, mass, c) {
+    let lo = 50, hi = 1000;
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (bikeTime(mid, intensity, c.cda, mass, c).sec > sec) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  // Gegenprobe zum Modell: beste echte Fahrt ab compare.minKm. Welche Leistung bräuchte das Modell für sie, und wie lange
+  // dauert damit die Rennstrecke? Ändert die Prognose nicht.
+  function longRideCheck(inp, mass, c) {
+    const cmp = c.compare;
+    if (!cmp || !(cmp.minKm > 0)) return null;
+    const from = isoMinusDays(inp.asOf, cmp.days || 365);
+    return (inp.rides || []).filter((a) => a.km >= cmp.minKm && isoDay(a.date) >= from && isoDay(a.date) <= inp.asOf).map((a) => {
+      const powerW = ftpFor(a.sec, 1, mass, { ...c, distanceKm: a.km, elevationM: a.elev || 0, overheadFactor: 1 });   // Fahrzeit ohne Pausen
+      return { date: isoDay(a.date), km: a.km, sec: a.sec, elev: a.elev || 0, kmh: a.km / (a.sec / 3600), powerW, raceSec: bikeTime(powerW, 1, c.cda, mass, c).sec };
+    }).sort((a, b) => a.raceSec - b.raceSec)[0] || null;
+  }
+
   function predictBike(inp, c) {
-    const mass = inp.weightKg + c.bikeMassKg;
+    const mass = inp.weightKg + c.bikeMassKg, check = longRideCheck(inp, mass, c);
     const real = bikeTime(inp.ftp, c.intensity, c.cda, mass, c);
     const opt = bikeTime(inp.ftp, c.intensityRange[0], c.cdaRange[0], mass, c);
     const cons = bikeTime(inp.ftp, c.intensityRange[1], c.cdaRange[1], mass, c);
     const seg = (n) => real.segs.find((s) => s.name === n);
     return {
       realistic: real.sec, optimistic: opt.sec, conservative: cons.sec,
-      kmh: real.kmh, powerW: real.power, segments: real.segs,
+      kmh: real.kmh, powerW: real.power, segments: real.segs, check,
       // niedrig: FTP nur aus dem Fallback oder älter als testMaxWeeks Wochen
       confidence: inp.ftpSource === "Fallback" || (inp.ftpDate && daysBetween(inp.ftpDate, inp.asOf) > inp.maxAgeDays) ? "niedrig" : "mittel",
       note: c.note,
@@ -252,6 +285,7 @@
         `${nf(c.elevationM)} Hm: ${nf(seg("bergauf").km, 0)} km bergauf (${nf(c.climbGrade * 100, 1)} %, ${nf(seg("bergauf").power)} W → ${nf(seg("bergauf").kmh, 1)} km/h)`,
         `${nf(seg("bergab").km, 0)} km bergab (${nf(seg("bergab").power)} W → ${nf(seg("bergab").kmh, 1)} km/h, max. ${c.maxDescentKmh} km/h), ${nf(seg("flach").km, 0)} km flach (${nf(seg("flach").power)} W → ${nf(seg("flach").kmh, 1)} km/h)`,
         `+${nf((c.overheadFactor - 1) * 100)} % Zeit für Kurven & Verpflegung`,
+        ...(check ? [`Gegenprobe mit deiner besten Fahrt ab ${c.compare.minKm} km (${nf(check.km, 1)} km am ${ddmm(check.date)}, ${nf(check.kmh, 1)} km/h): Gleich stark gefahren dauert die Rennstrecke ${hm(check.raceSec)} h. Die Prognose rechnet mit ${nf(real.power)} statt rund ${nf(check.powerW)} W.`] : []),
       ],
     };
   }
@@ -298,6 +332,44 @@
     };
   }
 
+  /* ---------- Was das Ziel braucht, was Zeit bringt ---------- */
+  function racePower(ftp, c) {
+    const r = ((c && c.intensityRange) || []).map(Number).sort((a, b) => a - b);
+    return Number(ftp) > 0 && r.length === 2 && r.every((x) => x > 0) ? r.map((x) => Math.round(Number(ftp) * x)) : null;
+  }
+
+  function goalNeeds(data, config, goals) {
+    const cfg = config || {}, inp = extractInputs(data || {}, cfg), g = goals || {};
+    const sc = cfg.swim, bc = cfg.bike, rc = cfg.run;
+    const out = {};
+    // Schwimmen: raceTime nach der CSS aufgelöst
+    const swimGoal = toSec(g.swim), css = currentCss({ tests: sc.cssTests, date: inp.asOf });
+    const needCss = swimGoal / (sc.distanceKm * 10 * sc.openWaterFactor) - sc.wetsuitBonus - sc.cssOffset;
+    out.swim = { goal: swimGoal, need: needCss, now: css ? css.sec : null, ok: css ? css.sec <= needCss : null };
+    // Rad: FTP, bei der bikeTime die Zielzeit ergibt; dazu die beste echte lange Fahrt zum Vergleich
+    const bikeGoal = toSec(g.bike), mass = inp.weightKg + bc.bikeMassKg, needFtp = ftpFor(bikeGoal, bc.intensity, mass, bc);
+    out.bike = { goal: bikeGoal, need: needFtp, now: inp.ftp, ok: inp.ftp >= needFtp, kmh: bc.distanceKm / (bikeGoal / 3600), ride: longRideCheck(inp, mass, bc) };
+    // Laufen: Riegel rückwärts, mit demselben Aufschlag für kurze lange Läufe wie in der Prognose
+    const runGoal = toSec(g.run), run = predictRun(inp, rc);
+    const key = inp.runBests[rc.reference] ? rc.reference : inp.runBests["10k"] ? "10k" : "5k", km = RUN_KM[key];
+    const needRef = runGoal / (rc.ironmanFactor * (1 + run.penalty)) / Math.pow(rc.distanceKm / km, rc.riegelExponent);
+    out.run = { goal: runGoal, need: needRef, now: inp.runBests[key].sec, ok: inp.runBests[key].sec <= needRef, km, date: inp.runBests[key].date || null };
+    return out;
+  }
+
+  const LEVER = { cssSec: 5, ftpW: 10, runSec: 60 };      // ein Schritt je Hebel
+  function levers(data, config) {
+    const cfg = config || {}, inp = extractInputs(data || {}, cfg);
+    const run = predictRun(inp, cfg.run), bike = predictBike(inp, cfg.bike).realistic;
+    const key = inp.runBests[cfg.run.reference] ? cfg.run.reference : inp.runBests["10k"] ? "10k" : "5k";
+    const faster = { ...inp, runBests: { ...inp.runBests, [key]: { ...inp.runBests[key], sec: inp.runBests[key].sec - LEVER.runSec } } };
+    return [
+      { key: "swim", text: `${LEVER.cssSec} s /100 m schneller schwimmen`, sec: LEVER.cssSec * cfg.swim.distanceKm * 10 * cfg.swim.openWaterFactor },
+      { key: "ftp", text: `${LEVER.ftpW} W mehr FTP`, sec: bike - predictBike({ ...inp, ftp: inp.ftp + LEVER.ftpW }, cfg.bike).realistic },
+      { key: "run", text: `${RUN_LABELS[key]} 1 min schneller laufen`, sec: run.realistic - predictRun(faster, cfg.run).realistic },
+    ].sort((a, b) => b.sec - a.sec);
+  }
+
   /* ---------- Gesamt ---------- */
   function predictRace(data, config) {
     const cfg = config || {};
@@ -321,5 +393,12 @@
     };
   }
 
-  return { predictRace, solveSpeed, riegel, bikeTime, quantile, currentFtp, currentCss, testState, testNote, subState };
+  // Verlauf (data/prediction-history.json) mit der Prognose von jetzt als letztem Punkt: Gespeichert wird er nur mit den
+  // Daten-Updates, „Aktuell“ soll aber immer dieselbe Zahl zeigen wie die Prognose darüber.
+  function withToday(hist, p, date) {
+    const list = (Array.isArray(hist) ? hist : []).filter((e) => e && e.total), r = (x) => Math.round(x.realistic);
+    return p ? list.filter((e) => e.date < date).concat({ date, total: r(p.total), swim: r(p.swim), bike: r(p.bike), run: r(p.run) }) : list;
+  }
+
+  return { predictRace, withToday, solveSpeed, riegel, bikeTime, quantile, currentFtp, currentCss, testState, testNote, subState, racePower, goalNeeds, levers };
 });

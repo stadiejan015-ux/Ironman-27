@@ -1,6 +1,6 @@
 # Tägliches Strava-Update
 
-Diese Schritte führt die geplante Claude-Aufgabe zweimal täglich (mittags und abends) aus. Man kann
+Diese Schritte führt die geplante Claude-Aufgabe zweimal täglich aus. Man kann
 sie auch jederzeit von Hand in einer Claude-Session anstoßen.
 
 1. Zeitraum festlegen: **Start = heute − 14 Tage** (heute = Datum in Europe/Berlin, dasselbe wie `--date`).
@@ -27,6 +27,10 @@ sie auch jederzeit von Hand in einer Claude-Session anstoßen.
      im Bericht nennen. Der Besitzer entscheidet.
    - Die Zeilen `gelöscht (fehlt auf Strava): …`, `Sportart geändert: …` und `WARNUNG: …` (samt
      „würde löschen“) gehören wörtlich in den Bericht.
+   - `WARNUNG: Strava-Antwort ohne …`: Strava hat ein Feld umbenannt, dort bleibt der alte Wert stehen. Zeile wörtlich
+     in den Bericht, das Skript nicht selbst ändern, normal weitermachen.
+   - `FEHLER: Strava-Antwort ohne moving_time …`: Das Skript hat nichts geschrieben. Nichts committen, den Fehler
+     melden.
    - `snapshotDate` ist `--date`, oder das Datum der neuesten Einheit, wenn es später liegt (z. B. ein Lauf am
      Bali-Morgen, wenn in Deutschland noch Vortag ist).
    - Das Skript schreibt neben `snapshotDate` automatisch `snapshotAt` (Zeitpunkt des Abrufs, UTC mit
@@ -52,7 +56,13 @@ sie auch jederzeit von Hand in einer Claude-Session anstoßen.
      entfernt Zone-2-Einträge, zu denen es in `js/strava-data.js` keine Einheit mehr gibt (Startzeit +
      Sportart), und nennt sie als `entfernt (…)`. Diese Zeilen gehören ebenfalls in den Bericht.
      `--force` heißt hier etwas anderes (Streams neu berechnen) und gehört nicht ins reguläre Update.
-6. Rennprognose speichern: `node scripts/save_prediction.js`
+   - Meldet es `WARNUNG: Puls-Zonen in js/data.js geändert …`, nichts selbst neu berechnen, sondern die Zeile
+     wörtlich in den Bericht. Der Besitzer entscheidet.
+   - Meldet es `WARNUNG: <id> nicht ausgewertet …` (Strava hat ein Feld umbenannt), die Zeile wörtlich in den Bericht.
+     Die Einheit ist nicht gespeichert und kommt beim nächsten Update wieder an die Reihe.
+6. Rennprognose speichern: `node scripts/save_prediction.js`. Meldet es `WARNUNG: Prognose-Verlauf … ist unlesbar …`,
+   hat es nichts geändert: Strava-Daten und Zone 2 trotzdem committen, den Verlauf nicht von Hand anfassen, die Zeile
+   wörtlich in den Bericht.
 7. Nur `js/strava-data.js`, `data/z2-metrics.json` und `data/prediction-history.json` committen
    (`Strava-Update <Datum>`) und auf `main` pushen – **auch wenn es keine neuen Einheiten gibt**,
    damit `snapshotAt` zeigt, dass der Sync gelaufen ist. GitHub Pages veröffentlicht

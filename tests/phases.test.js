@@ -183,7 +183,8 @@ test("Termine in season.events (nur Daten)", () => {
   const ev = SEASON.events;
   assert.ok(Array.isArray(ev) && ev.length === 4);
   assert.deepEqual(ev.map((e) => e.type), ["camp", "training", "race", "main"]);
-  assert.deepEqual(ev.map((e) => e.date), ["2027-02-20", null, "2027-04-24", "2027-06-27"]);
+  assert.deepEqual([ev[0], ev[2], ev[3]].map((e) => e.date), ["2027-02-20", "2027-04-24", "2027-06-27"]);
+  assert.ok(ev[1].date === null || /^2027-0[34]-\d\d$/.test(ev[1].date), "Marathon: noch offen oder ein Tag im März oder April");
   assert.ok(!JSON.stringify(ev).includes("Halbmarathon"), "Halbmarathon ist gestrichen");
   assert.equal(ev[0].to, "2027-02-27");
 });
@@ -212,6 +213,18 @@ test("Kaputte Liste: Warnung statt stillem Fehler", () => {
   // ohne season (oder leere Liste) wie bisher
   assert.deepEqual(table(P.buildPhases({ race: RACE, planStart: START, flex: FLEX, season: null })), table(P.buildPhases({ race: RACE, planStart: START, flex: FLEX })));
   assert.deepEqual(table(P.buildPhases({ race: RACE, planStart: START, season: { phases: [] } })), table(P.buildPhases({ race: RACE, planStart: START })));
+});
+
+test("leftText: Rest der Phase in Kalendertagen, die letzte Woche in Tagen", () => {
+  const ph = { end: new Date(2027, 5, 28) };      // letzter Tag So 27.06.
+  assert.equal(P.leftText(ph, new Date(2027, 5, 14, 9)), "noch 2 Wochen");      // 14 Tage mit heute
+  assert.equal(P.leftText(ph, new Date(2027, 5, 20, 9)), "noch 2 Wochen");      // 8 Tage: angebrochene Woche zählt
+  assert.equal(P.leftText(ph, new Date(2027, 5, 21, 0, 5)), "noch 7 Tage");
+  assert.equal(P.leftText(ph, new Date(2027, 5, 25, 23, 50)), "noch 3 Tage");
+  assert.equal(P.leftText(ph, new Date(2027, 5, 26, 9)), "noch 2 Tage");
+  assert.equal(P.leftText(ph, new Date(2027, 5, 27, 9)), "letzter Tag");
+  // über die Sommerzeit-Umstellung hinweg
+  assert.equal(P.leftText({ end: new Date(2027, 3, 1) }, new Date(2027, 2, 26, 9)), "noch 6 Tage");
 });
 
 console.log(`\n${n} Tests bestanden.`);

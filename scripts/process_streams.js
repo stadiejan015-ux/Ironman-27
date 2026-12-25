@@ -47,6 +47,25 @@ function pruneOrphans(entries, rows) {
   return { kept, removed, warning: null };
 }
 
+// Puls-Zonen, mit denen die Zeiten je Zone in der Datei gerechnet sind. Ändern sie sich in js/data.js, behält die Datei die
+// alten Zonen und warnt bei jedem Lauf, bis alle Einheiten in einem Lauf neu gerechnet sind (jobs.json mit allen, --force).
+function zoneState(db, zones, fresh) {
+  const same = JSON.stringify(db.zones) === JSON.stringify(zones);
+  const old = (db.activities || []).filter((a) => a.zoneSec && !fresh.has(String(a.id)));
+  if (!db.zones || same || !old.length) return { zones, warning: null };
+  const z2 = (z) => (z && z[1] ? z[1].join("–") : "?");
+  return { zones: db.zones, warning: `Puls-Zonen in js/data.js geändert (Zone 2 früher ${z2(db.zones)}, jetzt ${z2(zones)}). Die Zone-2-Auswertung älterer Einheiten rechnet noch mit den alten. Bitte Claude Code sagen: „Zone-2-Daten mit den neuen Zonen neu berechnen“.` };
+}
+
+// Hat Strava ein Feld umbenannt, fehlt ein wichtiges und ein unbekanntes ist da. Dann nicht auswerten: Gespeicherte Einheiten
+// werden nicht noch einmal gerechnet, ein falsches Ergebnis (z. B. „ohne Puls“) bliebe für immer stehen.
+const CORE = ["time", "heart_rate", "velocity_smooth", "moving"];
+const KNOWN = [...CORE, "watts", "cadence", "cadence_unit", "distance", "altitude", "grade_smooth", "temp", "location"];
+function renamed(streams) {
+  const keys = Object.keys(streams || {}), gone = CORE.filter((k) => !keys.includes(k)), extra = keys.filter((k) => !KNOWN.includes(k));
+  return gone.length && extra.length ? `Strava-Antwort ohne ${gone.join(", ")}, dafür mit ${extra.join(", ")}. Vermutlich heißt ein Feld jetzt anders: scripts/process_streams.js anpassen.` : null;
+}
+
 function main() {
   const Z2 = require("../js/z2.js");
   const args = process.argv.slice(2);
@@ -64,6 +83,7 @@ function main() {
 
   const jobs = jobsFile ? JSON.parse(fs.readFileSync(jobsFile, "utf8")) : [];
   let done = 0, skipped = 0, cached = 0;
+  const fresh = new Set();   // in diesem Lauf mit den aktuellen Puls-Zonen gerechnet
   for (const job of jobs) {
     const id = String(job.id);
     if (byId.has(id) && !force) { cached++; continue; }
@@ -81,7 +101,10 @@ function main() {
       console.error(`! ${id}: Stream-Datei unlesbar (${e.message}) – übersprungen, wird beim nächsten Lauf erneut versucht`);
       continue;
     }
+    const odd = renamed(streams);
+    if (odd) { console.log(`WARNUNG: ${id} nicht ausgewertet. ${odd}`); continue; }
     byId.set(id, Z2.analyzeActivity(meta, streams, T.z2, T.zones.hr));
+    fresh.add(id);
     done++;
   }
 
@@ -93,7 +116,9 @@ function main() {
 
   db.activities = pr.kept.sort((a, b) => a.date.localeCompare(b.date));
   db.updated = new Date().toISOString().slice(0, 16) + "Z";
-  db.zones = T.zones.hr;
+  const zs = zoneState(db, T.zones.hr, fresh);
+  if (zs.warning) console.log(`WARNUNG: ${zs.warning}`);
+  db.zones = zs.zones;
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, '{\n  "updated": ' + JSON.stringify(db.updated) + ',\n  "zones": ' + JSON.stringify(db.zones)
     + ',\n  "activities": [\n' + db.activities.map((a) => "    " + JSON.stringify(a)).join(",\n") + "\n  ]\n}\n");
@@ -101,4 +126,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { pruneOrphans, stravaRows };
+module.exports = { pruneOrphans, stravaRows, zoneState, renamed };

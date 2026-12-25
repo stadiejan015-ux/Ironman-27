@@ -312,4 +312,12 @@ test("Reise ohne Minimum: kein Minimum, kein Minimum-Highlight, kein Minimum-Tex
   assert.ok(W.weeklySummary({ acts, gymSessions: g, today, weekStart, cfg: { flex } }).minimum);
 });
 
+test("Legs-Hinweis nur, wenn laut Plan bis heute ein Leg Day dran war (Trainingslager, Rennwoche: kein Hinweis)", () => {
+  const swim = [act("2026-11-03T07:00", "swim", "Pool", 40, "Swim")], push = gymSess([["2026-11-03T09:00", "Push", 60]]);
+  const at = (legsDue) => hintKeys(W.weeklySummary({ acts: swim, gymSessions: push, today: d("2026-11-05T12:00"), weekStart: d("2026-11-02T00:00"), cfg: { flex: noFlex }, legsDue }));
+  assert.ok(at(undefined).includes("legs"));   // ohne Plan (Reise) wie bisher
+  assert.ok(at(true).includes("legs"));
+  assert.ok(!at(false).includes("legs"));
+});
+
 console.log(`\n${n} Tests bestanden.`);

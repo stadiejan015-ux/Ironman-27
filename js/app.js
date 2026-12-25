@@ -9,6 +9,13 @@
   const TEST_DAY = CLK.test ? CLK.ymd : null;
   const upToTest = (iso) => !TEST_DAY || String(iso || "").slice(0, 10) <= TEST_DAY;
   const cutTest = (arr, key) => (TEST_DAY && Array.isArray(arr) ? arr.filter((x) => upToTest(key == null ? x[0] : x[key])) : arr);
+  // Auf diesem Gerät gespeichert: Häkchen der Packliste, ausgeblendete Hinweise, Ausstattung vor Ort. In der Testansicht gilt
+  // eine Änderung nur bis zum Neuladen, gespeichert wird nichts. Ebenso, wenn der Browser nicht speichern darf (privater Modus).
+  const memo = new Map();
+  const store = {
+    get(key) { if (memo.has(key)) return memo.get(key); try { return localStorage.getItem(key); } catch (e) { return null; } },
+    set(key, val) { if (!TEST_DAY) { try { localStorage.setItem(key, val); memo.delete(key); return; } catch (e) { /* dann nur im Speicher */ } } memo.set(key, val); },
+  };
   const S = TEST_DAY && window.STRAVA ? { ...window.STRAVA, activities: cutTest(window.STRAVA.activities) } : window.STRAVA || {};
   const GARMIN = TEST_DAY && window.GARMIN ? { ...window.GARMIN, days: cutTest(window.GARMIN.days, "date"),
     activities: cutTest(window.GARMIN.activities, "start"), loads: cutTest(window.GARMIN.loads, "start") } : window.GARMIN;
@@ -56,12 +63,15 @@
   const evShort = (e) => e.short || String(e.name).split(",")[0].trim();   // „Konstanzer Triathlon, Sprint“ → „Konstanzer Triathlon“
   // Aktuelle FTP und CSS (js/prediction.js): neuestes Testergebnis bis heute (Testansicht: bis zum Test-Datum), sonst
   // Strava, sonst Fallback. Wird hier einmal gesetzt; Watt im Plan, FTP-Kachel und Highlights folgen D.zones.
-  const PR = window.Prediction, PCFG = window.TRAINING.prediction || {};
+  const PR = window.Prediction, PCFG = window.TRAINING.prediction || {}, RPC = window.RacePlan ? window.TRAINING.racePlan || null : null;
   const FTPNOW = PR ? PR.currentFtp({ tests: (PCFG.bike || {}).ftpTests, strava: S.zones && S.zones.ftp, fallback: (PCFG.fallback || {}).ftp, date: nowDate() })
     : { ftp: D.zones.ftp, date: null, source: "Strava", note: null };
   const CSSNOW = PR ? PR.currentCss({ tests: (PCFG.swim || {}).cssTests, date: nowDate() }) : null;
   D.zones.ftp = FTPNOW.ftp;
   if (CSSNOW) D.zones.css = CSSNOW.sec;
+  // Renntempo für Plan-Texte und Renntag: Watt aus der FTP ({im}), Marathon-Tempo aus der Zielzeit ({rp})
+  D.zones.im = PR && PR.racePower ? PR.racePower(FTPNOW.ftp, PCFG.bike) : null;
+  D.zones.rp = D.goals && D.goals.run && PCFG.run ? toSec(D.goals.run) / PCFG.run.distanceKm : null;
   // Stand der Testwerte (Reise dazwischen, zu alt, Test nicht eingetragen): { state, text, short }
   const testState = (kind, current = kind === "css" ? CSSNOW : FTPNOW, date = nowDate()) => (PR
     ? PR.testState({ kind, current, season: window.TRAINING.season || null, date, maxWeeks: PCFG.testMaxWeeks })
@@ -207,9 +217,6 @@
   }
   const hideTip = () => { tip.style.opacity = 0; document.querySelectorAll(".chart .hit.on").forEach((h) => h.classList.remove("on")); };
   const tRow = (color, label, val) => `<div class="t-row"><span><i class="swatch" style="background:${color}"></i> ${label}</span><span>${val}</span></div>`;
-  // Einheitlicher Tooltip: Titel = Datum, Zeilen mit Farbe · Bezeichnung · Wert, optional Summe und Zusatzzeile
-  const tSum = (label, val) => `<div class="t-row t-sum"><span>${label}</span><span>${val}</span></div>`;
-  const tipBox = (title, rows, note) => `<div class="t-title">${title}</div>${rows.join("")}${note ? `<div class="t-note">${note}</div>` : ""}`;
   const tipDay = (d) => fmtDate(d, { weekday: "short", day: "2-digit", month: "2-digit", year: "2-digit" });
   const dmS = (d) => fmtDate(d, { day: "2-digit", month: "2-digit" });   // „06.09.“
 
@@ -229,10 +236,14 @@
     // eigene Symbole statt überall dem Blitz: Schritte (Fußspuren), Body Battery (Batterie), Trainingsstatus/Belastung (Trendpfeil)
     steps: '<path d="M5.1 1.3c1.4 0 2.2 1.7 2.2 3.6 0 1.8-.7 3.2-2 3.2S3.3 6.8 3.3 5c0-2 .5-3.7 1.8-3.7zM3.6 9.1h3.1c.1 1.5-.4 2.8-1.6 2.8S3.4 10.7 3.6 9.1zM10.9 4.3c1.3 0 1.8 1.7 1.8 3.7 0 1.8-.7 3-2 3s-2-1.4-2-3.2c0-1.9.8-3.5 2.2-3.5zM9.3 12.1h3.1c.2 1.6-.3 2.8-1.5 2.8s-1.7-1.2-1.6-2.8z" fill="currentColor"/>',
     battery: '<rect x="1.4" y="4.4" width="11.6" height="7.2" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="3.2" y="6.2" width="5.6" height="3.6" rx=".8" fill="currentColor"/><path d="M14.4 6.7v2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    calendar: '<rect x="2" y="3" width="12" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 6.6h11.2M5.2 1.6v2.6M10.8 1.6v2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    copy: '<rect x="5.4" y="5.4" width="8.4" height="8.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 3.2v-.1a1.4 1.4 0 0 0-1.4-1.4H3.6a1.4 1.4 0 0 0-1.4 1.4v6.2a1.4 1.4 0 0 0 1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    race: '<path d="M3.6 14.6V1.8M3.6 2.6h8.9l-2.1 3 2.1 3H3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
     trend: '<path d="M1.8 12.2 6.1 7.9l2.7 2.7 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 5.3h4v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
   };
   const icon = (k, size = 16) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.other}</svg>`;
   const CHECK = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CROSS = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const CHEV_R = '<svg class="row-chev" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // Health-Kachel: oben Kategorie in Kategoriefarbe (rechts grau Zeit/Datum), darunter große Zahl mit kleiner grauer Einheit
   // href: die ganze Kachel ist ein Link (z. B. zur Detailansicht), mit Chevron rechts oben
@@ -382,8 +393,8 @@
   // Kopf von „Heute“ (Datumszeile, großer Titel, schlanke Infozeile) und Renn-Karte in „Rennvorbereitung“
   function hero() {
     const now = nowDate();
-    const days = Math.max(0, Math.ceil((race - now) / DAY));
-    const weeks = Math.floor(days / 7);
+    const left = window.RacePlan.countdown(D.race.date, ymdLocal(now)), over = left.state === "after";
+    const days = over ? 0 : left.days, weeks = over ? 0 : left.weeks;
     const cp = currentPhase(now);
     const totalDays = Math.round((race - commit) / DAY);
     const dayNo = Math.min(totalDays, Math.max(0, Math.floor((now - commit) / DAY) + 1));
@@ -394,6 +405,7 @@
     const nx = PL && PL.nextEvent ? PL.nextEvent(SEASON, now) : null;
     const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
     $("#todayLine").textContent = (nx && nx.today ? [`Heute: ${evShort(nx.event)}`, nx.event.type === "main" ? "" : `${tage(days)} bis ${city}`]
+      : over ? [window.RacePlan.afterText(D.race.name.replace(/\s*\d{4}$/, ""), left.days)]
       : nx && nx.event.type !== "main" ? [`Noch ${tage(nx.days)} bis ${evShort(nx.event)}`, `${days} bis ${city}`]
       : [`Noch ${tage(days)} bis ${city}`,
         FLEX.active ? `${FLEX.label} bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : ""]).filter(Boolean).join(" · ");
@@ -405,7 +417,7 @@
       <h3 class="race-title">${esc(D.race.name)}</h3>
       <p class="race-meta">${fmtDate(race, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}${loc ? `<br>${esc(loc)}` : ""}</p>
       <div class="mtiles race-tiles">
-        ${htile({ mini: true, cat: "activity", label: "Countdown", value: `${days}<small>Tage</small>`, sub: `${weeks} Wochen` })}
+        ${htile({ mini: true, cat: "activity", label: "Countdown", value: over ? "vorbei" : `${days}<small>${days === 1 ? "Tag" : "Tage"}</small>`, sub: over ? `seit ${tage(left.days)}` : `${weeks} ${weeks === 1 ? "Woche" : "Wochen"}` })}
         ${htile({ mini: true, cat: "swim", label: "Schwimmen", value: `${nf(D.race.swimKm, 1)}<small>km</small>` })}
         ${htile({ mini: true, cat: "bike", label: "Rad", value: `${nf(D.race.bikeKm)}<small>km</small>` })}
         ${htile({ mini: true, cat: "run", label: "Laufen", value: `${nf(D.race.runKm, 1)}<small>km</small>` })}
@@ -448,7 +460,6 @@
     const allH = (arr) => sum(arr, (a) => a.sec) / 3600;
     const km = (arr, c) => sum(ofCat(arr, c), (a) => a.km);
     const n = (arr, c) => ofCat(arr, c).length;
-    const longestRun = Math.max(...ofCat(acts, "run").map((a) => a.km));
     const ftpTile = testState("ftp");
     const tiles = [
       ["activity", "Triathlon", `${nf(triH(cur) / 4, 1)}<small>h</small>`, `pro Woche<br>${delta(triH(cur) / 4, triH(prev) / 4, "h", 1)}`],
@@ -564,13 +575,13 @@
         <div class="mini-title" style="margin-top:0">Wochen-Minimum (diese Woche)</div>
         ${minList(wk)}</div>`;
     } else if (cp) {
-      const left = Math.ceil((cp.end - now) / DAY / 7), next = PHASES[PHASES.indexOf(cp) + 1];
+      const next = PHASES[PHASES.indexOf(cp) + 1];
       $("#currentPhase").innerHTML = `<div class="card" style="box-shadow:none;background:var(--surface-2);border:0">
         <h3 style="margin-bottom:2px">${esc(cp.name)}</h3>
-        <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${fmtDate(cp.start)} – ${fmtDate(addDays(cp.end, -1))}, noch ${left} ${left === 1 ? "Woche" : "Wochen"}${cp.flex && next ? `, danach ${esc(next.name)}` : ""}<br>${hoursText(cp)}${cp.key === "reentry" ? ", Umfang langsam steigern" : ""}</div>
+        <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${fmtDate(cp.start)} – ${fmtDate(addDays(cp.end, -1))}, ${window.Phases.leftText(cp, now)}${cp.flex && next ? `, danach ${esc(next.name)}` : ""}<br>${hoursText(cp)}${cp.key === "reentry" ? ", Umfang langsam steigern" : ""}</div>
         <ul style="margin:0;padding-left:18px">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
     } else {
-      $("#currentPhase").innerHTML = `<p class="muted">Außerhalb des Plans.</p>`;
+      $("#currentPhase").innerHTML = `<p class="muted">${seasonOver(now) ? "Saison abgeschlossen." : "Außerhalb des Plans."}</p>`;
     }
     // chronologisch; im Tab die aktuelle und die nächsten zwei, alle in der eigenen Ansicht (#plan-phasen)
     const from = Math.max(0, Math.min(PHASES.length - 3, PHASES.findIndex((p) => p.end > now)));
@@ -682,6 +693,8 @@
   }
 
   /* ---------- Disziplinen ---------- */
+  // Anteil der FTP im Ironman-Tempo als Text („68–73 %“, aus prediction.bike.intensityRange)
+  const imShare = () => `${((PCFG.bike || {}).intensityRange || []).map((x) => Math.round(x * 100)).sort((a, b) => a - b).join("–")} %`;
   function disciplines() {
     const swims = ofCat(acts, "swim"), bikes = ofCat(acts, "bike"), runs = ofCat(acts, "run");
     const z2b = z2PaceRange();   // grobe Zone-2-Pace [schnell, langsam] aus der Zone-2-Auswertung, sonst null
@@ -691,8 +704,9 @@
     // Schwimmen
     const swimKm = sum(swims, (a) => a.km), swimSec = sum(swims, (a) => a.sec);
     const swimPts = swims.filter((a) => a.km >= 0.9).map((a) => ({ d: a.date, v: a.sec / (a.km * 10), a })).reverse();
-    const bestSwim = Math.min(...swimPts.map((p) => p.v));
-    const longestSwim = Math.max(...swims.map((a) => a.km));
+    // ohne Einheiten „–“ statt „NaN“ oder „−∞“
+    const pace100 = (sec, km) => (km > 0 && isFinite(sec) ? `${mmss(sec / km)}` : "–"), top = (list) => (list.length ? Math.max(...list.map((a) => a.km || 0)) : 0);
+    const longestSwim = top(swims);
     // Rad
     const bikeKm = sum(bikes, (a) => a.km), bikeSec = sum(bikes, (a) => a.sec), bikeElev = sum(bikes, (a) => a.elev);
     const indoor = bikes.filter((a) => a.sport === "VirtualRide").length;
@@ -700,14 +714,14 @@
     // Laufen
     const runKm = sum(runs, (a) => a.km), runSec = sum(runs, (a) => a.sec), runElev = sum(runs, (a) => a.elev);
     const runPts = runs.filter((a) => a.km >= 4 && a.sport === "Run").map((a) => ({ d: a.date, v: a.sec / a.km, a })).reverse();
-    const longestRun = Math.max(...runs.map((a) => a.km));
+    const longestRun = top(runs);
 
     $("#disciplines").innerHTML = `
       <div class="card" id="dSwim">
         <h3><i class="swatch" style="background:var(--swim)"></i>Schwimmen</h3>
         <div class="stats">
           ${stat("Einheiten", swims.length)}${stat("Distanz", nf(swimKm, 1) + " km")}${stat("Zeit", hm(swimSec) + " h")}
-          ${stat("Ø Pace", mmss(swimSec / (swimKm * 10)) + "/100m")}${stat("Beste Pace*", mmss(bestSwim) + "/100m")}${stat("Längste", nf(longestSwim * 1000) + " m")}
+          ${stat("Ø Pace", pace100(swimSec, swimKm * 10) + "/100m")}${stat("Beste Pace*", (swimPts.length ? mmss(Math.min(...swimPts.map((p) => p.v))) : "–") + "/100m")}${stat("Längste", nf(longestSwim * 1000) + " m")}
         </div>
         <div class="mini-title">Pace pro Einheit ab 900 m, schneller ist oben</div>
         <div class="chart" id="swimChart"></div>
@@ -717,17 +731,17 @@
         <h3><i class="swatch" style="background:var(--bike)"></i>Rad</h3>
         <div class="stats">
           ${stat("Einheiten", bikes.length)}${stat("Distanz", nf(bikeKm) + " km")}${stat("Zeit", hm(bikeSec) + " h")}
-          ${stat("Höhenmeter", nf(bikeElev) + " m")}${stat("Längste", nf(Math.max(...bikes.map((a) => a.km))) + " km")}${stat("Indoor", indoor + " / " + bikes.length)}
+          ${stat("Höhenmeter", nf(bikeElev) + " m")}${stat("Längste", nf(top(bikes)) + " km")}${stat("Indoor", indoor + " / " + bikes.length)}
         </div>
         <div class="mini-title">Kilometer pro Woche</div>
         <div class="chart" id="bikeChart"></div>
-        <p class="muted" style="font-size:12px;margin:6px 0 0">FTP ${D.zones.ftp} W, Ironman-Tempo ca. ${Math.round(D.zones.ftp * 0.65)}–${Math.round(D.zones.ftp * 0.75)} W (65–75 % FTP, Faustregel).</p>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">FTP ${D.zones.ftp} W${D.zones.im ? `, Ironman-Tempo ${D.zones.im.join("–")} W (${imShare()} der FTP)` : ""}.</p>
       </div>
       <div class="card" id="dRun">
         <h3><i class="swatch" style="background:var(--run)"></i>Laufen</h3>
         <div class="stats">
           ${stat("Einheiten", runs.length)}${stat("Distanz", nf(runKm) + " km")}${stat("Zeit", hm(runSec) + " h")}
-          ${stat("Ø Pace", mmss(runSec / runKm) + "/km")}${stat("Längster", nf(longestRun, 1) + " km")}${stat("Höhenmeter", nf(runElev) + " m")}
+          ${stat("Ø Pace", pace100(runSec, runKm) + "/km")}${stat("Längster", nf(longestRun, 1) + " km")}${stat("Höhenmeter", nf(runElev) + " m")}
         </div>
         <div class="mini-title">Pace pro Lauf ab 4 km${z2b ? ", Band = grobe Zone-2-Pace" : ""}</div>
         <div class="chart" id="runChart"></div>
@@ -757,11 +771,8 @@
 
   /* ---------- Rennvorbereitung ---------- */
   function raceReady() {
-    const rows = [
-      ["swim", "Schwimmen", Math.max(...ofCat(acts, "swim").map((a) => a.km)), D.race.swimKm],
-      ["bike", "Rad", Math.max(...ofCat(acts, "bike").map((a) => a.km)), D.race.bikeKm],
-      ["run", "Laufen", Math.max(...ofCat(acts, "run").map((a) => a.km)), D.race.runKm],
-    ];
+    const top = (c) => Math.max(0, ...ofCat(acts, c).map((a) => a.km || 0));
+    const rows = [["swim", "Schwimmen", top("swim"), D.race.swimKm], ["bike", "Rad", top("bike"), D.race.bikeKm], ["run", "Laufen", top("run"), D.race.runKm]];
     $("#readiness").innerHTML = rows.map(([k, l, best, goal]) => {
       const pct = Math.min(100, (best / goal) * 100);
       return `<div class="ready-row"><span>${l}</span><div class="ready-track" role="img" aria-label="${l}: ${Math.round((best / goal) * 100)} %"><div class="ready-fill" style="width:${pct}%;background:var(--${k})"></div></div><span class="num">${nf(best, 1)} / ${nf(goal, 1)} km <b>(${Math.round((best / goal) * 100)}&nbsp;%)</b></span></div>`;
@@ -841,6 +852,7 @@
         <td class="num" data-label="Prognose"><b>${hms(p.total.realistic)}</b><div class="sub">Spanne ${hm(p.total.optimistic)}–${hm(p.total.conservative)}</div></td>
         ${deltaCell(p.total.realistic, goalTotal)}
       </tr></tfoot>`;
+    $("#predNeed").innerHTML = needHtml({ strava: S, garmin: GARMIN, asOf }, g);
     const notes = [];
     // Stand von FTP und CSS zum Datum der Prognose (wie die Zahlen oben)
     const ftpUsed = { ftp: p.inputs.ftp, date: p.inputs.ftpDate || null, source: p.inputs.ftpSource };
@@ -851,6 +863,36 @@
     $("#predNotes").hidden = !notes.length;
   }
 
+  // Zielzeit auf dem Rad in Watt von heute: { need (FTP), watt, share (Anteil deiner FTP), max (obere Grenze fürs Rennen) }
+  function bikeGoal(n = PR && PR.goalNeeds ? PR.goalNeeds({ strava: S, garmin: GARMIN, asOf: S.snapshotDate }, PCFG, D.goals) : null) {
+    if (!n || !D.zones.im) return null;
+    const im = PCFG.bike.intensity;
+    return { need: n.bike.need, watt: Math.round(n.bike.need * im), share: n.bike.need * im / n.bike.now, max: Math.max(...D.zones.im) };
+  }
+
+  // „Was dein Ziel braucht“: dasselbe Modell rückwärts (js/prediction.js, goalNeeds), dazu was ein Schritt bringt (levers)
+  function needHtml(data, goals) {
+    if (!PR || !PR.goalNeeds) return "";
+    const n = PR.goalNeeds(data, PCFG, goals);
+    const state = (ok, gap) => (ok ? `<small class="due-ok">✓ reicht</small>` : `<small class="tile-warn">${gap}</small>`);
+    const cssTest = testState("css", null, data.asOf);
+    const row = (cat, need, goal, now, sub, extra = "") => irow({ lead: rowIcon(cat), title: need, sub: `für ${CATS[cat].label} in ${hm(goal)} h${extra}`, val: `<b>${now}</b>${sub}` });
+    const rows = [
+      row("swim", `CSS ${mmss(n.swim.need)} /100&nbsp;m`, n.swim.goal, n.swim.now == null ? "offen" : mmss(n.swim.now),
+        n.swim.now == null ? `<small>${esc((cssTest.short || "kein CSS-Test").replace("Test geplant ", "Test "))}</small>` : state(n.swim.ok, `${Math.ceil(n.swim.now - n.swim.need)} s zu langsam`)),
+      row("bike", `FTP ${Math.round(n.bike.need)} W`, n.bike.goal, `${n.bike.now} W`, state(n.bike.ok, `${Math.round(n.bike.need - n.bike.now)} W fehlen`)),
+      row("run", `${n.run.km} km in ${mmss(n.run.need)}`, n.run.goal, mmss(n.run.now), state(n.run.ok, `${mmss(n.run.now - n.run.need)} zu langsam`), n.run.date ? `, Bestzeit vom ${fmtDate(parse(n.run.date), { day: "2-digit", month: "2-digit", year: "2-digit" })}` : ""),
+    ];
+    // Wer die Rad-Zielzeit fahren will, obwohl die FTP dafür nicht reicht, fährt zu hart für den Marathon danach
+    const b = bikeGoal(n), tooHard = b && b.watt > b.max;
+    const how = RPC && RPC.powerMeter ? `nach Watt fahren (${D.zones.im ? D.zones.im.join("–") : ""} W)` : `nach Puls in Zone 2 fahren (${PL.fill("{hr2}", D.zones)}${D.zones.im ? `, etwa ${D.zones.im.join("–")} W` : ""})`;
+    const lev = PR.levers(data, PCFG).map((x) => `${esc(x.text).replace(" /100 m", "&nbsp;/100&nbsp;m")} rund ${Math.round(x.sec / 60)}&nbsp;min`);
+    return `<p class="mini-title">Was dein Ziel braucht ${infoBtn("need", "Was dein Ziel braucht")}</p>
+      <ul class="ios-list ic">${rows.join("")}</ul>
+      ${tooHard ? `<p class="lift-note">Am Renntag ${how}, nicht nach der Zielzeit. ${hm(n.bike.goal)} h wären heute ${b.watt} W, also ${Math.round(b.share * 100)} % deiner FTP: zu viel für den Marathon danach.${n.bike.ride && n.bike.ride.kmh < n.bike.kmh ? ` Zum Vergleich: Dein Ziel sind ${nf(n.bike.kmh, 1)} km/h, deine beste Fahrt ab ${PCFG.bike.compare.minKm} km hatte ${nf(n.bike.ride.kmh, 1)} km/h (${fmtDate(parse(n.bike.ride.date), { day: "2-digit", month: "2-digit" })}).` : ""}</p>` : ""}
+      <p class="ring-note">Das bringt laut Modell Zeit: ${lev.join(", ")}.</p>`;
+  }
+
   /* ---------- Prognose-Verlauf (data/prediction-history.json) ---------- */
   function predictionHistory() {
     const box = $("#predHistory");
@@ -858,7 +900,9 @@
     fetch(`data/prediction-history.json?v=${window.__v || Date.now()}`)
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((hist) => {
-        const pts = (Array.isArray(hist) ? hist : hist.entries || []).filter((e) => e.total).map((e) => ({ d: parse(e.date), v: e.total, e }));
+        const pts = PR.withToday(hist, TEST_DAY ? null : PRED, ymdLocal(nowDate())).map((e) => ({ d: parse(e.date), v: e.total, e }));
+        const note = PCFG.historyNote, nb = $("#predHistoryNote");   // Erklärung zu einem Sprung im Verlauf (js/data.js)
+        if (nb && note) { nb.textContent = note.text; nb.hidden = ymdLocal(nowDate()) > note.until; }
         if (pts.length < 2) {
           noChart(box, `Der Verlauf startet mit dem ${pts[0] ? fmtDate(pts[0].d) : "nächsten Sync"} (Prognose ${pts[0] ? hm(pts[0].v) : "–"} h). Ab dem zweiten Tag siehst du hier, wie sich die Prognose entwickelt.`);
           return;
@@ -951,6 +995,10 @@
     const t4 = sh ? tile("Anteil Z1–2", `${Math.round(sh.share * 100)} <small>%</small>`, `Z3 ${Math.round((sh3 ? sh3.share : 0) * 100)} %, Z4–5 ${Math.round((1 - sh.share - (sh3 ? sh3.share : 0)) * 100)} %<br>${hm(sh.totalSec)} h Lauf & Rad in 4 Wochen, Richtwert ~80&nbsp;%`)
       : tile("Anteil Z1–2", "–", "keine Einheiten mit Herzfrequenz");
     $("#z2Tiles").innerHTML = t1 + t2 + t3 + t4;
+    // Puls-Zonen in js/data.js geändert, die gespeicherten Zeiten je Zone rechnen noch mit den alten (scripts/process_streams.js)
+    const oldZones = !!(Z2DATA.zones && JSON.stringify(Z2DATA.zones) !== JSON.stringify(window.TRAINING.zones.hr));
+    $("#z2Warn").hidden = !oldZones;
+    if (oldZones) $("#z2Warn").textContent = `Die Puls-Zonen sind neu, ältere Einheiten rechnen noch mit den alten (Zone 2 früher ${Z2DATA.zones[1].join("–")} bpm). Sag Claude Code: „Zone-2-Daten mit den neuen Zonen neu berechnen“.`;
 
     $("#z2Asof").textContent = `${all.length} Läufe & Fahrten seit ${fmtDate(parse(all[0].date))}, Stand ${fmtDate(parse(asOf))}${strapOnly ? ". Nur Brustgurt-Einheiten gewertet." : ""}. Tippe auf eine Kachel für Verlauf und Details.`;
     const withHr = all.filter((r) => r.hasHr), cnt = (k) => withHr.filter((r) => r.hrSrc === k).length;
@@ -969,6 +1017,7 @@
   // Texte für Karten, die per JS gezeichnet werden; Abschnitts-Untertitel holt setupHelp() direkt aus der Seite
   const HELP = {
     gymSplit: { title: "Split-Verteilung", html: () => `Gezählt werden die Krafteinheiten der letzten 4 Wochen: Oberkörper (dazu zählen auch ältere Push- und Pull-Einheiten), Legs und ohne Split.${gymPlanText()} „Legs kommen zu kurz“ erscheint, wenn es in den 4 Wochen weniger Legs als Oberkörper waren. „Ohne Split“: Titel ohne Oberkörper, Legs, Push oder Pull, z. B. „Gym Bali“. Quelle: der Titel in Garmin Connect, sonst der Name in Strava.` },
+    need: { title: "Was dein Ziel braucht", html: () => `<p>Die Prognose rückwärts gerechnet: Mit genau diesem Wert käme deine Zielzeit heraus. Rechts steht dein Wert von heute.</p><p>CSS ist dein Schwimmtempo an der Dauergrenze, gemessen im CSS-Test. FTP ist die Leistung, die du rund eine Stunde halten kannst, gemessen im FTP-Test. Beim Laufen zählt deine Bestzeit über ${PCFG.run && PCFG.run.reference === "5k" ? 5 : 10} km.</p><p>Beim Rad rechnet das Modell mit ${Math.round(((PCFG.bike || {}).intensity || 0) * 100)} % deiner FTP. Die Zielzeiten stehen in js/data.js (goals); passt ein Ziel nicht zu deinen Werten, sag Claude Code die neue Zielzeit.</p>` },
     load: { title: "Belastung (Garmin)", html: () => "Garmin berechnet die Trainingsbelastung jeder Einheit aus dem Puls. Krafttraining wird dabei nur schwach abgebildet. Akut = letzte 7 Tage, chronisch = 28 Tage; liegt akut deutlich über chronisch, steigt das Überlastungsrisiko." },
   };
   function setupHelp() {
@@ -1017,13 +1066,16 @@
   const gymExample = (split) => (split === "Legs" ? "Legs 4x10x200 + Beinstrecker 3x12x60" : split === "Pull" ? "Pull 5x20" : "Oberkörper 4x6x80");
   // 1RM-Kennzahl einer Übung ins Register (Detailansicht #training-1rm-…)
   const liftMetricOf = (ex, gp = GYM.goalProgress(GYM_SESS, ex, GCFG)) => (MX ? MX.register(MX.liftMetric(ex, gp ? gp.goal : null, isBodyweight(ex) ? BODY_KG : null)) : null);
+  const legsPlanned = (from, to) => !SEASON || !PL.legDays || !SEASON.weekFrom || from < SEASON.weekFrom || PL.legDays(SEASON, from, to).length > 0;
   function gymSection() {
     if (!GYM) { $("#gym").hidden = true; return; }
     const now = nowDate(), todayIso = ymdLocal(now), mon = ymdLocal(monday(now));
     const wk = GYM.splitCounts(GYM_SESS, mon, todayIso);
+    // Hinweise zu Legs nur, wenn es laut Plan welche gibt (nicht im Trainingslager und in der Rennwoche); ohne Plan immer
+    const legsDue = legsPlanned(mon, todayIso), legsSoon = legsPlanned(todayIso, ymdLocal(addDays(now, 6)));
     $("#gymWeek").innerHTML = htile({
       cat: "strength", label: "Gym diese Woche", time: `seit ${dmS(monday(now))}`, value: `${wk.total}<small>×</small>`,
-      sub: `<div class="ht-split">${[["Oberkörper", wk.Oberkörper], ["Legs", wk.Legs]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join("")}${wk.ohne ? `<span><b>${wk.ohne}</b>ohne Split</span>` : ""}</div>${wk.Legs ? "" : `<div class="ht-note">Noch kein Leg Day diese Woche.</div>`}`,
+      sub: `<div class="ht-split">${[["Oberkörper", wk.Oberkörper], ["Legs", wk.Legs]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join("")}${wk.ohne ? `<span><b>${wk.ohne}</b>ohne Split</span>` : ""}</div>${wk.Legs || !legsDue ? "" : `<div class="ht-note">Noch kein Leg Day diese Woche.</div>`}`,
     });
 
     // Karten: gym.lifts (Bankdrücken, Beinpresse, Beinstrecker), sonst die Hauptübungen; Kürzel = Oberkörper bzw. Legs
@@ -1078,7 +1130,7 @@
     // Split-Verteilung der letzten 4 Wochen
     const c4 = GYM.splitCounts(GYM_SESS, ymdLocal(addDays(now, -27)), todayIso);
     const maxN = Math.max(1, c4.Oberkörper, c4.Legs, c4.ohne);
-    const short = c4.Legs < c4.Oberkörper;   // die Wochenvorlage hat mehr Leg Days als Oberkörper (Hilfetext gymSplit)
+    const short = legsSoon && c4.Legs < c4.Oberkörper;   // die Wochenvorlage hat mehr Leg Days als Oberkörper (Hilfetext gymSplit)
     $("#gymSplit").innerHTML = `<h3>Split-Verteilung der letzten 4 Wochen ${infoBtn("gymSplit", "Split-Verteilung")}${short ? ` <span class="badge warn">Legs kommen zu kurz</span>` : ""}</h3>
       <div class="split-bars">${[["Oberkörper", c4.Oberkörper], ["Legs", c4.Legs], ["ohne Split", c4.ohne]].map(([k, v]) => `<div class="split-row"><span>${k}</span><div class="ready-track"><div class="ready-fill" style="width:${(v / maxN) * 100}%;background:${k === "ohne Split" ? "var(--other)" : "var(--strength)"}"></div></div><b>${v}×</b></div>`).join("")}</div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">${c4.total} Krafteinheiten seit dem ${fmtDate(addDays(now, -27), { day: "2-digit", month: "2-digit" })}</p>`;
@@ -1161,7 +1213,7 @@
       if (again) again.focus({ preventScroll: true });
     }));
     $("#calLegend").innerHTML = ["swim", "bike", "run", "strength", "winter", "other"].map((c) => `<span><i class="swatch" style="background:${CATS[c].color}"></i>${c === "other" ? "Sonstiges (Klettern, Wandern …)" : CATS[c].label}</span>`).join("")
-      + `<span class="cal-lv"><i style="background:${calColor("other", 1)}"></i><i style="background:${calColor("other", 2)}"></i><i style="background:${calColor("other", 3)}"></i> &lt; 45, 45–90, &gt; 90 min</span><span><b>Pu</b> Push, <b>Pl</b> Pull, <b>L</b> Legs</span>`;
+      + `<span class="cal-lv"><i style="background:${calColor("other", 1)}"></i><i style="background:${calColor("other", 2)}"></i><i style="background:${calColor("other", 3)}"></i> &lt; 45, 45–90, &gt; 90 min</span><span><b>O</b> Oberkörper, <b>L</b> Legs, <b>Pu</b> Push, <b>Pl</b> Pull</span>`;
   }
 
   /* ---------- Insights ---------- */
@@ -1282,12 +1334,10 @@
     const el = $("#freshBanner"), FR = window.Freshness;
     if (!FR) return;
     const GD = window.GARMIN;   // Datenstand: immer die echten Daten und die echte Zeit, auch in der Testansicht
-    // neuester Garmin-Tag mit Schlafwert – zeigt, wann die Uhr zuletzt synchronisiert hat
-    const lastSleep = GD && (GD.days || []).filter((d) => d.sleepH != null || d.sleepScore != null).map((d) => d.date).sort().pop();
     const f = FR.freshness({
       now: realNow(),
       strava: { snapshotAt: S.snapshotAt, snapshotDate: S.snapshotDate },
-      garmin: GD ? { updated: GD.updated, lastDay: lastSleep || null } : null,
+      garmin: GD ? { updated: GD.updated, ...FR.watchDays(GD.days) } : null,   // letzter Tag mit Messwerten der Uhr, letzter mit Schlaf
       cfg: window.TRAINING.freshness || {},
     });
     FRESH = f;
@@ -1314,16 +1364,11 @@
   const G_LOADS = G.loads ? G.loads.filter((l) => !ignored({ date: l.start, sport: l.type, name: l.name || "" })) : null;
   const gDays = (G.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
   const gLast = (key) => { for (let i = gDays.length - 1; i >= 0; i--) if (gDays[i][key] != null) return gDays[i]; return null; };
-  const gAvg = (key, n, skipLast = false) => {
-    const vals = gDays.slice(skipLast ? -n - 1 : -n, skipLast ? -1 : undefined).map((d) => d[key]).filter((v) => v != null);
-    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-  };
   const latestWeight = gLast("weight");
   if (latestWeight) D.athlete.weightKg = latestWeight.weight;
 
   const STATUS_DE = { PRODUCTIVE: "Produktiv", MAINTAINING: "Erhaltend", RECOVERY: "Erholung", UNPRODUCTIVE: "Unproduktiv", DETRAINING: "Leistungsabbau", OVERREACHING: "Überlastung", PEAKING: "Höchstform", STRAINED: "Strapaziert", NO_STATUS: "Kein Status" };
-  const statusDe = (s) => { if (!s) return null; const k = String(s).replace(/_\d+$/, ""); return STATUS_DE[k] || k; };
-  const HRV_DE = { BALANCED: "Ausgeglichen", UNBALANCED: "Unausgeglichen", LOW: "Niedrig", POOR: "Schlecht" };
+  const statusDe = (s) => { if (!s) return null; const k = String(s).replace(/_\d+$/, ""); return STATUS_DE[k] || "Unbekannt"; };
 
   // Garmin-Werte gelten nur für heute (js/freshness.js, garminToday): Tag mit heutigem Datum und Schlaf oder
   // Garmin-Bereitschaft. Sonst zeigt die Karte den letzten Wert als „gestern“ (fresh: false), Plan und
@@ -1341,12 +1386,8 @@
       const v = today.sleepScore;
       add("Sleep Score", `${v}${today.sleepH ? ` (${nf(today.sleepH, 1)} h)` : ""}`, v >= 80 ? "good" : v >= 60 ? "ok" : "bad", v);
     }
-    if (today.hrv != null || today.hrvStatus) {
-      const st = today.hrvStatus;
-      let score = st === "BALANCED" ? 85 : st === "UNBALANCED" ? 55 : st ? 30 : null;
-      if (score == null && today.hrvWeekly) { const r = today.hrv / today.hrvWeekly; score = Math.max(0, Math.min(100, (r - 0.7) / 0.3 * 100)); }
-      add("HRV", `${today.hrv ?? "–"} ms${st ? " (" + (HRV_DE[st] || st) + ")" : ""}`, score >= 70 ? "good" : score >= 45 ? "ok" : "bad", score);
-    }
+    const hrv = window.Metrics.hrvStatus(today);
+    if (hrv.score != null) add("HRV", `${today.hrv ?? "–"} ms${hrv.label ? ` (${hrv.label})` : ""}`, hrv.score >= 70 ? "good" : hrv.score >= 45 ? "ok" : "bad", hrv.score);
     const bb = today.bbHigh ?? today.bbNow;
     if (bb != null) add("Body Battery", `${bb}${today.bbNow != null && today.bbHigh != null ? ` (jetzt ${today.bbNow})` : ""}`, bb >= 70 ? "good" : bb >= 40 ? "ok" : "bad", bb);
     if (today.rhr != null) {
@@ -1393,8 +1434,219 @@
   // Plan des Tages (Phase, Termine, Vorlage) mit dem, was heute schon da ist, angepasst an die Bereitschaft
   function suggestion(now, rd) {
     const r = PL.todayPlan({ season: SEASON, date: now, level: planLevel(rd), acts: PLAN_ACTS });
-    const uses = (x, re) => re.test(String(x.detail || ""));
-    return { day: r.day, sessions: r.sessions.map((x) => ({ ...x, usesFtp: uses(x, /\{(ss|p2)\}/), usesCss: uses(x, /\{css\}/), detail: PL.fill(x.detail, D.zones) })) };
+    return { day: r.day, sessions: r.sessions.map(withValues) };
+  }
+  // Text einer Einheit mit deinen Werten (Watt, Pace, Puls); usesFtp/usesCss: Hinweis, wenn der Testwert alt ist
+  function withValues(x) {
+    const uses = (re) => re.test(String(x.detail || ""));
+    return { ...x, usesFtp: uses(/\{(ss|p2|im)\}/), usesCss: uses(/\{css\}/), detail: PL.fill(x.detail, D.zones) };
+  }
+  // Verpflegung bei langen Einheiten (js/fuel.js, Richtwerte fuel in js/data.js)
+  const FU = window.Fuel, FUEL = window.TRAINING.fuel || null;
+  const fuelOf = (s) => (FU && FUEL && !s.status ? FU.fuelFor(s, FUEL) : null);
+  // Aufgeklappte Details einer Einheit, gleich in „Heute dran“ und im Wochenplan. gym: Ziele fürs Gym zeigen
+  function sessionDetail(s, { when = "today", gym = true, note = "" } = {}) {
+    const plan = `„${esc(s.title)}“${s.min != null ? ` (geplant ${fmtMin(s.min)})` : ""}`;
+    if (s.status === "done") {
+      const at = s.by.on ? `Am ${fmtDate(parse(s.by.on), { weekday: "short", day: "2-digit", month: "2-digit" })}` : when === "today" ? "Heute" : "An diesem Tag";
+      return `<p>${at} schon ${esc(s.by.label)} ${fmtMin(s.by.min)} – das zählt für ${plan}.</p>`;
+    }
+    if (s.status === "replaced") return `<p>${when === "today" ? "Heute" : "An diesem Tag"} ${fmtMin(s.by.min)} ${esc(s.by.label)} – das ersetzt „${esc(s.title)}“. Nachgeholt wird nichts.</p>`;
+    const f = fuelOf(s), tests = [s.usesFtp && testState("ftp").text, s.usesCss && testState("css").text].filter(Boolean);
+    if (s.sport === "event" && RPC && String(s.title).startsWith(D.race.name.replace(/\s*\d{4}$/, "")))
+      return `<p>Zwischenzeiten, Tempo, Verpflegung und Packliste stehen im Rennplan.</p><p><a class="btn-text rp-link" href="#plan-rennen">Rennplan öffnen</a></p>`;
+    return `<p>${esc(s.detail || "")}</p>${f ? `<p>${esc(f.text)}</p>` : ""}${tests.map((t) => `<p class="test-note">${esc(t)}</p>`).join("")}`
+      + `${gym && s.sport === "strength" ? gymTargets(s.title) : ""}${note ? `<p class="due-note">${esc(note)}</p>` : ""}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}`;
+  }
+
+  /* ---------- Hinweise des Tages (js/hints.js, Schwellen hints in js/data.js) ---------- */
+  const HT = window.Hints, HINT_KEY = "ironman.hints";
+  const hintsOff = () => { try { const v = JSON.parse(store.get(HINT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  // Garmin nur, wenn der Tag von heute ist und der Plan nicht schon angepasst wurde (sonst steht der Grund bei „Bereitschaft“)
+  function dayHints(now, sessions, rd) {
+    if (!HT || !SEASON) return [];
+    const today = ymdLocal(now), legs = GYM_SESS.filter((x) => x.start.slice(0, 10) <= today && x.split && GYM.groupOf(x.split) === "Legs").pop(), off = hintsOff();
+    return HT.hints({
+      season: SEASON, date: today, sessions, acts: PLAN_ACTS, flex: FLEX, kg: D.athlete.weightKg, cfg: window.TRAINING.hints || {}, fuel: FUEL,
+      garmin: rd && rd.fresh && !FLEX.active && !planLevel(rd) ? gDays : [], lastLegs: legs ? legs.start.slice(0, 10) : null, streakWeeks: CLK.test ? null : D.athlete.streakWeeks,
+    }).filter((h) => !h.dismiss || !off.includes(h.dismiss));
+  }
+  // Vorschlag auf der Reise: Lauf höchstens so lang wie nach der Regel (season.longRun), nach einer Laufpause start Minuten
+  function runMax(now) {
+    if (!HT || !SEASON) return null;
+    const r = HT.runCap({ season: SEASON, acts: PLAN_ACTS, date: ymdLocal(now) });
+    return r.longest ? r.cap : (SEASON.longRun || {}).start || 30;
+  }
+  /* ---------- Zusammenfassung kopieren (js/summary.js): Stand als Text, zum Einfügen in Claude ---------- */
+  function summaryText() {
+    const now = nowDate(), today = ymdLocal(now), rd = readiness(), cp = currentPhase(now), nx = cp ? PHASES[PHASES.indexOf(cp) + 1] : null, p = PRED;
+    const total = ["swim", "t1", "bike", "t2", "run"].reduce((a, k) => a + toSec(D.goals[k]), 0);
+    const since = FX && FX.sinceLast ? FX.sinceLast({ now, acts: flexActs, cfg: window.TRAINING.sinceLast || {}, splitCfg: FCFG }) : [];
+    const days = [1, 2, 3, 4, 5, 6, 7].map((k) => ymdLocal(addDays(now, k)));
+    const plan = PV && PL && SEASON ? days.map((d) => ({ date: d, ...(PV.daySummary(PL.dayPlan(SEASON, d)) || { title: null }) })) : [];
+    return window.Summary.summary({
+      today, race: { name: D.race.name.replace(/\s*\d{4}$/, ""), date: D.race.date },
+      goal: { total, swim: toSec(D.goals.swim), bike: toSec(D.goals.bike), run: toSec(D.goals.run) },
+      forecast: p ? { ...p.total, total: p.total.realistic, swim: p.swim.realistic, bike: p.bike.realistic, run: p.run.realistic } : null,
+      phase: cp ? { name: cp.name, hours: cp.hours, until: ymdLocal(addDays(cp.end, -1)) } : null,
+      next: nx ? { name: nx.name, hours: nx.hours } : null, week: weekPlan(monday(now), now),
+      events: PL && SEASON ? PL.eventList(SEASON, now).filter((e) => e.state !== "past") : [],
+      acts: acts.map((a) => ({ date: ymdLocal(a.date), cat: a.cat, sec: a.sec, km: a.km })),
+      since: since.filter((x) => x.last).map((x) => ({ label: x.label, text: x.text })),
+      garmin: CLK.test ? [] : gDays, readiness: rd ? { value: rd.R, when: rd.fresh ? "heute" : rd.when } : null,
+      values: { ftp: FTPNOW.ftp, ftpDate: FTPNOW.date, css: CSSNOW && CSSNOW.sec, cssDate: CSSNOW && CSSNOW.date, kg: D.athlete.weightKg },
+      z2: Z2S && Z2S.summary ? Z2S.summary : [],
+      lifts: GYM ? (GCFG.lifts || []).map((ex) => ({ name: ex, ...(GYM.goalProgress(GYM_SESS, ex, GCFG) || { current: (GYM.exerciseHistory(GYM_SESS, ex, GCFG).pop() || {}).e1rm }) })).filter((l) => l.current != null).map((l) => ({ name: l.name, kg: l.current, goal: l.goal })) : [],
+      plan: plan.some((d) => d.title) ? plan : [], hints: FLEX.active ? dayHints(now, [], rd).map((h) => h.title) : dayHints(now, suggestion(now, rd).sessions, rd).map((h) => h.title),
+    });
+  }
+  const copyRow = () => (window.Summary ? `<li><button type="button" class="ios-row due-row" data-copy-summary>${rowIcon("activity", "copy")}<span class="row-main"><span class="row-title">Zusammenfassung kopieren</span>
+      <span class="row-sub" aria-live="polite">Dein Stand als Text, zum Einfügen in Claude</span></span></button></li>` : "");
+  // Plan als Kalender-Abo (plan.ics, scripts/build_calendar.js): „webcal“ öffnet auf iPhone und iPad gleich die Frage „Abonnieren?“
+  const calUrl = () => { const u = new URL("plan.ics", location.href); return `webcal://${u.host}${u.pathname}`; };
+  const calRow = () => `<li><a class="ios-row" href="${esc(calUrl())}">${rowIcon("activity", "calendar")}<span class="row-main"><span class="row-title">Plan im Kalender abonnieren</span>
+      <span class="row-sub">Jede Einheit als ganztägiger Eintrag bis zum Rennen. Ändert sich der Plan, ändert sich der Kalender mit.</span></span>${CHEV_R}</a></li>`;
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy-summary]");
+    if (!b) return;
+    const sub = b.querySelector(".row-sub"), text = summaryText();
+    try { await navigator.clipboard.writeText(text); sub.textContent = "Kopiert. Öffne Claude, füge den Text ein und schreib deine Frage darunter."; }
+    catch (err) {   // ohne Zugriff auf die Zwischenablage: Text zum Markieren zeigen
+      $("#infoTitle").textContent = "Zusammenfassung";
+      $("#infoBody").innerHTML = `<p>Kopieren hat nicht geklappt. Tippe in den Text, wähle „Alles auswählen“ und dann „Kopieren“.</p><textarea class="copy-text" readonly rows="16" aria-label="Zusammenfassung">${esc(text)}</textarea>`;
+      openSheet("infoSheet", b);
+    }
+  });
+
+  // Wichtige Hinweise stehen über „Heute dran“, die übrigen darunter (mit „Ausblenden“)
+  const hintCard = (list) => (list.length ? `<div class="card hint-card"><ul class="hint-list">${list.map((h) => `<li class="hint"><span class="dot ${h.level === "strong" ? "ok" : "na"}" aria-hidden="true"></span>
+      <div><b>${esc(h.title)}</b><p>${esc(h.text)}</p></div>${h.dismiss ? `<button type="button" class="hint-close" data-hint="${esc(h.dismiss)}" aria-label="Hinweis „${esc(h.title)}“ ausblenden">${CROSS}</button>` : ""}</li>`).join("")}</ul></div>` : "");
+  function setupHints(root) {
+    root.querySelectorAll("[data-hint]").forEach((b) => b.addEventListener("click", () => {
+      store.set(HINT_KEY, JSON.stringify(hintsOff().concat(b.dataset.hint).slice(-30)));
+      const card = b.closest(".hint-card");
+      b.closest(".hint").remove();
+      if (!card.querySelector(".hint")) card.remove();
+    }));
+  }
+
+  /* ---------- Vorausschau: Morgen, Wochenplan Mo–So, alle Wochen bis zum Rennen (js/planview.js) ---------- */
+  const PV = window.PlanView;
+  const PV_UI = { icon: (c) => rowIcon(c), chev: CHEV_R, check: CHECK, tile: (o) => htile({ mini: true, ...o }) };
+  const isoMon = (iso, add = 0) => ymdLocal(addDays(monday(parse(iso)), add * 7));
+  // Erster und letzter Montag mit Plan (season.weekFrom bis zum Ende der letzten Phase)
+  const PLAN_SPAN = PV && PL && SEASON && SEASON.weekFrom && (SEASON.phases || []).length
+    ? { first: isoMon(SEASON.weekFrom), last: isoMon(SEASON.phases[SEASON.phases.length - 1].to) } : null;
+  const weekTotal = (mon) => { const t = PL.weekTargets(SEASON, mon); return t ? t.total : null; };
+  // Zeile „Morgen“ in Heute; vor dem ersten Plantag (Reise): „Dein Plan ab …“
+  function tomorrowRow(now) {
+    if (!PLAN_SPAN) return "";
+    const iso = ymdLocal(addDays(now, 1)), t = PV.daySummary(PL.dayPlan(SEASON, iso)), from = SEASON.weekFrom;
+    const row = (label, title, sub, to) => `<li><a class="ios-row next-row" href="#heute-plan-${to}">${rowIcon("activity", "calendar")}
+      <span class="row-main"><span class="row-cat c-activity">${label}</span><span class="row-title">${esc(title)}</span><span class="row-sub">${esc(sub)}</span></span>${CHEV_R}</a></li>`;
+    if (t) return row("Morgen", t.title.replace(/Zone (\d)/g, "Zone\u00a0$1"), `${t.min ? `${t.n > 1 ? "zusammen " : ""}${fmtMin(t.min)}, ` : ""}zum Wochenplan`, iso);
+    const first = iso < from ? PL.dayPlan(SEASON, from).phase : null;
+    return first ? row("Vorschau", `Dein Plan ab ${dmS(parse(from))}`, `${first.name}, erste Woche ${hDec(weekTotal(PLAN_SPAN.first))} h`, from) : "";
+  }
+  // Ansicht „Wochenplan“ (#heute-plan, #plan-woche, auch mit Datum dahinter): ← → blättert ohne neuen Eintrag im Verlauf
+  function renderWeekPlan(body, arg, base) {
+    const now = nowDate(), today = ymdLocal(now), { first, last } = PLAN_SPAN;
+    const want = isoMon(arg || today), mon = want < first ? first : want > last ? last : want;
+    const w = PL.weekPlan(SEASON, mon, { acts: PLAN_ACTS, today });
+    const soon = ymdLocal(addDays(now, 6));
+    w.days = w.days.map((d) => ({ ...d, sessions: d.when === "today" && d.sessions.length ? suggestion(now, readiness()).sessions : d.sessions.map(withValues) }));
+    const started = mon <= today;
+    body.innerHTML = PV.weekHtml(w, { ...PV_UI, detail: (s, d) => sessionDetail(s, { when: d.when, gym: d.when !== "past" && d.date <= soon }) }, {
+      today, prev: mon > first ? isoMon(mon, -1) : null, next: mon < last ? isoMon(mon, 1) : null,
+      actual: started ? PL.weekActual(PLAN_ACTS, mon, SEASON).planned : null })
+      + `<div class="card list-card wp-more"><ul class="ios-list"><li><a class="ios-row more-row" href="#plan-wochen"><span class="row-main"><span class="row-title">Alle Wochen bis zum Rennen</span></span>${CHEV_R}</a></li>
+        <li><a class="ios-row more-row" href="${esc(calUrl())}"><span class="row-main"><span class="row-title">Plan im Kalender abonnieren</span></span>${CHEV_R}</a></li></ul></div>
+        <p class="muted wp-foot">Watt, Tempo und Puls rechnen mit deinen heutigen Werten. Am Tag selbst passt „Heute“ den Plan an deine Bereitschaft an. Tauschst du Tage in derselben Woche, zählt die Einheit trotzdem.</p>`;
+    body.querySelectorAll("[data-wp]").forEach((b) => b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      document.getElementById(b.dataset.wp).hidden = !open;
+    }));
+    body.querySelectorAll("[data-wp-go]").forEach((b) => b.addEventListener("click", () => {
+      const back = b.getAttribute("aria-label"), id = `${base}-${b.dataset.wpGo}`;
+      history.replaceState(history.state, "", `#${id}`);
+      pv.id = id;
+      renderWeekPlan(body, b.dataset.wpGo, base);
+      const again = [...body.querySelectorAll("[data-wp-go]")].find((x) => x.getAttribute("aria-label") === back);
+      if (again && !again.disabled) again.focus({ preventScroll: true });
+    }));
+  }
+  // Ansicht „Alle Wochen“ (#plan-wochen): Soll je Woche als Balken, darunter die Liste nach Phasen
+  function renderAllWeeks(body) {
+    const today = ymdLocal(nowDate()), list = PL.seasonWeeks(SEASON, SEASON.weekFrom), cur = isoMon(today);
+    const act = (m) => PL.weekActual(PLAN_ACTS, m, SEASON).planned;
+    // Zum Einordnen: größte echte Woche bisher und wie viele Wochen im Plan darüber liegen (ohne die Wettkämpfe selbst)
+    const big = PL.biggestWeek(PLAN_ACTS, SEASON), more = big ? list.filter((w) => w.targets && w.targets.total - w.targets.event > big.hours).length : 0;
+    body.innerHTML = `<div class="card"><div class="chart" id="wksChart"></div>${C.legend(["swim", "bike", "run", "strength"].map((k) => ({ label: CATS[k].label, color: CATS[k].color })).concat(list.some((w) => w.targets && w.targets.event > 0) ? [{ label: "Wettkampf", color: "var(--accent)" }] : []))}
+      ${big ? `<p class="muted chart-note">Gestrichelt: deine größte Woche bisher mit ${hDec(big.hours)}&nbsp;h (ab ${dmS(parse(big.monday))}). ${more ? `Im Plan ${more === 1 ? "liegt 1 Woche" : `liegen ${more} Wochen`} darüber. Dort zählen zuerst die langen Einheiten, lockere kurze darfst du weglassen.` : "Keine Woche im Plan liegt darüber."}</p>` : ""}</div>`
+      + PV.weeksHtml(list, PV_UI, { today, href: (m) => `#plan-woche-${m}`, actual: act });
+    const box = $("#wksChart"), ax = C.zeroAxis(Math.max(...list.map((w) => (w.targets ? w.targets.total : 0))));
+    const top = list.reduce((a, w) => (w.targets && w.targets.total > a.targets.total ? w : a), list[0]);
+    const KEYS = [["swim", "Schwimmen"], ["bike", "Rad"], ["run", "Laufen"], ["strength", "Kraft"], ["event", "Wettkampf"]];
+    const colorOf = (k) => (k === "event" ? "var(--accent)" : CATS[k].color);
+    const at = (w) => range(parse(w.monday), parse(w.sunday));
+    mount(box, (W) => {
+      box.innerHTML = C.barChart({ width: W, height: C.LARGE, aria: `Soll-Stunden je Woche bis zum Rennen, ${list.length} Wochen, höchstens ${hDec(top.targets.total)} Stunden (${at(top)})${big ? `, deine größte Woche bisher hatte ${hDec(big.hours)} Stunden` : ""}`, y: { ...ax, fmt: tickFmt(ax, " h") },
+        refs: big ? [{ v: big.hours }] : [],
+        bands: list.map((w) => ({ label: dmS(parse(w.monday)), current: w.monday === cur, stacks: KEYS.map(([k]) => ({ v: w.targets ? w.targets[k] : 0, color: colorOf(k) })) })) });
+      bindSel(box, { summary: { label: "Umfangreichste Woche", value: hv(hDec(top.targets.total), "h"), period: at(top) },
+        select: (i) => { const w = list[i]; return { label: w.deload ? "Erholungswoche" : w.phases.map((p) => p.short || p.name).join(" → "), value: hv(hDec(w.targets.total), "h"), period: at(w),
+          detail: selRows(KEYS.filter(([k]) => w.targets[k] > 0).map(([k, l]) => [colorOf(k), l, `${hDec(w.targets[k])} h`])) }; } });
+    });
+  }
+  // Karte oben im Tab Plan: Wochenplan und alle Wochen
+  function planLinks() {
+    const box = $("#planLinks");
+    if (!box || !PLAN_SPAN) return;
+    const today = ymdLocal(nowDate()), cur = isoMon(today), over = cur > PLAN_SPAN.last, wait = cur < PLAN_SPAN.first;
+    const row = (href, key, title, sub) => `<li><a class="ios-row" href="#${href}">${rowIcon("activity", key)}<span class="row-main"><span class="row-title">${title}</span><span class="row-sub">${sub}</span></span>${CHEV_R}</a></li>`;
+    const weeks = PL.seasonWeeks(SEASON, today).length;
+    box.innerHTML = `<ul class="ios-list ic">${over ? "" : row("plan-woche", "calendar", "Wochenplan", wait ? `ab ${dmS(parse(SEASON.weekFrom))}, erste Woche ${hDec(weekTotal(PLAN_SPAN.first))}&nbsp;h` : `Diese Woche ${hDec(weekTotal(cur))}&nbsp;h, jeder Tag mit allen Einheiten`)}
+      ${row("plan-wochen", "trend", "Alle Wochen", over ? "Rückblick auf die Saison" : `${weeks} ${weeks === 1 ? "Woche" : "Wochen"} mit Plan bis zum Rennen`)}
+      ${RPC && !over ? row("plan-rennen", "race", "Rennplan", "Zwischenzeiten, Verpflegung, Packliste") : ""}</ul>`;
+  }
+
+  /* ---------- Rennplan (js/raceplan.js, Einstellungen racePlan in js/data.js): #plan-rennen ---------- */
+  const PACK_KEY = "ironman.packing";
+  const packTicks = () => { try { return JSON.parse(store.get(PACK_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  let rpMode = null;   // "goal" | "forecast", bis zum Neuladen gemerkt
+  function renderRacePlan(body) {
+    const RP = window.RacePlan, opt = { race: D.race, cfg: RPC, fuel: FUEL }, p = PRED;
+    const goal = RP.build({ legs: D.goals, ...opt });
+    const fore = p ? RP.build({ legs: Object.fromEntries(["swim", "t1", "bike", "t2", "run"].map((k) => [k, p[k].realistic])), ...opt }) : null;
+    const g = bikeGoal(), first = RP.firstView({ needWatt: g && g.watt, maxWatt: g && g.max });
+    const mode = !fore ? "goal" : !goal ? "forecast" : rpMode || first, plan = mode === "goal" ? goal : fore;
+    const hr2 = PL.fill("{hr2}", D.zones), im = D.zones.im ? `${D.zones.im.join("–")} W` : "";
+    const rules = Object.fromEntries(Object.entries(RPC.rules).map(([k, t]) => [k, PL.fill(t, D.zones)]));
+    const tooHard = g && g.watt > g.max, share = g ? `${g.watt} W, ${Math.round(g.share * 100)} % deiner FTP` : "";
+    const why = mode === "forecast"
+      ? `So käme es heraus, wenn heute Renntag wäre.${tooHard ? ` Deine Zielzeit auf dem Rad (${hm(toSec(D.goals.bike))} h) braucht heute noch zu viel Kraft (${share}). Darum steht hier zuerst die Prognose.` : ""}`
+      : tooHard ? `Mit deinen Zielzeiten. Auf dem Rad wären das heute ${share}: zu viel für den Marathon danach.` : "Mit deinen Zielzeiten.";
+    // Packliste: für das nächste Rennen mit Datum, Häkchen je Renntag
+    const next = PL.eventList(SEASON, nowDate()).find((e) => ["race", "main"].includes(e.type) && (e.state === "future" || e.state === "today"));
+    const pack = next ? RP.packState(RPC.packing, packTicks(), next.date) : null;
+    const seg = (k, l, x) => (x ? `<button type="button" data-rp="${k}" aria-pressed="${mode === k}">${l} ${hm(x.total)}&nbsp;h</button>` : "");
+    body.innerHTML = `<div class="segmented seg-wide rp-seg" role="group" aria-label="Zeiten wählen">${seg("forecast", "Prognose", fore)}${seg("goal", "Ziel", goal)}</div>
+      <p class="muted rp-why">${why}</p>
+      ${plan ? RP.planHtml(plan, { ...PV_UI, hm, mmss, rules, pace: { bike: RPC.powerMeter && im ? im : `Puls ${hr2}` } }) : ""}
+      <p class="muted wp-foot">Zeiten ab dem Start${RPC.start ? ` um ${esc(RPC.start)} Uhr` : ""}, in jeder Disziplin gleichmäßig gerechnet. Hügel, Wind und Hitze verschieben sie. Zeitlimits${RPC.start ? "" : " und deine Startzeit"} stehen in der Athleten-Info.</p>
+      ${pack ? `<div class="rp-pack"><h2 class="rp-h">Packliste</h2><p class="muted">Für dein nächstes Rennen: ${esc(evShort(next))}, ${fmtDate(parse(next.date), { weekday: "short", day: "numeric", month: "long" })}. ${pack.done} von ${pack.total} eingepackt.</p>
+        ${RP.packHtml(pack, { check: CHECK })}${pack.done ? `<button type="button" class="btn-text" data-pack-reset>Alle Häkchen entfernen</button>` : ""}</div>` : ""}`;
+    const again = (sel) => { const y = pushScroll.scrollTop; renderRacePlan(body); pushScroll.scrollTop = y; const el = body.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
+    const save = (v) => store.set(PACK_KEY, JSON.stringify(v));
+    body.querySelectorAll("[data-rp]").forEach((b) => b.addEventListener("click", () => { rpMode = b.dataset.rp; again(`[data-rp="${rpMode}"]`); }));
+    body.querySelectorAll("[data-pack]").forEach((b, i) => b.addEventListener("click", () => {
+      save(RP.packToggle(packTicks(), next.date, b.dataset.pack));
+      const y = pushScroll.scrollTop; renderRacePlan(body); pushScroll.scrollTop = y;
+      const el = body.querySelectorAll("[data-pack]")[i]; if (el) el.focus({ preventScroll: true });
+    }));
+    const rs = body.querySelector("[data-pack-reset]");
+    if (rs) rs.addEventListener("click", () => { const v = packTicks(); delete v[next.date]; save(v); again("[data-pack]"); });
   }
 
   /* ---------- Essen heute (js/energy.js): grobe Untergrenze aus Grundumsatz, Alltag, Training und Gewichtstrend ---------- */
@@ -1432,11 +1684,22 @@
       <p class="muted">Das ist eine grobe Schätzung, gerechnet mit ${nf(en.kg, 1)}&nbsp;kg. Schwimmen rechnet die Seite selbst aus Zeit und Tempo, weil dabei kein Puls aufgezeichnet wird. Erledigte Einheiten zählen mit dem echten Wert, sobald sie da sind.${note ? ` ${note}` : ""} Regelmäßiges Wiegen morgens (mindestens ${EC.trend.minWeighings}× in ${span(EC.trend.days, true)}) macht die Schätzung genauer.</p>`;
   }
   // Zeile unter „Heute dran“; Antippen öffnet die Aufschlüsselung (Blatt über HELP.kcal)
-  function kcalLine(en, note) {
-    if (!en) return "";
-    HELP.kcal = { title: "Essen heute", html: () => kcalSheet(en, note) };
-    const txt = en.total != null ? `Essen heute: mindestens ca. <b>${nf(en.total)}&nbsp;kcal</b>` : "Essen heute: noch keine Schätzung";
+  const foodRow = (title, txt, html) => {
+    HELP.kcal = { title, html };
     return `<button type="button" class="kcal-line" data-info="kcal" aria-haspopup="dialog"><span>${txt}</span>${CHEV_R}</button>`;
+  };
+  function kcalLine(en, note) {
+    return en ? foodRow("Essen heute", en.total != null ? `Essen heute: mindestens ca. <b>${nf(en.total)}&nbsp;kcal</b>` : "Essen heute: noch keine Schätzung", () => kcalSheet(en, note)) : "";
+  }
+  // Carb-Loading und Wettkampf: dort zählen die Kohlenhydrate (js/fuel.js), nicht die Kalorien-Untergrenze
+  function foodLine(now, planned, note) {
+    const load = FU && FUEL ? FU.loading({ season: SEASON, date: ymdLocal(now), kg: D.athlete.weightKg, cfg: FUEL }) : null;
+    const race = planned.find((x) => x.sport === "event" && !x.status), f = race && fuelOf(race), g = (x) => `<b>${nf(x[0])}–${nf(x[1])}&nbsp;g</b>`;
+    if (load) return foodRow("Carb-Loading", `Essen heute: ${g(load.g)} Kohlenhydrate`, () => `<p>${esc(load.text)}</p>
+      <p>Das sind allein rund ${nf(load.kcal[0])}–${nf(load.kcal[1])}&nbsp;kcal, also mehr als sonst. So ist es gewollt: Muskeln und Leber füllen ihren Vorrat für morgen${load.days > 1 ? " und übermorgen" : ""}. Verteil es auf viele kleine Portionen und trink dazu.</p>
+      <p class="muted">Richtwert ${FUEL.loading.gPerKg.join("–")}&nbsp;g pro Kilogramm und Tag, gerechnet mit ${nf(D.athlete.weightKg, 1)}&nbsp;kg. Ein bis zwei Kilo mehr auf der Waage sind dabei normal, das ist Wasser.</p>`);
+    if (f) return foodRow("Verpflegung im Rennen", `Im Rennen: ${g(f.perH)} Kohlenhydrate pro Stunde`, () => `<p>${esc(f.text)}</p><p>Iss und trink nach der Uhr, nicht nach Hunger: früh anfangen, dann alle 15–20&nbsp;Minuten eine kleine Portion. Nur, was du im Training getestet hast.</p>${RPC ? `<p><a class="btn-text rp-link" href="#plan-rennen">Rennplan öffnen</a></p>` : ""}`);
+    return kcalLine(energyToday(now, planned), note);
   }
 
   const LEVELS = [
@@ -1449,10 +1712,10 @@
   /* ---------- Flex: Ausstattung & Tagesvorschlag ---------- */
   const EQ_KEY = "ironman.flexEquipment";
   function loadEquipment() {
-    try { const v = JSON.parse(localStorage.getItem(EQ_KEY) || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ }
+    try { const v = JSON.parse(store.get(EQ_KEY) || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ }
     return (FCFG.defaultEquipment || ["gym", "treadmill", "runOutside"]).slice();
   }
-  function saveEquipment(list) { try { localStorage.setItem(EQ_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ } }
+  function saveEquipment(list) { store.set(EQ_KEY, JSON.stringify(list)); }
   // Grobe Zone-2-Pace aus den letzten gewerteten Läufen (Median −10 / +20 s), null solange keine Daten
   function z2PaceRange() {
     if (!Z2DATA) return null;
@@ -1521,6 +1784,7 @@
         <button type="button" class="switch" role="switch" aria-checked="${eq.includes(k)}" aria-labelledby="eqlbl-${k}" data-eq="${k}"><span class="knob"></span></button></li>`).join("");
   }
 
+  const seasonOver = (now) => PHASES.length > 0 && now >= PHASES[PHASES.length - 1].end;
   // Ziel-Zeilen zu einer geplanten Gym-Einheit: Split aus dem Titel („Leg Day“, „Oberkörper“)
   const gymTargets = (title) => { const p = GYM ? GYM.parseGymTitle(title, "", GCFG) : null; return p ? targetLine(p.split) : ""; };
   function today() {
@@ -1529,10 +1793,11 @@
     // Garmin-Werte nicht von heute (z. B. morgens vor dem ersten Abgleich): als „gestern“ markiert, ohne Wirkung auf den Plan
     const isOld = !!rd && !rd.fresh;
     const lv = rd ? (isOld ? { cls: "neutral", label: rd.when || "alt" } : LEVELS[rd.level]) : null;
-    let main;
+    let main, hintList;
     if (FLEX.active && FX) {
       const eq = loadEquipment();
-      const sg = FX.suggestFlex({ now, acts: flexActs, equipment: eq, level: planLevel(rd), cfg: FCFG, zones: D.zones.hr, paceHint: paceHint() });
+      hintList = dayHints(now, [], rd);
+      const sg = FX.suggestFlex({ now, acts: flexActs, equipment: eq, level: planLevel(rd), cfg: FCFG, zones: D.zones.hr, paceHint: paceHint(), runMax: runMax(now) });
       const e = sg.endurance, ecat = e ? (e.type === "swim" ? "swim" : e.type === "bike" ? "bike" : "run") : "run";
       const g = sg.gym;
       // Kalorien: offenes Gym zählt mit der eigenen typischen Dauer, die freiwillige Ausdauer erst, wenn sie gemacht ist
@@ -1549,38 +1814,33 @@
       // ohne Wochen-Minimum (flex.minimum: null) keine Ringe
       main = `<div class="card today-main-card">${sg.week ? ringsBlock(sg.week) : ""}
         <div class="mini-title"${sg.week ? "" : ' style="margin-top:0"'}>Heute dran</div>
-        <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}</ul>${kcalLine(energyToday(now, gymOpen), "Die Ausdauer ist auf der Reise freiwillig und zählt erst, wenn du sie gemacht hast.")}</div>`;
+        <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}${tomorrowRow(now)}</ul>${kcalLine(energyToday(now, gymOpen), "Die Ausdauer ist auf der Reise freiwillig und zählt erst, wenn du sie gemacht hast.")}</div>`;
     } else {
       const { day, sessions } = suggestion(now, rd), cp = currentPhase(now);
-      const left = cp ? Math.ceil((cp.end - now) / DAY / 7) : 0;
-      const tFtp = testState("ftp").text, tCss = testState("css").text;
-      const testNotes = (s) => [s.usesFtp && tFtp, s.usesCss && tCss].filter(Boolean).map((t) => `<p class="test-note">${esc(t)}</p>`).join("");
       const ev = day.event;
+      hintList = dayHints(now, sessions, rd);
       const rows = sessions.map((s, i) => {
         const isEvent = s.sport === "event";
-        const label = s.type === "rest" ? (s.title === "Ruhetag" ? "Ruhetag" : "Erholung")
+        const label = s.type === "rest" ? "Pause"
           : isEvent ? (ev && ev.type === "main" ? "Rennen" : ev && ev.type === "training" ? "Termin" : "Wettkampf")
           : CATS[s.sport] ? CATS[s.sport].label : "Training";
-        const kind = isEvent ? "heute" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : s.type === "strength" ? "im Gym" : "locker";
-        const note = i === 0 && day.note && day.kind === "plan" ? `<p class="due-note">${esc(day.note)}</p>` : "";
+        const kind = isEvent ? "heute" : PV.kindWord(s);
+        const note = i === 0 && day.note && day.kind === "plan" ? day.note : "";
         const cat = isEvent ? "activity" : CATS[s.sport] ? s.sport : "other";
-        // schon erledigt (gleiche Sportart, mindestens halb so lang) oder durch Wintersport ersetzt: Haken statt Vorschlag
-        if (s.status === "done") return { key: `session${i}`, cat, label, value: esc(s.title),
-          line: `<span class="due-ok">${CHECK} erledigt</span> · ${esc(s.by.label)} ${fmtMin(s.by.min)}`,
-          detail: `<p>Heute schon ${esc(s.by.label)} ${fmtMin(s.by.min)} – das zählt für „${esc(s.title)}“${s.min != null ? ` (geplant ${fmtMin(s.min)})` : ""}.</p>` };
-        if (s.status === "replaced") return { key: `session${i}`, cat, label, value: esc(s.title),
-          line: `ersetzt durch ${esc(s.by.label)}`,
-          detail: `<p>Heute ${fmtMin(s.by.min)} ${esc(s.by.label)} – das ersetzt „${esc(s.title)}“. Nachgeholt wird nichts.</p>` };
+        // schon erledigt (heute oder an einem getauschten Tag) oder durch Wintersport ersetzt: Haken statt Vorschlag
+        if (s.status) return { key: `session${i}`, cat, label, value: esc(s.title), line: PV.sessionLine(s, PV_UI), detail: sessionDetail(s) };
+        const f = fuelOf(s);
         return { key: `session${i}`, cat, label,
           value: s.min != null ? `${esc(s.title)} · ${fmtMin(s.min)}` : esc(s.title),
-          line: [kind, s.when, s.changed ? "angepasst" : ""].filter(Boolean).join(", "),
-          detail: `<p>${esc(s.detail || "")}</p>${testNotes(s)}${s.sport === "strength" ? gymTargets(s.title) : ""}${note}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` };
+          line: [kind, s.when, s.changed ? "angepasst" : "", f && !isEvent ? f.short : ""].filter(Boolean).join(", "),
+          detail: sessionDetail(s, { note }) };
       });
-      if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: "Kein Plan für heute", line: "frei",
-        detail: "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
-      if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: `noch ${left} ${left === 1 ? "Woche" : "Wochen"}`,
+      if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: seasonOver(now) ? "Saison abgeschlossen" : "Kein Plan für heute", line: "frei",
+        detail: seasonOver(now) ? "<p>Der Plan ging bis zum Renntag. Trainiere nach Gefühl. Für ein neues Ziel sag Claude Code Rennen und Datum.</p>"
+          : "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
+      if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: window.Phases.leftText(cp, now),
         detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
-      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}</ul>${kcalLine(energyToday(now, sessions))}</div>`;
+      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}${tomorrowRow(now)}</ul>${foodLine(now, sessions)}</div>`;
     }
     // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
     const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;
@@ -1594,7 +1854,8 @@
           <span class="row-main"><span class="row-title">Bereitschaft</span>${formSub ? `<span class="row-sub">${esc(formSub)}</span>` : ""}</span>
           <span class="row-val"><b>${rd.R}</b></span><span class="badge ${lv.cls}">${lv.label}</span>${CHEV_R}</a></li>${isOld ? garminRow() : ""}</ul></div>`
       : `<div class="card today-form"><p class="muted" style="margin:0">Noch keine Garmin-Daten. Sobald Garmin verbunden ist, passt sich der Vorschlag täglich an Schlaf, HRV, Body Battery &amp; Co. an.</p></div>`;
-    $("#today").innerHTML = `<div class="today-col">${main}${sinceCard}</div><div class="today-col"><a class="card week-card tile-link" id="weekCard" href="#heute-woche"></a>${formCard}</div>`;
+    const hintsOf = (strong) => hintCard(hintList.filter((h) => (h.level === "strong") === strong));
+    $("#today").innerHTML = `<div class="today-col">${hintsOf(true)}${main}${hintsOf(false)}${sinceCard}</div><div class="today-col"><a class="card week-card tile-link" id="weekCard" href="#heute-woche"></a>${formCard}</div>`;
     // Details auf-/zuklappen (ohne neu zu zeichnen)
     $("#today").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
       const key = b.dataset.open, open = todayOpen !== key;
@@ -1605,6 +1866,7 @@
     }));
     const eqBtn = $("#equipBtn");
     if (eqBtn) eqBtn.addEventListener("click", (e) => { renderEquipList(); openSheet("equipSheet", e.currentTarget); });
+    setupHints($("#today"));
     renderSince(now);
     renderWeekCompact(now);
     if (wks.open) renderWeek(now);
@@ -1621,6 +1883,7 @@
     acts, gymSessions: GYM_VIEW, garminDays: gDays, garminLoads: G_LOADS, today: now, weekStart,
     cfg: { weekly: WCFG, flex: FCFG, gym: GCFG, sinceLast: window.TRAINING.sinceLast || {} },
     equipment: FLEX.active ? loadEquipment() : null,
+    legsDue: legsPlanned(ymdLocal(weekStart), ymdLocal(new Date(Math.min(now, addDays(weekStart, 6))))),
   });
   const wkDm = (iso) => fmtDate(parse(iso), { day: "2-digit", month: "2-digit" });
   // Soll/Ist einer Woche (js/plan.js): Soll aus der Wochenvorlage (null = kein Soll: Reise, vor dem Wiedereinstieg),
@@ -1714,7 +1977,8 @@
       ${s.recovery ? `<div class="mini-title">Erholung (Garmin, Ø der Woche)</div>
         <div class="mtiles four">${s.recovery.map((r) => htile({ mini: true, cat: REC_CAT[r.key] || "other", label: r.label, value: r.value == null ? "–" : REC_FMT[r.key](r.value),
           time: r.trend ? `<em class="wk-trend" title="${TREND[r.trend][1]}">${TREND[r.trend][0]}</em><span class="sr-only">${TREND[r.trend][1]}</span>` : "" })).join("")}</div>` : ""}
-      ${s.hints.length ? `<div class="mini-title">Hinweise</div><ul class="wk-hints">${s.hints.map((h) => `<li${h.strong ? ' class="wk-hint-strong"' : ""}>${h.strong ? `<span class="badge warn">Wiedereinstieg</span> ` : ""}${esc(h.text)}</li>`).join("")}</ul>` : ""}`;
+      ${s.hints.length ? `<div class="mini-title">Hinweise</div><ul class="wk-hints">${s.hints.map((h) => `<li${h.strong ? ' class="wk-hint-strong"' : ""}>${h.strong ? `<span class="badge warn">Wiedereinstieg</span> ` : ""}${esc(h.text)}</li>`).join("")}</ul>` : ""}
+      <ul class="ios-list ic wk-link">${copyRow()}</ul>`;
     box.querySelectorAll("[data-wk]").forEach((b) => b.addEventListener("click", () => {
       wkOffset = Math.min(maxBack, Math.max(0, wkOffset + Number(b.dataset.wk)));
       renderWeek(now);
@@ -1892,7 +2156,7 @@
     const atRef = (arr) => (ref ? arr.filter((p) => p.e.place === ref) : arr);
     const c = { m, pts, w, inW, ref, st: MX.stats(atRef(inW)), value: MX.summarizeMetric(m, atRef(inW)), ch: MX.change(atRef(pts), w, m, md.period), pw: MX.previousWindow(w) };
     body.innerHTML = `
-      <div class="segmented seg-wide md-periods" role="group" aria-label="Zeitraum">${MX.PERIODS.filter((p) => periods.includes(p.key)).map((p) => `<button type="button" data-period="${p.key}" aria-pressed="${p.key === md.period}">${p.label}</button>`).join("")}</div>
+      ${periods.length > 1 ? `<div class="segmented seg-wide md-periods" role="group" aria-label="Zeitraum">${MX.PERIODS.filter((p) => periods.includes(p.key)).map((p) => `<button type="button" data-period="${p.key}" aria-pressed="${p.key === md.period}">${p.label}</button>`).join("")}</div>` : ""}
       ${filter}<div class="chart md-chart" id="mdChart"></div>${legendHtml(c)}${statsHtml(c)}${extraHtml(c)}${about}`;
     bindDetail(body);
     drawMetricChart(c);
@@ -2123,8 +2387,22 @@
   const PUSH = {
     "training-aktivitaeten": { tab: "training", back: "Training", title: "Aktivitäten", render: (b) => renderAllActivities(b) },
     "plan-phasen": { tab: "plan", back: "Plan", title: "Alle Phasen", render: (b) => renderAllPhases(b) },
+    ...(PLAN_SPAN ? {
+      "heute-plan": { tab: "heute", back: "Heute", title: "Wochenplan", render: renderWeekPlan },
+      "plan-woche": { tab: "plan", back: "Plan", title: "Wochenplan", render: renderWeekPlan },
+      "plan-wochen": { tab: "plan", back: "Plan", title: "Alle Wochen", render: renderAllWeeks },
+    } : {}),
+    ...(RPC ? { "plan-rennen": { tab: "plan", back: "Plan", title: "Rennplan", render: (b) => renderRacePlan(b) } } : {}),
   };
-  const pv = { id: null, pushed: false, opener: null };
+  // Hash einer Ansicht, auch mit Datum: „plan-woche-2027-03-08“ → { base: "plan-woche", arg: "2027-03-08" }
+  const pushOf = (id) => {
+    if (PUSH[id]) return { base: id, arg: null };
+    const m = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(id || "");
+    return m && PUSH[m[1]] && !isNaN(parse(m[2])) ? { base: m[1], arg: m[2] } : null;
+  };
+  // link: gerade per Link geöffnet ({ opener, from }); der Verlaufseintrag merkt sich das (history.state.push), auch über
+  // mehrere Ansichten und nach dem Neuladen. scroll: Position je Ansicht für „Zurück“.
+  const pv = { id: null, link: null, opener: null, scroll: {} };
   const pushEl = $("#pushView"), pushScroll = $("#pushScroll"), mainEl = $("main");
   const PARALLAX = 24;   // % um die der Tab dahinter nach links rückt
   function updatePushBar() {
@@ -2136,13 +2414,20 @@
   }
   pushScroll.addEventListener("scroll", () => requestAnimationFrame(updatePushBar), { passive: true });
   function openPush(id) {
-    const P = PUSH[id];
-    pv.id = id;
-    $("#pushBackLabel").textContent = P.back;
-    $("#pushBack").setAttribute("aria-label", `Zurück zu ${P.back}`);
+    const { base, arg } = pushOf(id), P = PUSH[base], link = pv.link, was = pv.id;
+    if (link) history.replaceState({ push: true, from: link.from }, "");
+    if (was) pv.scroll[was] = pushScroll.scrollTop;   // Ansicht über Ansicht: Position für „Zurück“
+    else { pv.scroll = {}; pv.opener = link && link.opener; }
+    pv.id = id; pv.link = null;
+    const back = (history.state && history.state.push && history.state.from) || P.back;
+    $("#pushBackLabel").textContent = back;
+    $("#pushBack").setAttribute("aria-label", `Zurück zu ${back}`);
     $("#pushTitle").textContent = P.title; $("#pushBarTitle").textContent = P.title;
-    P.render($("#pushBody"));
-    pushEl.hidden = false; pushScroll.scrollTop = 0;
+    $("#pushBody").innerHTML = "";
+    pushEl.hidden = false;
+    P.render($("#pushBody"), arg, base);
+    pushScroll.scrollTop = link ? 0 : pv.scroll[id] || 0;
+    if (was && pushScroll.animate && !reduceMotion()) pushScroll.animate([{ opacity: 0, transform: `translateX(${link ? 24 : -24}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     document.documentElement.classList.add("push-open");
     mainEl.setAttribute("inert", "");
     void pushEl.offsetWidth;   // Startzustand zeichnen, dann hereinschieben
@@ -2153,7 +2438,7 @@
   function closePush() {
     if (!pv.id) return;
     const opener = pv.opener;
-    pv.id = null; pv.pushed = false; pv.opener = null;
+    pv.id = null; pv.link = null; pv.opener = null;
     pushEl.classList.remove("open", "dragging"); mainEl.classList.remove("dragging");
     pushEl.style.transform = ""; mainEl.style.transform = "";
     document.documentElement.classList.remove("push-open");
@@ -2164,8 +2449,8 @@
   // Zurück: per Link geöffnet → im Verlauf zurück; per Direktlink → Hash des Tabs setzen
   function pushBack() {
     if (!pv.id) return;
-    if (pv.pushed) { history.back(); return; }
-    history.replaceState(null, "", `#${PUSH[pv.id].tab}`);
+    if (history.state && history.state.push) { history.back(); return; }
+    history.replaceState(null, "", `#${PUSH[pushOf(pv.id).base].tab}`);
     route();
   }
   $("#pushBack").addEventListener("click", pushBack);
@@ -2225,7 +2510,7 @@
     const el = $("#recovery");
     if (!gDays.length) { $("#recoverySection").hidden = true; return; }
     const last = (k) => gLast(k)?.[k];
-    const avg7 = (k) => gAvg(k, 7);
+    const avg7 = (k) => MX.recentAvg(gDays, k, ymdLocal(nowDate()));
     const v = (x, d = 0, unit = "") => (x == null ? "–" : `${nf(x, d)}${unit ? `<small>${unit}</small>` : ""}`);
     const when = (k) => (gLast(k) ? dayLabel(gLast(k).date) : "");
     const sleepVal = (h) => { if (h == null) return "–"; let H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H++; M = 0; } return `${H}<small>h</small> ${M}<small>min</small>`; };
@@ -2241,7 +2526,7 @@
     };
     const tiles = [
       mtile("sleep", "Schlaf", sleepVal(last("sleepH")), last("sleepScore") != null ? `Sleep Score ${nf(last("sleepScore"))}` : a("sleepH", 1, " h"), when("sleepH")),
-      mtile("hrv", "HRV", v(last("hrv"), 0, "ms"), gLast("hrvStatus") ? HRV_DE[last("hrvStatus")] || last("hrvStatus") : a("hrv", 0, " ms"), when("hrv")),
+      mtile("hrv", "HRV", v(last("hrv"), 0, "ms"), MX.hrvStatus(gLast("hrv")).label || a("hrv", 0, " ms"), when("hrv")),
       mtile("rhr", "Ruhepuls", v(last("rhr"), 0, "bpm"), a("rhr", 0, " bpm"), when("rhr")),
       mtile("readiness", "Bereitschaft", v(last("readiness")), last("recoveryH") != null ? `Erholungszeit ${nf(last("recoveryH"))} h` : "", when("readiness")),
     ];
@@ -2249,7 +2534,7 @@
       ["sleepScore", "Sleep Score", v(last("sleepScore")), a("sleepScore")],
       ["bodyBattery", "Body Battery", v(last("bbHigh"), 0, "max"), last("bbNow") != null ? `aktuell ${last("bbNow")}` : ""],
       ["stress", "Stress Ø", v(last("stressAvg")), a("stressAvg")],
-      ["load", "Trainingsstatus", st ? esc(statusDe(st.trainingStatus)) : "–", last("acuteLoad") != null ? `Belastung akut ${nf(last("acuteLoad"))}, chronisch ${nf(last("chronicLoad") || 0)}` : ""],
+      ["load", "Trainings&shy;status", st ? esc(statusDe(st.trainingStatus)).replace("sabbau", "s&shy;abbau") : "–", last("acuteLoad") != null ? `Belastung akut ${nf(last("acuteLoad"))}, chronisch ${nf(last("chronicLoad") || 0)}` : ""],
       ["vo2run", "VO2max Laufen", v(last("vo2run"), 1), ""],
       ["vo2bike", "VO2max Rad", v(last("vo2bike"), 1), ""],
       ["weight", "Gewicht", v(last("weight"), 1, "kg"), last("bodyFat") != null ? `Körperfett ${nf(last("bodyFat"), 1)} %` : ""],
@@ -2269,7 +2554,7 @@
   testBanner();
   today(); recovery(); gymSection(); calendarSection();
   freshBanner();
-  hero(); kpis(); insights(); season(); volumeChart(); disciplines(); raceReady(); predictionHistory(); zone2(); activities();
+  hero(); kpis(); insights(); planLinks(); season(); volumeChart(); disciplines(); raceReady(); predictionHistory(); zone2(); activities();
   /* ---------- Tabs: #heute, #training, #erholung, #plan; alte Anker (#zone2 …) öffnen den passenden Tab ---------- */
   const TABS = ["heute", "training", "erholung", "plan"];
   const tabScroll = {};   // jede Tab merkt sich ihre Scroll-Position
@@ -2320,11 +2605,12 @@
   function route() {
     const id = decodeURIComponent(location.hash.slice(1));
     // Detailansicht, z. B. #erholung-hrv: passenden Tab zeigen und das Blatt öffnen
-    if (PUSH[id]) {   // eigene Ansicht von rechts (z. B. #training-aktivitaeten)
+    const push = pushOf(id);
+    if (push) {   // eigene Ansicht von rechts (z. B. #training-aktivitaeten, #plan-woche-2027-03-08)
       if (md.key) closeMetric();
       if (wks.open) closeWeek();
-      if (showTab(PUSH[id].tab)) window.scrollTo(0, tabScroll[curTab] || 0);
-      if (pv.id !== id) { if (pv.id) closePush(); else mdScrollY = window.scrollY; openPush(id); }
+      if (showTab(PUSH[push.base].tab)) window.scrollTo(0, tabScroll[curTab] || 0);
+      if (pv.id !== id) { if (!pv.id) mdScrollY = window.scrollY; openPush(id); }
       return;
     }
     const metric = metricOfHash(id);
@@ -2358,10 +2644,11 @@
   document.addEventListener("click", (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;
-    const h = decodeURIComponent(a.getAttribute("href").slice(1));
+    const h = decodeURIComponent(a.getAttribute("href").slice(1)), sheet = a.closest("#infoSheet, #settingsSheet");
+    if (sheet) closeSheet(sheet);   // Link in einem Blatt (z. B. „Rennplan“ am Renntag): Blatt schließen, dann die Ansicht zeigen
     if (metricOfHash(h)) { md.pushed = true; md.opener = a; }
     else if (h === "heute-woche") { wks.pushed = true; wks.opener = a; }
-    else if (PUSH[h]) { pv.pushed = true; pv.opener = a; }
+    else if (pushOf(h)) pv.link = { opener: a, from: pv.id ? PUSH[pushOf(pv.id).base].title : null };
   });
   const wSheet = $("#weekSheet");
   setupSheet(wSheet);
@@ -2481,7 +2768,10 @@
       ["Strava", st(f && f.strava) || fmtDate(snap, { day: "2-digit", month: "2-digit" }), f && f.strava && f.strava.level !== "ok" ? "älter als erwartet" : ""],
       ["Garmin", st(f && f.garmin) || "–", f && f.garmin && f.garmin.level !== "ok" && f.garmin.level !== "unknown" ? "älter als erwartet" : ""],
     ];
-    $("#aboutStand").innerHTML = rows.map(([title, val, sub]) => irow({ title, sub, val: `<b>${esc(val)}</b>` })).join("");
+    const cb = $("#copyBox"), kb = $("#calBox"); if (cb) cb.innerHTML = copyRow(); if (kb) kb.innerHTML = calRow();
+    const times = FR && FR.localTimes ? FR.localTimes((window.TRAINING.freshness || {}).stravaRunsUtc, -realNow().getTimezoneOffset()) : [];
+    $("#aboutWhen").textContent = `Neue Einheiten von Strava kommen zweimal am Tag${times.length ? `, etwa um ${times.join(" und ")} Uhr (deine Ortszeit)` : ""}. Garmin läuft danach und noch ein- bis viermal am Tag. Neu laden: ↻ neben „Heute“ oder in der App vom Home-Bildschirm nach unten ziehen.`;
+    $("#aboutStand").innerHTML = rows.map(([title, val, sub]) => irow({ title, sub, val: `<b>${esc(val)}</b>` })).join("") + garminRow();
   }
   $("#settingsBtn").addEventListener("click", (e) => { renderAbout(); openSheet("settingsSheet", e.currentTarget); });
   // Größenänderung (Drehen, Fenster): Diagramme mit neuer Breite zeichnen (zusätzlich zum ResizeObserver)

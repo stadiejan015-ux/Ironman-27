@@ -22,6 +22,9 @@ window.TRAINING = {
   // wie Flex auf der Zeitleiste). Namen ohne Länder – das Repo ist öffentlich. Stimmt etwas nicht, zeigt der
   // Tab Plan eine Warnung. Den Tagesvorschlag rechnet js/plan.js aus week (unten) und diesen Angaben.
   // focus: Der erste Punkt steht im Kopf („Fokus aktuell“), alle im Tab Plan – den passendsten Punkt nach vorn.
+  // swap: Einheiten der Wochenvorlage in dieser Phase anpassen, nach dem Titel in der Vorlage. title und detail ersetzen
+  // Titel und Text; keep: true = die Einheit behält ihre volle Dauer aus der Vorlage (oder die min hier), der Rest der
+  // Woche wird kürzer (das Stundenziel bleibt). Zeile löschen = wieder die normale Vorlage.
   season: {
     phases: [
       { from: "2026-06-27", to: "2026-09-06", key: "einstieg", name: "Einstieg & Sommer", short: "Einstieg", hours: "6–10 h",
@@ -41,39 +44,65 @@ window.TRAINING = {
       { from: "2027-04-19", to: "2027-04-30", key: "races", name: "Wettkampf", hours: "~10 h",
         focus: ["Konstanzer Triathlon (Sa 24.04., Sprint)", "Danach locker bis zur Abreise"] },
       { from: "2027-05-01", to: "2027-05-31", key: "travel2", name: "Reise (Mai)", hours: "6–10 h", travel: true, rules: { noBike: true },
+        // Ohne Rad ist der lange Lauf die wichtigste Einheit: bleibt lang, sonst wäre der Sprung im Juni zu groß
+        swap: { "Langer Lauf": { keep: true, min: 110 } },
         focus: ["Erhaltung mit Laufen, Schwimmen, Gym", "Kein Rad eingeplant"] },
       { from: "2027-06-01", to: "2027-06-13", key: "racespec", name: "Rennspezifisch", hours: "14–16 h",
+        // Die zwei letzten großen Wochenenden vor dem Taper: lange Einheiten zuerst, im Renntempo. Der lange Lauf nur
+        // rund 10 % länger als im Mai (größere Sprünge erhöhen das Verletzungsrisiko).
+        swap: {
+          "Langer Lauf": { keep: true, min: 120 },
+          "Lange Ausfahrt": { keep: true, title: "Lange Fahrt im Renntempo", detail: "Zone 2 ({p2} W, draußen Puls {hr2}), darin 3 × 40 min im Ironman-Tempo ({im} W, draußen Puls oben in Zone 2) mit 10 min locker dazwischen, am ersten Wochenende nur 3 × 20 min. Rad, Kleidung und Verpflegung wie am Renntag." },
+          "Koppellauf": { keep: true, detail: "Direkt nach dem Rad: 20 min im geplanten Marathon-Tempo ({rp}), dann locker auslaufen. Bewusst bremsen, die Beine laufen am Anfang zu schnell." },
+          "Schwimmen locker": { title: "Freiwasser mit Neo", detail: "Gleichmäßig locker im Neo, alle 8–10 Züge nach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken, Fokus Wasserlage." },
+        },
         focus: ["Radgefühl zurückholen", "Lange Fahrt im Renntempo", "Koppeleinheit", "Freiwasser mit Neo"] },
       { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", ramp: "down",
+        swap: {
+          "Lange Ausfahrt": { title: "Ausfahrt im Renntempo", detail: "Locker in Zone 2 ({p2} W, draußen Puls {hr2}), darin 3 × 10 min im Ironman-Tempo ({im} W, draußen Puls oben in Zone 2) mit 5 min locker dazwischen. Danach Reifen, Schaltung und Bremsen prüfen." },
+          "Koppellauf": { detail: "Direkt nach dem Rad im geplanten Marathon-Tempo ({rp}), kurze schnelle Schritte." },
+          "Schwimmen locker": { title: "Freiwasser mit Neo", detail: "Locker im Neo mit 4 × 1 min im Renntempo, alle 8–10 Züge nach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken." },
+        },
         focus: ["Umfang −40–60 %, Intensität kurz halten", "Schlaf, Carb-Loading, Check-in"] },
     ],
     // Ab diesem Tag gibt es die Wochenvorlage (Soll/Ist, Tagesvorschlag). Davor kein Soll, auch nicht rückwirkend.
     weekFrom: "2027-01-12",
     // Erholungswochen (Montag): Wochenziel = factor × Wochenziel der Vorwoche. Sie zählen nicht zur Rampe.
     deload: { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 },
+    // Langer Lauf: höchstens stepPct % länger als der längste Lauf der letzten days Tage, bei kurzen Läufen stepMin Minuten
+    // mehr (auf 5 min). Größere Sprünge erhöhen das Verletzungsrisiko (Quelle: README „Langer Lauf“). Im Plan zählen die
+    // geplanten Läufe ab start (angenommener längster Lauf vor dem Plan), die übrige Zeit bekommt das Schwimmen am selben
+    // Tag, dann die lange Ausfahrt. In „Heute“ zählen die echten Läufe: Hinweis, wenn der geplante Lauf zu lang wäre.
+    longRun: { start: 30, stepPct: 10, stepMin: 10, days: 30 },
     // Heute (js/plan.js, todayPlan): Eine geplante Einheit ist erledigt, wenn heute schon eine Einheit derselben
     // Sportart da ist (Strava oder Garmin), mindestens doneShare × geplante Dauer. Wintersport (Skitour, Langlauf,
     // Rollski, Schneeschuh) ab winterReplaceMin Minuten am Tag bzw. Ski alpin/Snowboard ab alpineReplaceMin: alle noch
     // offenen Einheiten gelten als ersetzt, nachgeholt wird nichts. Ab winterEasyNextDayMin Minuten Wintersport ist
-    // die harte Einheit am Folgetag locker.
-    dayRules: { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 },
+    // die harte Einheit am Folgetag locker. Tage getauscht: Eine Einheit an einem anderen Tag derselben Woche schließt die
+    // geplante, wenn sie mindestens movedShare × geplante Dauer hat und dort nicht im Plan stand (nie Tests und Termine).
+    dayRules: { doneShare: 0.5, movedShare: 0.8, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 },
     // Wochenvorlage Mo–So für den Tagesvorschlag (js/plan.js). min = Minuten in einer vollen Woche (zusammen 19 h),
     // max = Obergrenze, wenn die Woche hochskaliert wird. type: easy = locker, hard = intensiv, strength = Kraft
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
     // mindestens 20 min. easy = Titel, wenn die Einheit locker statt intensiv sein soll; when = Tageszeit.
     // Platzhalter: {ss} Sweet-Spot-Watt und {p2} Watt Zone 2 (beide aus der aktuellen FTP, siehe prediction.bike.ftpTests),
-    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2.
+    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} und {hr3} Puls Zone 2 und 3,
+    // {im} Watt im Ironman-Tempo (prediction.bike.intensityRange × FTP), {rp} Marathon-Tempo aus der Zielzeit (goals.run).
+    // short: kürzerer Text für kürzere Einheiten, [unter so vielen Minuten, Text]. long: true = zählt als lange Einheit
+    // in der Übersicht „Alle Wochen“.
     week: [
       { day: "Mo", note: "Puffertag – bei schlechter HRV Lauf 30 min, Leg Day nur Hauptübungen.", sessions: [
         { sport: "run", title: "Lauf locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2})." },
         { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
       ] },
       { day: "Di", sessions: [
-        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m {css} (20 s Pause), 200 m locker." },
+        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m {css} (20 s Pause), 200 m locker.",
+          short: [[45, "Einschwimmen 200 m, z. B. 4 × 200 m {css} (20 s Pause), 200 m locker."], [30, "Einschwimmen 200 m, z. B. 4 × 100 m {css} (20 s Pause), 100 m locker."]] },
         { sport: "bike", title: "Rad Zone 2", min: 105, max: 180, type: "easy", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." },
       ] },
       { day: "Mi", sessions: [
-        { sport: "run", title: "Lauf-Intervalle", min: 60, max: 75, type: "hard", when: "morgens", easy: "Lauf locker", detail: "15 min einlaufen, 4 × 4 min zügig (3 min Trabpause), auslaufen." },
+        { sport: "run", title: "Lauf-Intervalle", min: 60, max: 75, type: "hard", when: "morgens", easy: "Lauf locker", detail: "15 min einlaufen, 4 × 4 min zügig (3 min Trabpause), auslaufen.",
+          short: [[45, "10 min einlaufen, 3 × 4 min zügig (3 min Trabpause), 5 min auslaufen."], [35, "8 min einlaufen, 4 × 1 min zügig (1 min Trabpause), 5 min auslaufen."]] },
         { sport: "bike", title: "Rad Zone 2", min: 75, max: 120, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2})." },
       ] },
       { day: "Do", sessions: [
@@ -81,15 +110,16 @@ window.TRAINING = {
         { sport: "swim", title: "Schwimmen Technik", min: 60, max: 75, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage), 8 × 50 m sauber, ruhige Atmung – kein Tempo." },
       ] },
       { day: "Fr", sessions: [
-        { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage." },
+        { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage.",
+          short: [[30, "Gleichmäßig locker, z. B. 2 × 300 m mit Pull-Buoy, Fokus Wasserlage."]] },
         { sport: "strength", title: "Oberkörper", min: 70, type: "strength", detail: "Bankdrücken als Hauptübung, dazu Ziehen (Latzug, Rudern) und 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“." },
       ] },
       { day: "Sa", sessions: [
-        { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
+        { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", long: true, detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
         { sport: "swim", title: "Technik-Schwimmen", min: 45, max: 60, type: "easy", detail: "Drills und lockere 50er, Fokus Atmung und Wasserlage." },
       ] },
       { day: "So", sessions: [
-        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W), darin 3 × 15 min Sweet Spot ({ss} W) mit 5 min locker dazwischen. Verpflegung üben." },
+        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", long: true, easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W, draußen Puls {hr2}), darin 3 × 15 min Sweet Spot ({ss} W, draußen Puls oben in Zone 3, {hr3}) mit 5 min locker dazwischen. Verpflegung üben." },
         { sport: "run", title: "Koppellauf", min: 30, max: 75, type: "easy", brick: true, detail: "Direkt nach dem Rad locker in Zone 2 ({z2}), kurze schnelle Schritte." },
       ] },
     ],
@@ -97,22 +127,37 @@ window.TRAINING = {
     // 3 kurzen Steigerungen, die 2 Tage danach Erholung. date null = Datum noch offen (zählt nirgends, steht in der
     // Liste als „Datum offen“). durationH = Dauer in Stunden, zählt ins Soll des Tages; "goals" = Summe der
     // Zielzeiten unten (wie „Ziel vs. Prognose“). Der Heute-Kopf zählt die Tage bis zum nächsten Termin.
+    // noLegsDays: in so vielen Tagen davor kein Leg Day; noGymDays: in so vielen Tagen davor gar keine Kraft. Die freie
+    // Zeit bekommt die Ausdauer, das Wochenziel bleibt.
+    // prep: Vorbereitung als Hinweis in „Heute“, [ab so vielen Tagen davor, Text], absteigend. Ohne Datum: von askFrom bis
+    // askUntil fragt „Heute“ nach dem Tag. sport "run" bei einem Termin im Training: „Heute“ warnt vor einem zu großen Sprung.
     events: [
-      { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp" },
-      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training", durationH: 4 },
-      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25 },
-      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals" },
+      { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp",
+        prep: [[21, "Sag Claude Code, welche Sportarten es dort gibt und ob ein Schwimmbad da ist. Dann passt der Plan fürs Lager."],
+          [2, "Einpacken: Lauf-, Rad- und Schwimmsachen, Pulsgurt, Ladegerät der Uhr, Verpflegung für die langen Fahrten."]] },
+      { date: null, when: "Mitte/Ende März", askFrom: "2027-02-15", askUntil: "2027-03-31", name: "Marathon in Zone 2, privat", type: "training", sport: "run", durationH: 4, calm: { before: 5, after: 7, factor: 0.6 }, noLegsDays: 4, noGymDays: 2,
+        prep: [[7, "Strecke und Verpflegung festlegen. Kein Rennen: von Anfang an in Zone 2 bleiben."], [1, "Schuhe, Gels und Getränke bereitlegen, nichts Neues ausprobieren."]] },
+      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25, noLegsDays: 4, noGymDays: 2,
+        prep: [[7, "Rad prüfen und beide Wechsel einmal durchspielen: Helm, Startnummernband, Schuhe. Startzeit beim Veranstalter nachsehen."],
+          [1, "Tasche packen (Packliste: Tab Plan, Rennplan), Reifen aufpumpen, früh schlafen. Frühstück 2–3 h vor dem Start, so wie du es kennst."]] },
+      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals", noLegsDays: 10, noGymDays: 5,
+        prep: [[28, "Rad zur Durchsicht geben: Reifen, Kette, Bremsen. Lange Einheiten ab jetzt nur mit der Verpflegung vom Renntag."],
+          [14, "Ab jetzt nichts Neues mehr: Schuhe, Kleidung, Riegel und Gels wie in den langen Einheiten. Rennplan im Tab Plan durchgehen."],
+          [7, "Umfang runter, kurze schnelle Abschnitte bleiben. Viel schlafen. Athleten-Info lesen: Startzeit, Check-in, Beutel. Packliste im Rennplan durchgehen."],
+          [1, "Rad und Beutel abgeben, die Zeiten stehen in der Athleten-Info. Früh und bekannt essen, alles für morgen hinlegen."]] },
     ],
     // Leistungstests: Am Testtag ersetzt der Test die erste Einheit derselben Sportart (sport), mit fester Dauer
     // (min, zählt ins Soll). Eine andere harte Einheit an dem Tag wird locker; Termine gehen vor. Bei schlechter
     // Bereitschaft wird der Test locker („Test an einem frischen Tag nachholen“). Liegt ein Testtag auf einem
     // Termin, in einer Phase ohne harte Einheiten (noHard) oder an einem Tag ohne diese Sportart, zeigt der Tab Plan
     // eine Warnung. Die Ergebnisse stehen unten bei prediction (bike.ftpTests, swim.cssTests); Claude trägt sie ein.
-    // Mittwoch statt Dienstag: Montag ist Leg Day (48 h Pause wie flex.legDayHours).
+    // Mittwoch statt Dienstag: Montag ist Leg Day (48 h Pause wie flex.legDayHours). eve: Hinweis am Abend davor.
     tests: [
       { kind: "ftp", date: "2027-01-27", sport: "bike", title: "FTP-Test", min: 60,
+        eve: "Heute nichts Hartes mehr und früh schlafen. Rolle, Ventilator und Getränk bereitstellen, letzte große Mahlzeit 2–3 h vor dem Test.",
         detail: "Ramp-Test auf Zwift wie am 24.10. (gleiche Rolle, gleiche Powerquelle): 20 min einfahren, Test bis zum Abbruch, ausrollen. Danach Claude Code den Wert sagen, z. B. „FTP-Test 27.01.: 268 W“." },
       { kind: "css", date: "2027-01-29", sport: "swim", title: "CSS-Test", min: 45,
+        eve: "Heute locker. Für morgen: Uhr mitnehmen, eine freie Bahn suchen und beide Zeiten merken (400 m und 200 m).",
         detail: "10 min einschwimmen, 400 m Kraul so schnell wie gleichmäßig möglich, 5 min locker, 200 m Kraul voll, ausschwimmen – beide Zeiten merken. Danach Claude Code die Zeiten sagen, z. B. „CSS-Test 29.01.: 400 m 7:05, 200 m 3:20“. Gehen 400 m Kraul am Stück noch nicht: Test 2–3 Wochen später." },
     ],
   },
@@ -164,12 +209,29 @@ window.TRAINING = {
     weeksBack: 8,     // so viele Wochen lassen sich mit ← → durchblättern
   },
 
+  // Hinweise des Tages (js/hints.js, Abschnitt Heute): feste Regeln, höchstens max auf einmal. Sie ändern den Plan nie.
+  hints: {
+    max: 3,
+    runTolMin: 5,                  // Lauf zu lang: erst ab so vielen Minuten über der Grenze (Regel: season.longRun)
+    hrvDropPct: 10,                // HRV zwei Nächte so viel % unter dem Schnitt der letzten 28 Tage
+    rhrRise: 5,                    // Ruhepuls so viele Schläge über dem Schnitt der letzten 28 Tage
+    baseDays: 28, baseMinDays: 10, // Vergleichszeitraum und wie viele Werte er mindestens braucht
+    sleepMinH: 6,                  // letzte Nacht kürzer als so viele Stunden
+    legDays: 2,                    // harte Lauf- oder Radeinheit frühestens so viele Tage nach Leg Day (Mo → Mi wie im Plan)
+    behindH: 2.5, behindShare: 0.35, behindFromDay: 3,   // Woche im Rückstand: ab Donnerstag (0 = Mo), so viele Stunden und Anteil
+    jumpPct: 40, jumpMinH: 6, jumpUntilDay: 2,           // Großer Sprung: geplante Ausdauer so viel % über der stärksten der letzten 4 Wochen, ab 6 h, Mo bis Mi
+    eventRunDays: 14,                                    // Lauf-Termin im Training (sport: "run" am Termin, z. B. Marathon): so viele Tage davor vor einem zu großen Sprung warnen
+    restartDays: 14, restartWithin: 45,                  // Reise: letzter Lauf länger her als 14 Tage, Plan beginnt in höchstens 45 Tagen
+    streakMin: 8, streakFromDay: 4,                      // Strava-Serie ab so vielen Wochen, Hinweis ab Freitag
+  },
+
   // Warnung bei veralteten Daten (Banner oben): Alter in Stunden, ab dem gelb bzw. rot gewarnt wird
   freshness: {
     stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft zweimal am Tag
     garminWarnH: 10, garminBadH: 24,   // Garmin: GitHub startet nur 1–4 der stündlichen Läufe, dazu einer nach jedem Strava-Update
     fallbackWarnDays: 2,               // alte Strava-Daten ohne Uhrzeit: erst ab 2 Tagen warnen
-    watchDays: 2,                      // letzter Garmin-Tageswert älter als gestern → „Uhr nicht synchronisiert“
+    stravaRunsUtc: ["04:40", "13:40"], // Startzeiten des Strava-Updates in Weltzeit (Einstellungen zeigen sie in deiner Ortszeit); mit der geplanten Aufgabe ändern
+    watchDays: 2,                      // letzter Garmin-Tageswert älter als gestern → „Uhr nicht synchronisiert“; Schlaf → „Letzte Schlafdaten“
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
   },
 
@@ -242,6 +304,41 @@ window.TRAINING = {
     round: 100,            // Ergebnis auf so viele kcal gerundet
   },
 
+  // Verpflegung (js/fuel.js): Richtwerte für lange Rad- und Laufeinheiten und Termine, kein persönlicher Ernährungsplan.
+  // carbs: [ab so vielen Minuten, g pro Stunde von, bis]. Über mixFrom g pro Stunde nimmt der Darm nur mit Glukose + Fruktose
+  // auf. Quellen: Jeukendrup 2014 (Kohlenhydrate nach Dauer), ACSM 2007 (Trinken 0,4–0,8 l pro Stunde), Burke 2011
+  // (Carb-Loading 10–12 g pro kg und Tag in den letzten 36–48 h vor Rennen über 90 min). Links stehen in README „Verpflegung“.
+  fuel: {
+    fromMin: 75,
+    carbs: [[75, 30, 60], [150, 60, 90]],
+    mixFrom: 60,
+    drinkMl: [400, 800],
+    loading: { days: 2, gPerKg: [10, 12], fromH: 1.5 },
+  },
+
+  // Rennplan (Tab Plan, js/raceplan.js): Zwischenzeiten ab dem Start aus Prognose oder Zielzeiten, je Abschnitt
+  // gleichmäßig gerechnet. start = deine Startzeit („06:30“), sobald sie feststeht: dann stehen auch Uhrzeiten da.
+  // marks = Punkte auf Rad und Lauf in km. powerMeter: false = das Rad misst draußen keine Watt, dann steht der Puls vorn.
+  // rules = eine Regel je Abschnitt (Platzhalter wie in season.week). packing = Packliste, Häkchen bleiben auf dem Gerät.
+  racePlan: {
+    start: null,
+    powerMeter: false,
+    marks: { bike: [45, 90, 135], run: [10, 21.1, 30] },
+    rules: {
+      swim: "Die ersten 200 m bewusst ruhig, dann gleichmäßig. Hinter ähnlich Schnellen zu schwimmen spart Kraft.",
+      t1: "Erst den Helm aufsetzen und schließen, dann das Rad nehmen.",
+      bike: "Gleichmäßig in Zone 2 bleiben: Puls {hr2}, das entspricht etwa {im} W. In der ersten Stunde eher am unteren Rand, an Anstiegen kaum mehr drücken, bergab rollen lassen. Alle 15–20 min essen, alle 10 min trinken.",
+      t2: "Die letzten 10 min locker treten. Schuhe, Kappe, Gels, dann ruhig loslaufen.",
+      run: "Die ersten 5 km bewusst bremsen, sie fühlen sich zu leicht an. An den Verpflegungsstellen darfst du gehen, trinken und weiterlaufen. Ab Kilometer 30 zählt nur noch, gleichmäßig weiterzukommen.",
+    },
+    packing: [
+      ["Schwimmen", ["Neoprenanzug", "Triathlon-Anzug", "Schwimmbrille", "Ersatzbrille", "Creme gegen Scheuern"]],
+      ["Rad", ["Rad, geprüft und geputzt", "Helm", "Radschuhe", "Sonnenbrille", "Startnummernband", "Trinkflaschen, gefüllt", "Riegel und Gels fürs Rad", "Ersatzschlauch, Reifenheber, Pumpe", "Radcomputer, geladen"]],
+      ["Laufen", ["Laufschuhe", "Socken", "Kappe", "Gels fürs Laufen"]],
+      ["Allgemein", ["Ausweis und Anmeldung", "Startnummer und Zeitmess-Chip", "Uhr, geladen", "Pulsgurt", "Sonnencreme", "Frühstück wie im Training", "Warme Sachen für danach"]],
+    ],
+  },
+
   // Eigene Herzfrequenz-Zonen (ersetzen die Strava-Standardzonen auf der ganzen Seite).
   // [min, max] in bpm, max null = offen. Z1 < 130 · Z2 130–152 · Z3 153–175 · Z4 176–200 · Z5 ≥ 201
   zones: {
@@ -299,6 +396,8 @@ window.TRAINING = {
   // Ist ein Wert älter als testMaxWeeks Wochen (oder vor einer Reise gemessen), steht ein Hinweis dabei.
   prediction: {
     testMaxWeeks: 8,
+    // Erklärung unter dem Prognose-Verlauf, sichtbar bis zu diesem Tag (ältere Punkte werden nie nachträglich geändert)
+    historyNote: { until: "2027-03-31", text: "Ab dem 13.12. sah die Prognose für kurze Zeit zu gut aus: Das Schwimmen hing an einer einzigen Einheit. Jetzt zählen mindestens fünf." },
     swim: {
       distanceKm: 3.8,
       // CSS-Tests (Claude trägt sie ein, wenn du die Zeiten nennst), z. B. { date: "2027-01-29", t400: "7:05", t200: "3:20" }
@@ -306,7 +405,8 @@ window.TRAINING = {
       cssOffset: 8, cssOffsetRange: [5, 12],    // s/100 m auf die CSS
       wetsuitBonus: -4,                         // s/100 m mit Neo
       openWaterFactor: 1.03,                    // Freiwasser & Navigation: +3 % Strecke
-      fallbackWeeks: 6, fallbackMinMeters: 1000, // ohne CSS-Test: Median der Einheiten ≥ 1.000 m
+      fallbackWeeks: 6, fallbackMinMeters: 1000, // ohne CSS-Test: Median der Einheiten ab 1.000 m aus so vielen Wochen
+      fallbackMinSwims: 5,                       // sind es weniger, zählen die neuesten 5 (sonst hinge alles an einer Einheit)
     },
     bike: {
       distanceKm: 180, elevationM: 1600, climbGrade: 0.025,
@@ -315,6 +415,7 @@ window.TRAINING = {
       crr: 0.0045, rho: 1.18, eta: 0.97, bikeMassKg: 11,
       climbPowerFactor: 1.08, descentPowerFactor: 0.85, maxDescentKmh: 60,
       overheadFactor: 1.02,                     // Kurven & Verpflegung: +2 % Zeit
+      compare: { minKm: 150, days: 365 },       // Gegenprobe: beste echte Fahrt ab so vielen km aus so vielen Tagen
       // FTP-Tests (Claude trägt sie ein, wenn du den Wert nennst), z. B. { date: "2027-01-27", ftp: 268, note: "Ramp-Test Zwift" }
       ftpTests: [
         { date: "2026-10-24", ftp: 286, note: "Ramp-Test Zwift" },

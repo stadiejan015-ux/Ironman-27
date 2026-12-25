@@ -13,6 +13,7 @@
  *     Wiedereinstieg, Grundlage 2, Aufbau 1 und Aufbau 2 (= Rest bis zum Peak). Peak und Taper bleiben
  *     rückwärts vom Renntag. Bleiben für Aufbau 2 weniger als plan.minBuild2Weeks, gibt es eine Warnung.
  *   currentPhase(phases, date) → Phase, in der date liegt (start ≤ date < end), sonst null
+ *   leftText(phase, date) → Rest der Phase, heute zählt mit: „noch 3 Wochen“, zuletzt „noch 5 Tage“, „letzter Tag“
  * Phase = { key, name, short, hours, focus, start: Date, end: Date (exklusiv), flex?, travel? }
  *   flex/travel: Reise-Phase (Optik auf der Zeitleiste). Den Tagesvorschlag rechnet js/plan.js.
  * Läuft im Browser (window.Phases) und in Node (require("./js/phases.js")).
@@ -141,5 +142,10 @@
     return (phases || []).find((p) => date >= p.start && date < p.end) || null;
   }
 
-  return { buildPhases, currentPhase, mondayOf, PLAN_DEFAULTS, BASE, REENTRY };
+  function leftText(phase, date) {
+    const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()), d = Math.round((day(phase.end) - day(date)) / DAY);   // end ist exklusiv
+    return d <= 1 ? "letzter Tag" : d <= 7 ? `noch ${d} Tage` : `noch ${Math.ceil(d / 7)} Wochen`;
+  }
+
+  return { buildPhases, currentPhase, leftText, mondayOf, PLAN_DEFAULTS, BASE, REENTRY };
 });

@@ -38,8 +38,11 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   (sichtbar „Reise“, im Code „Flex“); `flex.from`/`until` müssen zur Phase „Reise“ passen, `minimum: null` heißt
   kein Wochen-Minimum. Die Wochenvorlage steht in `season.week` (Mo–So, `min` = Minuten in einer vollen Woche),
   Erholungswochen in `season.deload`, Regeln je Phase in `ramp`/`rules`; den Tagesvorschlag rechnet `js/plan.js`.
-  Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten), ein Soll gibt es
-  erst ab `season.weekFrom`. Testtage stehen in `season.tests` (FTP Mi 27.01., CSS Fr 29.01.), die Ergebnisse mit Datum
+  Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten; `prep` = Hinweise davor,
+  `noLegsDays`/`noGymDays` = keine Kraft kurz davor, `calm` = Tage rund um den Marathon kürzer und locker, `sport: "run"` =
+  vor zu großem Sprung warnen, `askFrom`/`askUntil` = an ein offenes Datum erinnern), ein Soll gibt es
+  erst ab `season.weekFrom`. `phase.swap` ändert Einheiten der Vorlage in einer Phase, `season.longRun` lässt den langen Lauf
+  gleichmäßig wachsen (`Plan.runLimit`, dieselbe Regel in `js/hints.js` mit den echten Läufen). Testtage stehen in `season.tests` (FTP Mi 27.01., CSS Fr 29.01.), die Ergebnisse mit Datum
   in `prediction.bike.ftpTests` und `prediction.swim.cssTests`. Es gilt das neueste bis heute (`Prediction.currentFtp`,
   `currentCss`); `js/app.js` setzt `D.zones.ftp` beim Start, `scripts/save_prediction.js` rechnet mit derselben Zahl. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`; Gesamt-Soll = Summe
   der Zeilen (Schwimmen, Rad, Laufen, Kraft, Wettkampf), „Locker ankommen“ und Ruhetage zählen nicht.
@@ -58,10 +61,18 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   `gym.lifts` = Karten im Tab Training, `gym.perPlace` = Maschinen, nur am selben Ort verglichen, `gym.defaultPlace` =
   Ort ohne @Ort ab Datum (nicht in Reise und Trainingslager). Titelbeispiele: README „Gym-Tracker“.
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
-  `phases`, `plan`, `energy`, `charts`, `metrics`, `native`, `clock`. Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
+  `phases`, `plan`, `planview`, `energy`, `fuel`, `hints`, `raceplan`, `summary`, `charts`, `metrics`, `native`, `clock`.
+  Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
+- Hinweise des Tages (`js/hints.js`, Schwellen `hints`) ändern den Plan nie, höchstens `hints.max` auf einmal. Verpflegung
+  (`js/fuel.js`, `fuel`) und Rennplan (`js/raceplan.js`, `racePlan`; `start` erst eintragen, wenn die Startzeit in der
+  Athleten-Info steht) haben ihre Zahlen und Quellen in `js/data.js` und README.
+- Eigene Ansichten: `#plan-woche[-JJJJ-MM-TT]`, `#plan-wochen`, `#plan-rennen`, `#plan-phasen`, `#heute-plan`.
 - `js/app.js`: zeichnet die Seite (sehr groß; Aufteilung ist in der Roadmap geplant). Lies nur den Abschnitt,
   den du brauchst.
-- **Automatisch erzeugt, nie von Hand ändern:** `js/strava-data.js`, `js/garmin-data.js`, `data/*.json`.
+- **Automatisch erzeugt, nie von Hand ändern:** `js/strava-data.js`, `js/garmin-data.js`, `data/*.json`, `plan.ics`.
+- **Kalender-Abo (`plan.ics`):** nach jeder Änderung an `js/data.js`, `js/plan.js` oder `js/fuel.js` einmal
+  `node scripts/build_calendar.js` ausführen und die Datei mit committen; `tests/build_calendar.test.js` prüft das. Die Datei
+  ist öffentlich: keine Orte, keine Gesundheitswerte.
 - `scripts/`: Strava-Update (`UPDATE.md`, `update_strava.py`, `process_streams.js`), Garmin-Update
   (`update_garmin.py`, `garmin_tokens.sh`), Prognose-Verlauf (`save_prediction.js`).
 - `.github/workflows/garmin.yml`: holt Garmin-Daten und pusht direkt auf `main`. Auslöser: Zeitplan (stündlich, GitHub
@@ -77,6 +88,9 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 - **Garmin-Werte von gestern passen den Plan nie an.** Nur ein Garmin-Tag mit heutigem Datum und Schlaf oder
   Bereitschaft zählt (`Freshness.garminToday`, in `js/app.js` `planLevel`). Sonst bleibt der Wert sichtbar, als
   „gestern“ markiert, mit dem Link „Garmin jetzt holen“.
+- **Prognose-Verlauf:** Alte Punkte in `data/prediction-history.json` nie nachträglich ändern. Ändert sich das Modell und
+  springt die Linie, erklärt ein Satz in `prediction.historyNote` (mit Ablaufdatum) den Sprung.
+- Verschiebt der Besitzer die Zeiten der Strava-Aufgabe, `freshness.stravaRunsUtc` in `js/data.js` anpassen.
 - Nennt der Besitzer neue Testwerte (z. B. Schwimmtest, FTP, Körpergewicht) oder Termine, trägt Claude sie in
   `js/data.js` ein. FTP- und CSS-Tests immer mit Datum in `prediction.bike.ftpTests` bzw. `prediction.swim.cssTests`
   (Format: README „Leistungstests“), nie aus Aktivitätstiteln lesen.
@@ -85,9 +99,14 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 
 - Alle Tests: `for f in tests/*.test.js; do node "$f" || break; done`, `python3 tests/update_garmin_test.py` und
   `python3 tests/update_strava_test.py`.
+- Dieselben Tests laufen bei jedem Pull Request auf GitHub (`.github/workflows/tests.yml`, Name „Alle Tests“). Vor dem
+  Bericht an den Besitzer nachsehen, ob der Haken grün ist.
 - Abnahme im Browser (nicht im normalen Testlauf, braucht Playwright): `node tests/browser/abnahme.mjs` öffnet jeden
-  Stichtag aus README „Abnahme vor dem 12.01.“ nur über den Link `?heute=…`. Bei Abweichung die Ursache suchen,
-  nicht die Erwartung ändern.
+  Stichtag aus README „Abnahme vor dem 12.01.“ nur über den Link `?heute=…`, dazu Wochenplan, Alle Wochen, Rennplan und
+  Kalender-Abo. Schneller mit aufgeteilten Tagen nebeneinander (`ABNAHME_NUR=2027-01-12,2027-06-27`). Bei Abweichung die
+  Ursache suchen, nicht die Erwartung ändern.
+- Tests mit festen Zahlen laden `js/data.js` über `tests/stand.js` (ohne spätere Testwerte, Marathon-Datum, Startzeit,
+  Zielzeiten). Solche Einträge brauchen deshalb keine neuen Erwartungen; ob sie plausibel sind, prüft `tests/data.test.js`.
 - Neue Logik bekommt einen Test, der vor der Änderung scheitert.
 - Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): iPhone und iPad, hoch und quer, hell
   und dunkel, auch im Home-Bildschirm-Modus.

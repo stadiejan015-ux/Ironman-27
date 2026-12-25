@@ -1,13 +1,13 @@
 # Roadmap: vom Dashboard zum Trainings-Cockpit
 
-Stand: 08.12.2026 (Pakete 1–8 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
+Stand: 25.12.2026 (Pakete 1–9 fertig). Ziel: Ironman Frankfurt am 27.06.2027. Grundlage ist der Prüfbericht in [`AUDIT.md`](AUDIT.md).
 
 Die App soll drei Dinge können: alle Daten aus Strava und Garmin im Überblick zeigen, deinen Trainingsstand
 ehrlich einordnen und eine realistische Zielzeit nennen. Ohne KI-Coach und ohne laufende Kosten.
 
 ## Reihenfolge bis 12.01.2027 (Landung)
 
-Diese acht Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle acht sind fertig.
+Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle neun sind fertig.
 
 - [x] **1 · Saison als feste Liste:** Phasen stehen in `js/data.js` (`season.phases`), „Reise“ bis 11.01. ohne
   Wochen-Minimum, ab 12.01. zeigen Heute und Plan die richtige Phase mit Stundenziel.
@@ -50,7 +50,14 @@ Diese acht Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
   Garmin-Werte von gestern passen den Plan nie an (Markierung „gestern“, Link „Garmin jetzt holen“), Garmin läuft
   zusätzlich nach jedem Strava-Update. Häufigkeiten, Stunden und Monate in Texten kommen aus `js/data.js`, der Kopf
   zeigt den Fokus der Phase. Prognose: „✓ Sub-12“ nur, wenn die ganze Spanne darunter liegt.
-
+- [x] **9 · Ganze App durchgesehen, Weg bis zum Renntag lückenlos:**
+  - Plan: keine Kraft kurz vor Rennen, langer Lauf wächst gleichmäßig, Einheiten im Renntempo vor Frankfurt, Texte passend
+    zur Dauer, getauschte Tage zählen.
+  - Neu: „Morgen“, Wochenplan und Alle Wochen, Hinweise des Tages (C4), Verpflegung, Rennplan mit Packliste (G2/G3),
+    Zusammenfassung kopieren (C5), Plan als Kalender-Abo.
+  - Prognose: Schwimmen aus mindestens 5 Einheiten, „Was dein Ziel braucht“ (F1), Gegenprobe mit deiner besten langen
+    Fahrt (F3, Teil).
+  - Absicherungen (A5, D4, S2, S9–S14, S17–S20, W7–W9) und automatische Tests bei jedem Pull Request.
 
 ## Deine Saison
 
@@ -65,8 +72,8 @@ So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`)
 | 01.03.–18.04. | Aufbau | 17,5–25 h, steigend | Erholungswochen ab 01.03. und 29.03. (70 % der Vorwoche); Marathon in Zone 2 Mitte/Ende März (Datum offen, 4 h) |
 | 19.–30.04. | Wettkampf | ~10 h | Konstanzer Triathlon Sa 24.04. (Sprint, 1,25 h) |
 | 01.–31.05. | Reise (Mai) | 6–10 h | Plan mit Soll, aber kein Rad |
-| 01.–13.06. | Rennspezifisch | 14–16 h | |
-| 14.–27.06. | Taper & Rennen | 6–9 h, fallend | Ironman Frankfurt So 27.06. (Dauer = Summe der Zielzeiten, 11:40 h) |
+| 01.–13.06. | Rennspezifisch | 14–16 h | Lange Fahrt und Koppellauf im Renntempo, Freiwasser mit Neo |
+| 14.–27.06. | Taper & Rennen | 6–9 h, fallend | Kein Leg Day ab 17.06., keine Kraft ab 22.06.; Ironman Frankfurt So 27.06. (Dauer = Summe der Zielzeiten, 11:40 h) |
 
 **Mai (erledigt):** Der Mai ist kein Flex-Block mehr, sondern die Phase „Reise (Mai)“ mit eigenem Soll ohne Rad.
 Der frühere Hinweis dazu und die Schritte C3 und G1 sind damit erledigt bzw. entfallen. Den fehlenden Rad-Umfang
@@ -75,7 +82,7 @@ im Mai fängt der Aufbau mit den umfangreichsten Wochen der Saison ab.
 ## So liest du die Roadmap
 
 - **Jeder Schritt ist ein eigener Auftrag und ein eigener Pull Request.** Du schreibst zum Beispiel:
-  „Setz ‚Hinweise des Tages‘ aus ROADMAP.md um. Sag mir vorher kurz deinen Plan.“
+  „Setz ‚Tagesplan Trainingslager‘ aus ROADMAP.md um. Sag mir vorher kurz deinen Plan.“
 - **Größe:** klein = unter einer Stunde Arbeit für Claude, mittel = ein bis zwei Stunden, groß = mehrere Stunden
   und besser in einer frischen Sitzung.
 - **Modell:** „normal“ heißt, das normale Modell reicht (z. B. Sonnet). „stark“ heißt, nimm das stärkste Modell
@@ -120,8 +127,8 @@ Die ausführlichen Beschreibungen der alten Etappen A–G stehen in der Git-Hist
 
 ## Später, optional
 
-Kein fester Termin. Je Punkt ein eigener Auftrag und Pull Request, z. B. „Setz ‚Hinweise des Tages‘ aus ROADMAP.md
-um. Sag mir vorher kurz deinen Plan.“
+Kein fester Termin. Je Punkt ein eigener Auftrag und Pull Request, z. B. „Setz ‚Garmin-Update absichern‘ aus
+ROADMAP.md um. Sag mir vorher kurz deinen Plan.“
 
 ### [ ] Tagesplan Trainingslager (bis Mitte Februar)
 
@@ -130,103 +137,89 @@ um. Sag mir vorher kurz deinen Plan.“
 - **Braucht von dir:** Welche Sportarten gibt es dort, gibt es ein Schwimmbad (siehe unten, Frage 2)?
 - **Größe:** mittel. **Modell:** normal.
 
-### [ ] Prognose nach dem FTP-Test
+### [ ] Prognose an langen Fahrten nachstellen (alter Schritt F3)
 
-- **Ziel:** Den Testwert mit Datum einzutragen und „FTP zu alt“ zu melden, ist seit Paket 8 erledigt. Offen: Die
-  Prognose zeigt als Liste, was ihr noch fehlt: „So wird die Prognose genauer“ (kein Schwimmtest, kein langer Lauf,
-  FTP-Test zu alt …; alter Schritt F1). Später prüft sie die Rad-Zeit an echten langen Fahrten (über 90 km) und nennt
-  eine angepasste Zeit, wenn das Modell mehr als 5 % daneben liegt (alter Schritt F3).
-- **Größe:** klein (F1) und mittel (F3). **Modell:** normal (F1), stark (F3).
-
-### [ ] Hinweise des Tages (alter Schritt C4)
-
-- **Ziel:** Ein bis drei klare Hinweise unter „Heute“ nach festen Regeln, ohne KI, je mit Grund und Zahl: z. B.
-  Bereitschaft unter 50 oder Schlaf unter 6 h, HRV zwei Tage unter dem Normalbereich, Ruhepuls 5 Schläge über dem
-  Schnitt, drei harte Tage in Folge, langer Lauf mehr als 10 % über dem längsten der letzten 4 Wochen, 48 h nach
-  Leg Day, eine Woche vor einem Termin.
-- **Dateien:** neu `js/hints.js` mit Test, Schwellen in `js/data.js` unter `hints`.
-- **Größe:** mittel. **Modell:** normal.
-
-### [ ] Knopf „Zusammenfassung kopieren“ (alter Schritt C5)
-
-- **Ziel:** Ein Tipp kopiert rund 30 Zeilen mit deinem Stand (Phase, Termine, 7 und 28 Tage je Disziplin,
-  Belastung, Erholung, Zone 2, 1RM, Prognose, Hinweise). Den fügst du in Claude ein und stellst deine Frage.
-  Nichts verlässt das Gerät, bevor du es selbst einfügst.
-- **Dateien:** neu `js/summary.js` mit Test; Knopf im Wochenblatt und im Einstellungen-Blatt.
-- **Größe:** mittel. **Modell:** normal.
+- **Ziel:** Die Gegenprobe zeigt seit Paket 9, wie lange deine beste echte lange Fahrt auf der Rennstrecke dauern würde.
+  Offen ist, die Prognose selbst danach zu richten, wenn sie mehr als 5 % daneben liegt. Das lohnt sich erst mit frischen
+  Fahrten über 90 km im Frühjahr und dem neuen FTP-Wert vom 27.01.
+- **Größe:** mittel. **Modell:** stark.
 
 ### [ ] Umbau `js/app.js` (alte Schritte A1–A4)
 
-- **Ziel:** `js/app.js` (über 2.300 Zeilen) in einen Kern und eine Datei je Tab teilen, Rechnungen (Bereitschaft,
-  4-Wochen-Werte) in getestete Module (`js/readiness.js`, `js/stats.js`) verschieben, doppelte Hilfsfunktionen
-  zusammenfassen (`js/format.js`) und toten Code entfernen (S9, S15–S17). Vorher eine allgemeine Browser-Prüfung
-  aller Tabs mit Ausfall-Szenarien und ein Test, dass die Dateilisten in `index.html` und `sw.js` gleich sind (S18).
+- **Ziel:** `js/app.js` (fast 2.800 Zeilen) in einen Kern und eine Datei je Tab teilen, Rechnungen (Bereitschaft,
+  4-Wochen-Werte) in getestete Module (`js/readiness.js`, `js/stats.js`) verschieben und doppelte Hilfsfunktionen
+  zusammenfassen (`js/format.js`; S15, S16). Vorher eine allgemeine Browser-Prüfung aller Tabs mit Ausfall-Szenarien.
+  Der Test, dass die Dateilisten in `index.html` und `sw.js` gleich sind, steht seit Paket 9 (`tests/sw.test.js`).
 - **Prüfen am iPad:** Alle Tabs sehen aus wie vorher, dieselben Zahlen.
 - **Größe:** groß, in mehreren Pull Requests. **Modell:** stark.
 
-### [ ] Sicherheit (B3, B4, S1)
+### [ ] Garmin-Update absichern (B3, der nächste sinnvolle Schritt)
 
-- **B3 · Garmin-Update einfrieren:** genaue Version von `garminconnect` mit Prüfsummen festschreiben, Actions auf
-  aktuelle Versionen heben (S3, S4). Klein.
-- **B4 · Weniger öffentlich preisgeben:** In `data/z2-metrics.json` Startzeit plus Sportart statt der Strava-Nummer
-  als Schlüssel (S5). Klein.
+- **Ziel:** Das Garmin-Update bekommt dein Garmin-Passwort. Deshalb soll es immer genau dieselbe, geprüfte Version der
+  Bibliothek `garminconnect` nehmen (mit Prüfsummen), aktuelle Bausteine von GitHub nutzen (S3, S4) und nur auf `main`
+  laufen, nie auf einem Arbeitszweig.
+- **Warum ein eigener Schritt:** Ob es klappt, zeigt erst der erste echte Lauf nach dem Mergen. Geht etwas schief, soll nur
+  dieser eine Schritt zurückgenommen werden.
+- **Prüfen am iPad:** Nach dem Mergen unter Actions → Garmin-Update → Run workflow. Grüner Haken = es läuft.
+- **Größe:** klein. **Modell:** normal.
+
+### [ ] Weniger öffentlich preisgeben (B4, S1)
+
+- **B4:** In `data/z2-metrics.json` Startzeit plus Sportart statt der Strava-Nummer als Schlüssel (S5). Klein.
 - **S1 · E-Mail-Adresse in der Historie:** dein Schritt aus `AUDIT.md`.
 
 ### Weitere Ideen aus den alten Etappen
 
-- **A5 · Kleine Absicherungen:** Warnung bei geänderten Puls-Zonen (S10), Prognose-Verlauf nicht still neu anfangen
-  (S12), Offline-Kopie auch bei Server-Fehlern (S11), `robots.txt` entfernen (S2), ⓘ-Text zum 1RM (S19).
-- **B1 · Garmin-Lauf zu festen Zeiten anstoßen** (S6), z. B. nach jedem Strava-Update.
-- **D4 · Darstellung auf dem kleinen iPhone:** „Bereitschaft“ bricht um (S20), Kalender-Kästchen (S13), Pfeil-Kontrast
-  im Wochenblatt (S14).
-- **E1/E2 · Lange Läufe und Marathon-Karte:** Aufbau der langen Läufe bis zum Marathon, Karte mit Pulsband und
-  Richt-Pace, Erholung danach.
-- **F4 · Ergebnis beim Termin:** Konstanzer Triathlon mit Zeit je Disziplin; dazu ein Punkt an Termin-Tagen im
-  Kalender. Am Termin-Tag selbst bekommt der Wettkampf in „Heute dran“ noch keinen Haken „erledigt“.
-- **G2/G3 · Rennwochen, Renntag-Karte, nach dem Rennen:** Taper-Regeln, Ziel-Zeiten je Abschnitt offline, danach
-  Ergebnis gegen Prognose und „Saison abgeschlossen“.
-- **Kleinigkeiten aus den Paketen:** Die Wochenkarte zeigt montags und dienstags die Vorwoche (Absicht, als
-  Rückblick); das Wort „Erholungswoche“ steht nirgends, nur das kleinere Soll zeigt sie; im Taper bleiben die
-  Kraft-Minuten voll; auf Strava gelöschte Fahrten zählen im Ist über Garmin weiter (seit Paket 7 hilft es, sie auch in Garmin zu löschen); Filterknöpfe unter „Alle
-  Aktivitäten“ sind 32 px hoch; seit Paket 6 steht auch in Rennwochen donnerstags ein harter Leg Day (22.04. zwei
-  Tage vor dem Sprint, 24.06. drei Tage vor dem Ironman), gehört zu den Taper-Regeln (G2).
+- **E1/E2 · Marathon-Karte:** Der Aufbau der langen Läufe und die leichteren Tage rund um den Marathon stehen seit Paket 9
+  im Plan. Offen ist eine Karte mit Pulsband und Richt-Pace. Lohnt sich, sobald das Datum feststeht.
+- **F4 · Ergebnis beim Termin:** Konstanzer Triathlon mit Zeit je Disziplin; dazu ein Punkt an Termin-Tagen im Kalender.
+- **G3 · Nach dem Rennen:** Ergebnis gegen Prognose. („Saison abgeschlossen“ steht seit Paket 9 da.)
+- **Kleinigkeiten aus den Paketen:** Die Wochenkarte zeigt montags und dienstags die Vorwoche (Absicht, als Rückblick).
+  Auf Strava gelöschte Fahrten zählen im Ist über Garmin weiter; seit Paket 7 hilft es, sie auch in Garmin zu löschen.
 
 ## Wo die „Später“-Punkte aus dem Audit gelandet sind
 
 | Punkt | Thema | Schritt |
 |---|---|---|
 | S1 | E-Mail-Adresse in der Historie | dein Schritt in `AUDIT.md` |
-| S2 | `robots.txt` wirkt nicht | Später: A5 |
-| S3 | Garmin-Bibliothek nicht eingefroren | Später: Sicherheit (B3) |
-| S4 | veraltete Bausteine im Garmin-Update | Später: Sicherheit (B3) |
-| S5 | Strava-Nummern öffentlich | Später: Sicherheit (B4) |
-| S6 | GitHub lässt geplante Läufe aus | Später: B1 |
+| S2 | `robots.txt` wirkt nicht | erledigt (Paket 9) |
+| S3 | Garmin-Bibliothek nicht eingefroren | Später: Garmin-Update absichern (B3) |
+| S4 | veraltete Bausteine im Garmin-Update | Später: Garmin-Update absichern (B3) |
+| S5 | Strava-Nummern öffentlich | Später: Weniger öffentlich preisgeben (B4) |
+| S6 | GitHub lässt geplante Läufe aus | erledigt (B1, Paket 8: Garmin läuft nach jedem Strava-Update) |
 | S7 | gelöschte Einheiten bleiben stehen | erledigt (B2, Paket 2) |
 | S8 | Datum des Strava-Stands in deutscher Zeit | erledigt (B2, Paket 2) |
-| S9 | leere Disziplin zeigt „NaN“ | Später: Umbau |
-| S10 | geänderte Puls-Zonen ohne Warnung | Später: A5 |
-| S11 | Offline-Kopie bei Server-Fehlern | Später: A5 |
-| S12 | defekter Prognose-Verlauf | Später: A5 |
-| S13 | Kalender-Kästchen auf dem iPhone | Später: D4 |
-| S14 | Pfeil-Kontrast im Wochenblatt | Später: D4 |
+| S9 | leere Disziplin zeigt „NaN“ | erledigt (Paket 9) |
+| S10 | geänderte Puls-Zonen ohne Warnung | erledigt (Paket 9) |
+| S11 | Offline-Kopie bei Server-Fehlern | erledigt (Paket 9) |
+| S12 | defekter Prognose-Verlauf | erledigt (Paket 9) |
+| S13 | Kalender-Kästchen auf dem iPhone | erledigt (Paket 9), auf dem iPhone SE (320 px) weiter schmaler |
+| S14 | Pfeil-Kontrast im Wochenblatt | erledigt (Paket 9) |
 | S15 | `js/app.js` zu groß | Später: Umbau |
 | S16 | doppelte Hilfsfunktionen | Später: Umbau |
-| S17 | toter Code | Später: Umbau |
-| S18 | Datei-Liste doppelt gepflegt | Später: Umbau |
-| S19 | 1RM bei einer Wiederholung | Später: A5 |
-| S20 | „Bereitschaft“ bricht um | Später: D4 |
+| S17 | toter Code | erledigt (Paket 9) |
+| S18 | Datei-Liste doppelt gepflegt | erledigt (Paket 9: ein Test vergleicht beide Listen) |
+| S19 | 1RM bei einer Wiederholung | erledigt (Paket 9: im Hilfetext erklärt) |
+| S20 | „Bereitschaft“ bricht um | erledigt (Paket 9) |
 
 ## Was ich von dir noch brauche
 
-Die Antworten ändern keinen Code, nur Einträge in `js/data.js`. Du kannst sie jederzeit nachreichen.
+Die Antworten ändern keinen Code, nur Einträge in `js/data.js`. Du kannst sie jederzeit nachreichen. „Heute“ erinnert
+dich an den Marathon und das Trainingslager, wenn es Zeit wird.
 
-1. **Marathon:** Welches Datum, sobald es feststeht?
+1. **Marathon:** Welches Datum? Am besten passt Sa 27.03., danach kommt die Erholungswoche.
 2. **Trainingsreise im Februar:** Welche Sportarten, und gibt es dort ein Schwimmbad?
 3. ~~**Mai:** Was kannst du unterwegs trainieren?~~ Beantwortet: Laufen, Schwimmen, Gym, kein Rad.
 4. ~~**Winter bis 19.02.:** Soll-Stunden oder nur Richtwerte?~~ Beantwortet: Soll ab 12.01.2027.
 5. **Konstanzer Triathlon:** Voll auf Zeit oder als Trainingsrennen?
 6. **Bezeichnungen:** Die Zeiträume stehen öffentlich im Repo. Sollen sie neutral heißen („Flex-Block“) statt
    „Reise“?
+7. **Aufbau (01.03.–18.04.):** 17,5–25 h pro Woche liegen weit über deiner größten Woche bisher (13,9 h). Soll ich den
+   Aufbau begrenzen, z. B. auf 18 h? Die langen Einheiten sollen dabei bleiben, nur die kurzen werden kürzer. Dafür braucht es
+   eine kleine neue Regel: Nur die Stunden zu senken würde auch die lange Fahrt von 5:30 auf 3:45 h kürzen.
+8. **Rad-Ziel 5:15 h:** Dafür bräuchtest du nach dem Modell 342 W FTP, heute sind es 286 W. Neu festlegen nach dem Test am
+   27.01.?
+9. **Startzeit in Frankfurt:** Sobald sie in der Athleten-Info steht, zeigt der Rennplan echte Uhrzeiten.
 
 ## Bewusst nicht geplant
 
