@@ -7,7 +7,7 @@ Der Status der einzelnen Punkte ist nachgetragen, zuletzt am 25.12.2026 (Paket 9
 
 - **Keine Schlüssel, Passwörter oder Tokens im Code**, auch nicht in der Git-Historie (188 Commits, alle Zweige).
 - **Nichts Kritisches gefunden.**
-- **6 wichtige Punkte**, alle behoben (Status steht jeweils dabei).
+- **9 wichtige Punkte**, alle behoben (Status steht jeweils dabei). Drei davon (W7–W9) kamen erst am 25.12.2026 dazu.
 - **3 Dinge kannst nur du tun**, siehe [Was du selbst tun musst](#was-du-selbst-tun-musst).
 - Deine Trainings- und Gesundheitsdaten sind **öffentlich sichtbar**. Das ist kein Fehler, sondern folgt aus der
   Art, wie die Seite gebaut ist. Details und deine Möglichkeiten: [Was Fremde sehen können](#was-fremde-sehen-können).
