@@ -4,9 +4,9 @@
  *   fuelFor(session, cfg) → { perH: [von, bis], total: [von, bis], drink: [von, bis], short, text } oder null
  *     Kohlenhydrate in g pro Stunde nach Dauer (cfg.carbs), nur für Rad, Lauf und Termine ab cfg.fromMin Minuten.
  *     total = zusammen für die ganze Einheit, auf 10 g gerundet.
- *   loading({ season, date, kg, cfg }) → { days, g: [von, bis], event, text } oder null
+ *   loading({ season, date, kg, cfg }) → { days, g: [von, bis], kcal: [von, bis], event, text } oder null
  *     Carb-Loading in den letzten cfg.loading.days Tagen vor einem Termin, der länger als cfg.loading.fromH Stunden
- *     dauert (g pro kg Körpergewicht und Tag).
+ *     dauert (g pro kg Körpergewicht und Tag). kcal = nur aus diesen Kohlenhydraten (4 kcal pro g).
  * Die Zahlen sind Richtwerte aus js/data.js (fuel), Quellen stehen dort und in README „Verpflegung“.
  * Läuft im Browser (window.Fuel) und in Node (require("./js/fuel.js")).
  */
@@ -40,7 +40,7 @@
       const k = e && e.date ? day(e.date) - n : NaN;
       if (e && e.type !== "camp" && Number(e.durationH) > L.fromH && k >= 1 && k <= L.days) {
         const g = L.gPerKg.map((x) => r10(x * w)), when = k === 1 ? "Morgen" : `In ${k} Tagen`;
-        return { days: k, g, event: e, text: `${when}: ${e.name}. Heute ${g[0]}–${g[1]} g Kohlenhydrate (${L.gPerKg[0]}–${L.gPerKg[1]} g pro kg): viel Reis, Nudeln, Brot, Saft, wenig Fett und Ballaststoffe.` };
+        return { days: k, g, kcal: g.map((x) => Math.round((x * 4) / 100) * 100), event: e, text: `${when}: ${e.name}. Heute ${g[0]}–${g[1]} g Kohlenhydrate (${L.gPerKg[0]}–${L.gPerKg[1]} g pro kg): viel Reis, Nudeln, Brot, Saft, wenig Fett und Ballaststoffe.` };
       }
     }
     return null;

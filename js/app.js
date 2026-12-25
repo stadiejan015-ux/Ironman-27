@@ -237,6 +237,7 @@
   };
   const icon = (k, size = 16) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.other}</svg>`;
   const CHECK = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CROSS = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const CHEV_R = '<svg class="row-chev" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // Health-Kachel: oben Kategorie in Kategoriefarbe (rechts grau Zeit/Datum), darunter große Zahl mit kleiner grauer Einheit
   // href: die ganze Kachel ist ein Link (z. B. zur Detailansicht), mit Chevron rechts oben
@@ -568,10 +569,10 @@
         <div class="mini-title" style="margin-top:0">Wochen-Minimum (diese Woche)</div>
         ${minList(wk)}</div>`;
     } else if (cp) {
-      const left = Math.ceil((cp.end - now) / DAY / 7), next = PHASES[PHASES.indexOf(cp) + 1];
+      const next = PHASES[PHASES.indexOf(cp) + 1];
       $("#currentPhase").innerHTML = `<div class="card" style="box-shadow:none;background:var(--surface-2);border:0">
         <h3 style="margin-bottom:2px">${esc(cp.name)}</h3>
-        <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${fmtDate(cp.start)} – ${fmtDate(addDays(cp.end, -1))}, noch ${left} ${left === 1 ? "Woche" : "Wochen"}${cp.flex && next ? `, danach ${esc(next.name)}` : ""}<br>${hoursText(cp)}${cp.key === "reentry" ? ", Umfang langsam steigern" : ""}</div>
+        <div class="muted" style="font-size:15px;line-height:20px;margin-bottom:12px">${fmtDate(cp.start)} – ${fmtDate(addDays(cp.end, -1))}, ${window.Phases.leftText(cp, now)}${cp.flex && next ? `, danach ${esc(next.name)}` : ""}<br>${hoursText(cp)}${cp.key === "reentry" ? ", Umfang langsam steigern" : ""}</div>
         <ul style="margin:0;padding-left:18px">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
     } else {
       $("#currentPhase").innerHTML = `<p class="muted">Außerhalb des Plans.</p>`;
@@ -1445,6 +1446,36 @@
       + `${gym && s.sport === "strength" ? gymTargets(s.title) : ""}${note ? `<p class="due-note">${esc(note)}</p>` : ""}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}`;
   }
 
+  /* ---------- Hinweise des Tages (js/hints.js, Schwellen hints in js/data.js) ---------- */
+  const HT = window.Hints, HINT_KEY = "ironman.hints";
+  const hintsOff = () => { try { const v = JSON.parse(localStorage.getItem(HINT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  // Garmin nur, wenn der Tag von heute ist und der Plan nicht schon angepasst wurde (sonst steht der Grund bei „Bereitschaft“)
+  function dayHints(now, sessions, rd) {
+    if (!HT || !SEASON) return [];
+    const today = ymdLocal(now), legs = GYM_SESS.filter((x) => x.start.slice(0, 10) <= today && x.split && GYM.groupOf(x.split) === "Legs").pop(), off = hintsOff();
+    return HT.hints({
+      season: SEASON, date: today, sessions, acts: PLAN_ACTS, flex: FLEX, kg: D.athlete.weightKg, cfg: window.TRAINING.hints || {}, fuel: FUEL,
+      garmin: rd && rd.fresh && !FLEX.active && !planLevel(rd) ? gDays : [], lastLegs: legs ? legs.start.slice(0, 10) : null, streakWeeks: CLK.test ? null : D.athlete.streakWeeks,
+    }).filter((h) => !h.dismiss || !off.includes(h.dismiss));
+  }
+  // Vorschlag auf der Reise: Lauf höchstens so lang wie nach der Regel (season.longRun), nach einer Laufpause start Minuten
+  function runMax(now) {
+    if (!HT || !SEASON) return null;
+    const r = HT.runCap({ season: SEASON, acts: PLAN_ACTS, date: ymdLocal(now) });
+    return r.longest ? r.cap : (SEASON.longRun || {}).start || 30;
+  }
+  // Wichtige Hinweise stehen über „Heute dran“, die übrigen darunter (mit „Ausblenden“)
+  const hintCard = (list) => (list.length ? `<div class="card hint-card"><ul class="hint-list">${list.map((h) => `<li class="hint"><span class="dot ${h.level === "strong" ? "ok" : "na"}" aria-hidden="true"></span>
+      <div><b>${esc(h.title)}</b><p>${esc(h.text)}</p></div>${h.dismiss ? `<button type="button" class="hint-close" data-hint="${esc(h.dismiss)}" aria-label="Hinweis „${esc(h.title)}“ ausblenden">${CROSS}</button>` : ""}</li>`).join("")}</ul></div>` : "");
+  function setupHints(root) {
+    root.querySelectorAll("[data-hint]").forEach((b) => b.addEventListener("click", () => {
+      try { localStorage.setItem(HINT_KEY, JSON.stringify(hintsOff().concat(b.dataset.hint).slice(-30))); } catch (e) { /* ignore */ }
+      const card = b.closest(".hint-card");
+      b.closest(".hint").remove();
+      if (!card.querySelector(".hint")) card.remove();
+    }));
+  }
+
   /* ---------- Vorausschau: Morgen, Wochenplan Mo–So, alle Wochen bis zum Rennen (js/planview.js) ---------- */
   const PV = window.PlanView;
   const PV_UI = { icon: (c) => rowIcon(c), chev: CHEV_R, check: CHECK, tile: (o) => htile({ mini: true, ...o }) };
@@ -1459,7 +1490,7 @@
     const iso = ymdLocal(addDays(now, 1)), t = PV.daySummary(PL.dayPlan(SEASON, iso)), from = SEASON.weekFrom;
     const row = (label, title, sub, to) => `<li><a class="ios-row next-row" href="#heute-plan-${to}">${rowIcon("activity", "calendar")}
       <span class="row-main"><span class="row-cat c-activity">${label}</span><span class="row-title">${esc(title)}</span><span class="row-sub">${esc(sub)}</span></span>${CHEV_R}</a></li>`;
-    if (t) return row("Morgen", t.title, `${t.min ? `zusammen ${fmtMin(t.min)}, ` : ""}zum Wochenplan`, iso);
+    if (t) return row("Morgen", t.title, `${t.min ? `${t.n > 1 ? "zusammen " : ""}${fmtMin(t.min)}, ` : ""}zum Wochenplan`, iso);
     const first = iso < from ? PL.dayPlan(SEASON, from).phase : null;
     return first ? row("Vorschau", `Dein Plan ab ${dmS(parse(from))}`, `${first.name}, erste Woche ${hDec(weekTotal(PLAN_SPAN.first))} h`, from) : "";
   }
@@ -1555,11 +1586,22 @@
       <p class="muted">Das ist eine grobe Schätzung, gerechnet mit ${nf(en.kg, 1)}&nbsp;kg. Schwimmen rechnet die Seite selbst aus Zeit und Tempo, weil dabei kein Puls aufgezeichnet wird. Erledigte Einheiten zählen mit dem echten Wert, sobald sie da sind.${note ? ` ${note}` : ""} Regelmäßiges Wiegen morgens (mindestens ${EC.trend.minWeighings}× in ${span(EC.trend.days, true)}) macht die Schätzung genauer.</p>`;
   }
   // Zeile unter „Heute dran“; Antippen öffnet die Aufschlüsselung (Blatt über HELP.kcal)
-  function kcalLine(en, note) {
-    if (!en) return "";
-    HELP.kcal = { title: "Essen heute", html: () => kcalSheet(en, note) };
-    const txt = en.total != null ? `Essen heute: mindestens ca. <b>${nf(en.total)}&nbsp;kcal</b>` : "Essen heute: noch keine Schätzung";
+  const foodRow = (title, txt, html) => {
+    HELP.kcal = { title, html };
     return `<button type="button" class="kcal-line" data-info="kcal" aria-haspopup="dialog"><span>${txt}</span>${CHEV_R}</button>`;
+  };
+  function kcalLine(en, note) {
+    return en ? foodRow("Essen heute", en.total != null ? `Essen heute: mindestens ca. <b>${nf(en.total)}&nbsp;kcal</b>` : "Essen heute: noch keine Schätzung", () => kcalSheet(en, note)) : "";
+  }
+  // Carb-Loading und Wettkampf: dort zählen die Kohlenhydrate (js/fuel.js), nicht die Kalorien-Untergrenze
+  function foodLine(now, planned, note) {
+    const load = FU && FUEL ? FU.loading({ season: SEASON, date: ymdLocal(now), kg: D.athlete.weightKg, cfg: FUEL }) : null;
+    const race = planned.find((x) => x.sport === "event" && !x.status), f = race && fuelOf(race), g = (x) => `<b>${nf(x[0])}–${nf(x[1])}&nbsp;g</b>`;
+    if (load) return foodRow("Carb-Loading", `Essen heute: ${g(load.g)} Kohlenhydrate`, () => `<p>${esc(load.text)}</p>
+      <p>Das sind allein rund ${nf(load.kcal[0])}–${nf(load.kcal[1])}&nbsp;kcal, also mehr als sonst. So ist es gewollt: Muskeln und Leber füllen ihren Vorrat für morgen${load.days > 1 ? " und übermorgen" : ""}. Verteil es auf viele kleine Portionen und trink dazu.</p>
+      <p class="muted">Richtwert ${FUEL.loading.gPerKg.join("–")}&nbsp;g pro Kilogramm und Tag, gerechnet mit ${nf(D.athlete.weightKg, 1)}&nbsp;kg. Ein bis zwei Kilo mehr auf der Waage sind dabei normal, das ist Wasser.</p>`);
+    if (f) return foodRow("Verpflegung im Rennen", `Im Rennen: ${g(f.perH)} Kohlenhydrate pro Stunde`, () => `<p>${esc(f.text)}</p><p>Iss und trink nach der Uhr, nicht nach Hunger: ab den ersten 15&nbsp;Minuten auf dem Rad und dann alle 15–20&nbsp;Minuten eine kleine Portion. Nur, was du im Training getestet hast.</p>`);
+    return kcalLine(energyToday(now, planned), note);
   }
 
   const LEVELS = [
@@ -1652,10 +1694,11 @@
     // Garmin-Werte nicht von heute (z. B. morgens vor dem ersten Abgleich): als „gestern“ markiert, ohne Wirkung auf den Plan
     const isOld = !!rd && !rd.fresh;
     const lv = rd ? (isOld ? { cls: "neutral", label: rd.when || "alt" } : LEVELS[rd.level]) : null;
-    let main;
+    let main, hintList;
     if (FLEX.active && FX) {
       const eq = loadEquipment();
-      const sg = FX.suggestFlex({ now, acts: flexActs, equipment: eq, level: planLevel(rd), cfg: FCFG, zones: D.zones.hr, paceHint: paceHint() });
+      hintList = dayHints(now, [], rd);
+      const sg = FX.suggestFlex({ now, acts: flexActs, equipment: eq, level: planLevel(rd), cfg: FCFG, zones: D.zones.hr, paceHint: paceHint(), runMax: runMax(now) });
       const e = sg.endurance, ecat = e ? (e.type === "swim" ? "swim" : e.type === "bike" ? "bike" : "run") : "run";
       const g = sg.gym;
       // Kalorien: offenes Gym zählt mit der eigenen typischen Dauer, die freiwillige Ausdauer erst, wenn sie gemacht ist
@@ -1675,8 +1718,8 @@
         <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}${tomorrowRow(now)}</ul>${kcalLine(energyToday(now, gymOpen), "Die Ausdauer ist auf der Reise freiwillig und zählt erst, wenn du sie gemacht hast.")}</div>`;
     } else {
       const { day, sessions } = suggestion(now, rd), cp = currentPhase(now);
-      const left = cp ? Math.ceil((cp.end - now) / DAY / 7) : 0;
       const ev = day.event;
+      hintList = dayHints(now, sessions, rd);
       const rows = sessions.map((s, i) => {
         const isEvent = s.sport === "event";
         const label = s.type === "rest" ? (s.title === "Ruhetag" ? "Ruhetag" : "Erholung")
@@ -1690,14 +1733,14 @@
         const f = fuelOf(s);
         return { key: `session${i}`, cat, label,
           value: s.min != null ? `${esc(s.title)} · ${fmtMin(s.min)}` : esc(s.title),
-          line: [kind, s.when, s.changed ? "angepasst" : "", f ? f.short : ""].filter(Boolean).join(", "),
+          line: [kind, s.when, s.changed ? "angepasst" : "", f && !isEvent ? f.short : ""].filter(Boolean).join(", "),
           detail: sessionDetail(s, { note }) };
       });
       if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: "Kein Plan für heute", line: "frei",
         detail: "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
-      if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: `noch ${left} ${left === 1 ? "Woche" : "Wochen"}`,
+      if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: window.Phases.leftText(cp, now),
         detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
-      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}${tomorrowRow(now)}</ul>${kcalLine(energyToday(now, sessions))}</div>`;
+      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}${tomorrowRow(now)}</ul>${foodLine(now, sessions)}</div>`;
     }
     // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
     const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;
@@ -1711,7 +1754,8 @@
           <span class="row-main"><span class="row-title">Bereitschaft</span>${formSub ? `<span class="row-sub">${esc(formSub)}</span>` : ""}</span>
           <span class="row-val"><b>${rd.R}</b></span><span class="badge ${lv.cls}">${lv.label}</span>${CHEV_R}</a></li>${isOld ? garminRow() : ""}</ul></div>`
       : `<div class="card today-form"><p class="muted" style="margin:0">Noch keine Garmin-Daten. Sobald Garmin verbunden ist, passt sich der Vorschlag täglich an Schlaf, HRV, Body Battery &amp; Co. an.</p></div>`;
-    $("#today").innerHTML = `<div class="today-col">${main}${sinceCard}</div><div class="today-col"><a class="card week-card tile-link" id="weekCard" href="#heute-woche"></a>${formCard}</div>`;
+    const hintsOf = (strong) => hintCard(hintList.filter((h) => (h.level === "strong") === strong));
+    $("#today").innerHTML = `<div class="today-col">${hintsOf(true)}${main}${hintsOf(false)}${sinceCard}</div><div class="today-col"><a class="card week-card tile-link" id="weekCard" href="#heute-woche"></a>${formCard}</div>`;
     // Details auf-/zuklappen (ohne neu zu zeichnen)
     $("#today").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
       const key = b.dataset.open, open = todayOpen !== key;
@@ -1722,6 +1766,7 @@
     }));
     const eqBtn = $("#equipBtn");
     if (eqBtn) eqBtn.addEventListener("click", (e) => { renderEquipList(); openSheet("equipSheet", e.currentTarget); });
+    setupHints($("#today"));
     renderSince(now);
     renderWeekCompact(now);
     if (wks.open) renderWeek(now);

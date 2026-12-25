@@ -88,6 +88,15 @@ test("Vorschlag: nach Leg Day kein harter Lauf, Schwimmen bevorzugt wenn es fehl
   assert.match(r.endurance.detail, /Laufband darf die Pace deutlich langsamer sein/);
 });
 
+test("Vorschlag Lauf: nie länger als runMax (nach einer Laufpause), Schwimmen bleibt gleich", () => {
+  const o = { now: d("2026-11-05T08:00"), acts: [], level: 0, cfg, zones };
+  assert.equal(F.suggestFlex({ ...o, equipment: ["runOutside"] }).endurance.minutes, 45, "ohne Grenze wie bisher");
+  const r = F.suggestFlex({ ...o, equipment: ["runOutside"], runMax: 30 }).endurance;
+  assert.equal(r.minutes, 30); assert.match(r.detail, /^30 min in Zone 2/);
+  assert.equal(F.suggestFlex({ ...o, equipment: ["treadmill"], runMax: 60 }).endurance.minutes, 45);
+  assert.equal(F.suggestFlex({ ...o, equipment: ["pool"], runMax: 30 }).endurance.minutes, 40);
+});
+
 test("Vorschlag: Ausdauer von heute wird als erledigt erkannt", () => {
   const now = d("2026-11-04T20:00");
   const acts = [act("2026-11-03T18:55", "run", "Laufband", 25), act("2026-11-04T08:52", "run", "Laufband", 31), act("2026-11-04T16:53", "strength", "Pull")];

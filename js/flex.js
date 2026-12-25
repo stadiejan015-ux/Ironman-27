@@ -8,7 +8,8 @@
  *   nextSplit(sessions, cfg)                → nächster Split der Rotation
  *   hasMinimum(cfg)                         → gibt es ein Wochen-Minimum? (minimum: null = nein; Schlüssel fehlt = Standard)
  *   weekMinimum(acts, weekStart, cfg)       → Stand des Wochen-Minimums, null ohne Minimum
- *   suggestFlex({ now, acts, equipment, level, cfg, zones, paceHint }) → Tagesvorschlag
+ *   suggestFlex({ now, acts, equipment, level, cfg, zones, paceHint, runMax }) → Tagesvorschlag
+ *     runMax = Läufe höchstens so lang (Minuten, js/hints.js runCap), ohne Angabe 45 min
  *   sinceLast({ now, acts, cfg, splitCfg, flexActive, equipment }) → „Zuletzt gemacht“-Kacheln
  *   lastWhere(acts, pred, now)              → letzte passende Einheit + Tage seitdem (gemeinsam genutzt)
  *   mergeActs(acts, gymSessions)            → Strava ohne Kraft + zusammengeführte Gym-Einheiten
@@ -183,7 +184,7 @@
     pool: "Pool/Meer", treadmill: "Laufband", runOutside: "Draußen laufen", bike: "Rad/Zwift", gym: "Gym", heat: "Hitze (> 25 °C)",
   };
 
-  function suggestFlex({ now, acts, equipment, level = 0, cfg, zones, paceHint }) {
+  function suggestFlex({ now, acts, equipment, level = 0, cfg, zones, paceHint, runMax = null }) {
     const eq = new Set(equipment && equipment.length ? equipment : (cfg.defaultEquipment || ["gym", "treadmill", "runOutside"]));
     const sessions = gymSessions(acts, cfg);
     const next = nextSplit(sessions, cfg);
@@ -233,10 +234,11 @@
       const rank = (o) => (o === "swim" ? (needSwim ? 0 : afterLegs ? 1 : 2) : o === "bike" ? (afterLegs ? 2 : 3) : afterLegs ? 6 : o === "runOutside" ? 4 : 5);
       const pick = opts.sort((a, b) => rank(a) - rank(b))[0];
       if (pick) {
-        const minutes = level >= 1 ? 30 : pick === "swim" ? 40 : 45;
+        const isRun = pick === "runOutside" || pick === "treadmill";
+        const minutes = Math.min(level >= 1 ? 30 : pick === "swim" ? 40 : 45, isRun && runMax ? runMax : Infinity);
         const slower = eq.has("heat") || pick === "treadmill";
-        const pace = paceHint && (pick === "runOutside" || pick === "treadmill") ? ` Grobe Pace: ${paceHint}.` : "";
-        const runNote = afterLegs && (pick === "runOutside" || pick === "treadmill") ? " Nach dem Leg Day nur ganz locker, kein hartes Laufen." : "";
+        const pace = paceHint && isRun ? ` Grobe Pace: ${paceHint}.` : "";
+        const runNote = afterLegs && isRun ? " Nach dem Leg Day nur ganz locker, kein hartes Laufen." : "";
         const titles = { swim: "Lockeres Schwimmen", bike: "Lockeres Radfahren", runOutside: "Lockerer Lauf", treadmill: "Lockerer Lauf (Laufband)" };
         endurance = {
           type: pick, title: titles[pick], minutes, forMinimum: (pick === "swim" && needSwim) || needEndu,

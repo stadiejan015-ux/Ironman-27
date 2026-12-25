@@ -214,4 +214,16 @@ test("Kaputte Liste: Warnung statt stillem Fehler", () => {
   assert.deepEqual(table(P.buildPhases({ race: RACE, planStart: START, season: { phases: [] } })), table(P.buildPhases({ race: RACE, planStart: START })));
 });
 
+test("leftText: Rest der Phase in Kalendertagen, die letzte Woche in Tagen", () => {
+  const ph = { end: new Date(2027, 5, 28) };      // letzter Tag So 27.06.
+  assert.equal(P.leftText(ph, new Date(2027, 5, 14, 9)), "noch 2 Wochen");      // 14 Tage mit heute
+  assert.equal(P.leftText(ph, new Date(2027, 5, 20, 9)), "noch 2 Wochen");      // 8 Tage: angebrochene Woche zählt
+  assert.equal(P.leftText(ph, new Date(2027, 5, 21, 0, 5)), "noch 7 Tage");
+  assert.equal(P.leftText(ph, new Date(2027, 5, 25, 23, 50)), "noch 3 Tage");
+  assert.equal(P.leftText(ph, new Date(2027, 5, 26, 9)), "noch 2 Tage");
+  assert.equal(P.leftText(ph, new Date(2027, 5, 27, 9)), "letzter Tag");
+  // über die Sommerzeit-Umstellung hinweg
+  assert.equal(P.leftText({ end: new Date(2027, 3, 1) }, new Date(2027, 2, 26, 9)), "noch 6 Tage");
+});
+
 console.log(`\n${n} Tests bestanden.`);

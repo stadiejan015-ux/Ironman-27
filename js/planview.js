@@ -1,7 +1,7 @@
 /*
  * Wochenplan Mo–So und „Alle Wochen bis zum Rennen“ als HTML – reine Funktionen (kein DOM, kein Date.now()).
  * ----------------------------------------------------------------------------------------------------------
- *   daySummary(day) → { title, min } eines Tages aus Plan.dayPlan („Lauf locker + Leg Day“), null ohne Plan
+ *   daySummary(day) → { title, min, n } eines Tages aus Plan.dayPlan („Lauf locker + Leg Day“), null ohne Plan
  *   sessionLine(s, ui) → Unterzeile einer Einheit: erledigt (auch „am Mi“), ersetzt, nicht gemacht, sonst intensiv/locker
  *   weekHtml(w, ui, { today, prev, next, actual }) → Wochenplan aus Plan.weekPlan: Kopf mit ← → (data-wp-go = Montag),
  *     Phase, Soll je Sportart, je Tag eine Karte. actual = gemachte Stunden (laufende und vergangene Wochen).
@@ -35,7 +35,7 @@
     const list = (day && day.sessions) || [];
     if (!list.length) return null;
     const min = list.reduce((a, s) => a + (s.min || 0), 0);
-    return { title: list.map((s) => (s.sport === "event" ? short({ name: s.title }) : s.title)).join(" + "), min: min || null };
+    return { title: list.map((s) => (s.sport === "event" ? short({ name: s.title }) : s.title)).join(" + "), min: min || null, n: list.length };
   }
 
   function sessionLine(s, ui) {

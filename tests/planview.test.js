@@ -22,7 +22,7 @@ test("Tag in einer Zeile: Titel und Gesamtdauer (für „Morgen“)", () => {
   const d = PV.daySummary(PL.dayPlan(SEASON, "2027-01-19"));
   assert.deepEqual([d.title, d.min], ["Schwimmen locker + Rad Zone 2", PL.dayPlan(SEASON, "2027-01-19").sessions.reduce((a, s) => a + s.min, 0)]);
   assert.equal(PV.daySummary(PL.dayPlan(SEASON, "2027-06-27")).title, "Ironman Frankfurt");
-  assert.deepEqual(PV.daySummary(PL.dayPlan(SEASON, "2027-04-25")), { title: "Erholung", min: null });
+  assert.deepEqual(PV.daySummary(PL.dayPlan(SEASON, "2027-04-25")), { title: "Erholung", min: null, n: 1 });
   assert.equal(PV.daySummary(PL.dayPlan(SEASON, "2026-12-26")), null, "Reise: kein Plan");
   assert.equal(PV.daySummary(PL.dayPlan(SEASON, "2027-07-01")), null, "nach der Saison");
 });

@@ -54,6 +54,8 @@ test("Carb-Loading: die 2 Tage vor dem Ironman, 10–12 g pro kg, bei 75 kg 750�
   assert.equal(at("2027-04-23"), null, "vor dem Sprint (1,25 h) nicht nötig");
   assert.equal(at("2027-04-22"), null);
   assert.deepEqual(at("2027-06-25", 72.4).g, [720, 870], "auf 10 g gerundet");
+  // Kalorien nur aus Kohlenhydraten: 4 kcal pro g, auf 100 gerundet (750 g → 3.000, 900 g → 3.600)
+  assert.deepEqual(at("2027-06-25").kcal, [3000, 3600]);
   assert.equal(at("2027-06-25", null), null, "ohne Gewicht keine Zahl");
 });
 
