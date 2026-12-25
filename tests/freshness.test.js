@@ -158,4 +158,44 @@ test("Garmin von gestern ändert den Plan nicht: nur ein Tag von heute mit Schla
   });
 });
 
+// ---------- Paket 9: Uhr synchronisiert, aber ohne Schlaf ----------
+test("watchDays: neuester Tag mit Messwerten der Uhr und neuester Tag mit Schlaf (echte Tage 19.–25.12.2026)", () => {
+  const days = [
+    { date: "2026-12-19", rhr: 49, stressAvg: 49, bbNow: 8, steps: 11459, sleepScore: 41, sleepH: 4.25 },
+    { date: "2026-12-22", activeKcal: 470, totalKcal: 470 },                       // nur Kalorien: keine Uhr
+    { date: "2026-12-23", trainingStatus: "NO_STATUS_2", acuteLoad: 73 },          // vom Garmin-Server gerechnet
+    { date: "2026-12-25", rhr: 50, stressAvg: 16, bbNow: 56 },
+  ];
+  assert.deepEqual(F.watchDays(days), { lastDay: "2026-12-25", lastSleep: "2026-12-19" });
+  assert.deepEqual(F.watchDays(days.slice(0, 3)), { lastDay: "2026-12-19", lastSleep: "2026-12-19" });
+  assert.deepEqual(F.watchDays([]), { lastDay: null, lastSleep: null });
+  assert.deepEqual(F.watchDays(null), { lastDay: null, lastSleep: null });
+});
+
+test("Uhr hat synchronisiert, nur Schlaf fehlt: kein „nicht synchronisiert“, sondern „Letzte Schlafdaten“", () => {
+  withTZ("Asia/Makassar", () => {
+    const now = at("2026-12-25T16:00:00+08:00");
+    const g = (x) => F.freshness({ now, garmin: { updated: iso(new Date(now - H)), ...x } });
+    const f = g({ lastDay: "2026-12-25", lastSleep: "2026-12-19" });
+    assert.equal(f.watch.show, false);
+    assert.deepEqual(f.messages.map((m) => [m.source, m.level]), [["sleep", "info"]]);
+    assert.match(f.messages[0].text, /^Letzte Schlafdaten vom 19\.12\./);
+    assert.doesNotMatch(f.messages[0].text, /synchronisiert/);
+    // Schlaf von heute oder gestern: nichts
+    assert.deepEqual(g({ lastDay: "2026-12-25", lastSleep: "2026-12-24" }).messages, []);
+    // Uhr wirklich nicht synchronisiert: nur diese eine Meldung
+    assert.deepEqual(g({ lastDay: "2026-12-19", lastSleep: "2026-12-19" }).messages.map((m) => m.source), ["watch"]);
+    // noch nie Schlafdaten: keine Meldung
+    assert.deepEqual(g({ lastDay: "2026-12-25", lastSleep: null }).messages, []);
+  });
+});
+
+test("Ausgeblendete Info bleibt weg, bis sich etwas ändert – ein neuer Sync allein holt sie nicht zurück", () => {
+  const f = (h, x) => F.freshness({ now: NOW, strava: { snapshotAt: ago(h) }, garmin: { updated: ago(h), lastDay: "2026-11-05", lastSleep: "2026-11-01", ...x } });
+  assert.equal(f(1).stamp, f(5).stamp, "gleicher Stand, neuer Sync");
+  assert.equal(f(1).stamp, f(1, { lastDay: "2026-11-04" }).stamp, "Schlaf-Hinweis hängt nur am Schlaf");
+  assert.notEqual(f(1).stamp, f(1, { lastSleep: "2026-11-02" }).stamp, "neuer Schlaf");
+  assert.notEqual(f(1).stamp, f(21).stamp, "echte Warnung kommt trotzdem");
+});
+
 console.log(`\n${n} Tests bestanden.`);

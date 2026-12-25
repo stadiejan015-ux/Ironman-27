@@ -1312,12 +1312,10 @@
     const el = $("#freshBanner"), FR = window.Freshness;
     if (!FR) return;
     const GD = window.GARMIN;   // Datenstand: immer die echten Daten und die echte Zeit, auch in der Testansicht
-    // neuester Garmin-Tag mit Schlafwert – zeigt, wann die Uhr zuletzt synchronisiert hat
-    const lastSleep = GD && (GD.days || []).filter((d) => d.sleepH != null || d.sleepScore != null).map((d) => d.date).sort().pop();
     const f = FR.freshness({
       now: realNow(),
       strava: { snapshotAt: S.snapshotAt, snapshotDate: S.snapshotDate },
-      garmin: GD ? { updated: GD.updated, lastDay: lastSleep || null } : null,
+      garmin: GD ? { updated: GD.updated, ...FR.watchDays(GD.days) } : null,   // letzter Tag mit Messwerten der Uhr, letzter mit Schlaf
       cfg: window.TRAINING.freshness || {},
     });
     FRESH = f;

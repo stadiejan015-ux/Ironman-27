@@ -195,7 +195,7 @@ window.TRAINING = {
     stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft zweimal am Tag
     garminWarnH: 10, garminBadH: 24,   // Garmin: GitHub startet nur 1–4 der stündlichen Läufe, dazu einer nach jedem Strava-Update
     fallbackWarnDays: 2,               // alte Strava-Daten ohne Uhrzeit: erst ab 2 Tagen warnen
-    watchDays: 2,                      // letzter Garmin-Tageswert älter als gestern → „Uhr nicht synchronisiert“
+    watchDays: 2,                      // letzter Garmin-Tageswert älter als gestern → „Uhr nicht synchronisiert“; Schlaf → „Letzte Schlafdaten“
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
   },
 
