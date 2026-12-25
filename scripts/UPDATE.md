@@ -1,6 +1,6 @@
 # Tägliches Strava-Update
 
-Diese Schritte führt die geplante Claude-Aufgabe zweimal täglich (mittags und abends) aus. Man kann
+Diese Schritte führt die geplante Claude-Aufgabe zweimal täglich aus. Man kann
 sie auch jederzeit von Hand in einer Claude-Session anstoßen.
 
 1. Zeitraum festlegen: **Start = heute − 14 Tage** (heute = Datum in Europe/Berlin, dasselbe wie `--date`).
@@ -52,7 +52,11 @@ sie auch jederzeit von Hand in einer Claude-Session anstoßen.
      entfernt Zone-2-Einträge, zu denen es in `js/strava-data.js` keine Einheit mehr gibt (Startzeit +
      Sportart), und nennt sie als `entfernt (…)`. Diese Zeilen gehören ebenfalls in den Bericht.
      `--force` heißt hier etwas anderes (Streams neu berechnen) und gehört nicht ins reguläre Update.
-6. Rennprognose speichern: `node scripts/save_prediction.js`
+   - Meldet es `WARNUNG: Puls-Zonen in js/data.js geändert …`, nichts selbst neu berechnen, sondern die Zeile
+     wörtlich in den Bericht. Der Besitzer entscheidet.
+6. Rennprognose speichern: `node scripts/save_prediction.js`. Meldet es `WARNUNG: Prognose-Verlauf … ist unlesbar …`,
+   hat es nichts geändert: Strava-Daten und Zone 2 trotzdem committen, den Verlauf nicht von Hand anfassen, die Zeile
+   wörtlich in den Bericht.
 7. Nur `js/strava-data.js`, `data/z2-metrics.json` und `data/prediction-history.json` committen
    (`Strava-Update <Datum>`) und auf `main` pushen – **auch wenn es keine neuen Einheiten gibt**,
    damit `snapshotAt` zeigt, dass der Sync gelaufen ist. GitHub Pages veröffentlicht
