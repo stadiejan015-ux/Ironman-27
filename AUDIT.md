@@ -81,6 +81,15 @@ Keine Funde.
   WARNUNG. Fehlt den Einheiten die Dauer oder Distanz, schreibt es nichts. Geprüft mit echten Antworten vom 25.12.:
   Bestzeiten, Zonen, Gewicht und die Zone-2-Auswertung kommen richtig an.
 
+### W8 · Mit einem Marathon-Datum wäre die Woche davor schwerer geworden (gefunden am 25.12.2026)
+
+- **Was:** Die Seite verspricht „dann werden die Tage davor und danach leichter geplant“. Tatsächlich ging die Zeit der
+  wegfallenden Kraft in die Ausdauer: am Dienstag vor dem Marathon 160 statt 120 min Rad, am Mittwoch harte Intervalle, und
+  vier Tage danach wieder.
+- **Warum ein Problem:** Du wärst müde in 4 Stunden Laufen gestartet und danach zu früh hart gelaufen.
+- **Status: behoben** (Paket 9). 5 Tage davor und 7 Tage danach sind kürzer und ohne harte Einheiten (`calm` am Termin). Der
+  Test spielt jeden Samstag und Sonntag vom 13.03. bis 11.04. durch.
+
 ## Später
 
 Diese Punkte waren bei der Prüfung dokumentiert, aber nicht geändert. Nichts davon verfälschte eine Zahl. Was seitdem

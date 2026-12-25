@@ -1,16 +1,12 @@
 /* Tests für js/planview.js (Wochenplan und „Alle Wochen“ als HTML) – ausführen mit: node tests/planview.test.js */
 "use strict";
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const PV = require("../js/planview.js");
 const PL = require("../js/plan.js");
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("✓", name); };
-const w = {};
-new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "data.js"), "utf8"))(w);
-const T = w.TRAINING;
+const T = require("./stand.js").stand();
 const SEASON = PL.withGoals(T.season, T.goals);
 const st = (start, sport, min) => ({ start, sport, sec: min * 60, src: "strava" });
 // Bausteine der Seite, für den Test so einfach wie möglich
@@ -25,6 +21,12 @@ test("Tag in einer Zeile: Titel und Gesamtdauer (für „Morgen“)", () => {
   assert.deepEqual(PV.daySummary(PL.dayPlan(SEASON, "2027-04-25")), { title: "Erholung", min: null, n: 1 });
   assert.equal(PV.daySummary(PL.dayPlan(SEASON, "2026-12-26")), null, "Reise: kein Plan");
   assert.equal(PV.daySummary(PL.dayPlan(SEASON, "2027-07-01")), null, "nach der Saison");
+});
+
+test("Erholung und Ruhetag: „kein Training“ statt dreimal dasselbe Wort", () => {
+  assert.equal(PV.kindWord({ title: "Erholung", type: "rest" }), "kein Training");
+  assert.equal(PV.sessionLine({ title: "Ruhetag", type: "rest", changed: "Erholung hat Vorrang" }, ui), "kein Training, angepasst");
+  assert.match(text(PV.weekHtml(week("2027-04-25"), ui, { today: "2027-04-20" })), /Sonntag 25\.04\.[^A-Z]*\[other\] Erholung kein Training/);
 });
 
 test("Wochenplan: Kopf mit Phase, Soll und bisher; 7 Tage; heute markiert; Status in Worten", () => {

@@ -183,7 +183,8 @@ test("Termine in season.events (nur Daten)", () => {
   const ev = SEASON.events;
   assert.ok(Array.isArray(ev) && ev.length === 4);
   assert.deepEqual(ev.map((e) => e.type), ["camp", "training", "race", "main"]);
-  assert.deepEqual(ev.map((e) => e.date), ["2027-02-20", null, "2027-04-24", "2027-06-27"]);
+  assert.deepEqual([ev[0], ev[2], ev[3]].map((e) => e.date), ["2027-02-20", "2027-04-24", "2027-06-27"]);
+  assert.ok(ev[1].date === null || /^2027-0[34]-\d\d$/.test(ev[1].date), "Marathon: noch offen oder ein Tag im März oder April");
   assert.ok(!JSON.stringify(ev).includes("Halbmarathon"), "Halbmarathon ist gestrichen");
   assert.equal(ev[0].to, "2027-02-27");
 });

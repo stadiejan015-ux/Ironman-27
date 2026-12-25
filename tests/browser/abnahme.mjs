@@ -10,7 +10,8 @@
  *   ABNAHME_NUR=2027-01-12,2027-06-27 node tests/browser/abnahme.mjs  → nur diese Stichtage (plus die Prüfungen am Ende);
  *     mit aufgeteilten Tagen in mehreren Aufrufen nebeneinander geht es schneller
  * Die Erwartungen stehen auch in README.md („Abnahme vor dem 12.01.“). Weicht etwas ab: Ursache suchen, nicht die
- * Erwartung anpassen.
+ * Erwartung anpassen. Angaben, die erst später dazukommen (Testwerte, Marathon-Datum, Startzeit, Zielzeiten), bleiben hier
+ * außen vor (tests/stand.js), sonst würde jede davon die erwarteten Zahlen verschieben.
  */
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -20,7 +21,9 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
+const { apply, stand, training } = require("../stand.js");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+if (JSON.stringify(stand()) !== JSON.stringify(training())) console.log("Hinweis: js/data.js hat neuere Angaben (Testwerte, Termine, Startzeit oder Zielzeiten). Die Abnahme rechnet ohne sie.");
 const SHOTS = process.argv[2] ? path.resolve(process.argv[2]) : null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -66,7 +69,8 @@ const server = http.createServer((req, res) => {
   const file = path.join(ROOT, p);
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
-  fs.createReadStream(file).pipe(res);
+  if (p === "/js/data.js") res.end(`${fs.readFileSync(file, "utf8")}\n(${apply})(window.TRAINING);\n`);
+  else fs.createReadStream(file).pipe(res);
 });
 server.on("connection", (s) => { sockets.add(s); s.on("close", () => sockets.delete(s)); });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));

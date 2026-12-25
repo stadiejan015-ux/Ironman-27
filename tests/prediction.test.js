@@ -135,8 +135,8 @@ const path = require("path");
 const P = require("../js/prediction.js");
 const PL = require("../js/plan.js");
 const W = {};
-for (const f of ["data.js", "strava-data.js"]) new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))(W);
-const TR = W.TRAINING, SEASON = TR.season;
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "strava-data.js"), "utf8"))(W);
+const TR = require("./stand.js").stand(), SEASON = TR.season;
 const FTP_TESTS = TR.prediction.bike.ftpTests || [];
 const EXAMPLE = FTP_TESTS.concat({ date: "2027-01-27", ftp: 268, note: "Beispiel nur im Test" });   // nicht in data.js
 const ftpAt = (tests, date) => P.currentFtp({ tests, strava: 286, fallback: 250, date });

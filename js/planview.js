@@ -28,7 +28,7 @@
   const h1 = (x) => String(Math.round((Number(x) || 0) * 10) / 10).replace(".", ",");
   const short = (e) => e.short || String(e.name).split(",")[0].trim();
   const catOf = (s) => (s.sport === "event" ? "activity" : ["swim", "bike", "run", "strength"].includes(s.sport) ? s.sport : "other");
-  const kindWord = (s) => (s.sport === "event" ? "Termin" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : s.type === "strength" ? "im Gym" : "locker");
+  const kindWord = (s) => (s.sport === "event" ? "Termin" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "kein Training" : s.type === "strength" ? "im Gym" : "locker");
   const titleOf = (s) => `${esc(s.title)}${s.min != null ? ` · ${dur(s.min)}` : ""}`;
 
   function daySummary(day) {
@@ -101,5 +101,5 @@
       <div class="card list-card"><ul class="ios-list">${g.list.map(row).join("")}</ul></div></section>`).join("");
   }
 
-  return { daySummary, sessionLine, weekHtml, weeksHtml, relWeek };
+  return { daySummary, kindWord, sessionLine, weekHtml, weeksHtml, relWeek };
 });

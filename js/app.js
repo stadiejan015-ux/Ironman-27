@@ -1830,10 +1830,10 @@
       hintList = dayHints(now, sessions, rd);
       const rows = sessions.map((s, i) => {
         const isEvent = s.sport === "event";
-        const label = s.type === "rest" ? (s.title === "Ruhetag" ? "Ruhetag" : "Erholung")
+        const label = s.type === "rest" ? "Pause"
           : isEvent ? (ev && ev.type === "main" ? "Rennen" : ev && ev.type === "training" ? "Termin" : "Wettkampf")
           : CATS[s.sport] ? CATS[s.sport].label : "Training";
-        const kind = isEvent ? "heute" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : s.type === "strength" ? "im Gym" : "locker";
+        const kind = isEvent ? "heute" : PV.kindWord(s);
         const note = i === 0 && day.note && day.kind === "plan" ? day.note : "";
         const cat = isEvent ? "activity" : CATS[s.sport] ? s.sport : "other";
         // schon erledigt (heute oder an einem getauschten Tag) oder durch Wintersport ersetzt: Haken statt Vorschlag

@@ -1,16 +1,12 @@
 /* Tests für js/fuel.js (Verpflegung) – ausführen mit: node tests/fuel.test.js */
 "use strict";
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const FU = require("../js/fuel.js");
 const PL = require("../js/plan.js");
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("✓", name); };
-const w = {};
-new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "data.js"), "utf8"))(w);
-const T = w.TRAINING, CFG = T.fuel;
+const T = require("./stand.js").stand(), CFG = T.fuel;
 const SEASON = PL.withGoals(T.season, T.goals);
 
 test("Verpflegung erst ab der Dauer in data.js, nur bei Rad, Lauf und Terminen", () => {

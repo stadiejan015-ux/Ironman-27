@@ -130,12 +130,12 @@ window.TRAINING = {
     // noLegsDays: in so vielen Tagen davor kein Leg Day; noGymDays: in so vielen Tagen davor gar keine Kraft. Die freie
     // Zeit bekommt die Ausdauer, das Wochenziel bleibt.
     // prep: Vorbereitung als Hinweis in „Heute“, [ab so vielen Tagen davor, Text], absteigend. Ohne Datum: von askFrom bis
-    // askUntil fragt „Heute“ nach dem Tag.
+    // askUntil fragt „Heute“ nach dem Tag. sport "run" bei einem Termin im Training: „Heute“ warnt vor einem zu großen Sprung.
     events: [
       { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp",
         prep: [[21, "Sag Claude Code, welche Sportarten es dort gibt und ob ein Schwimmbad da ist. Dann passt der Plan fürs Lager."],
           [2, "Einpacken: Lauf-, Rad- und Schwimmsachen, Pulsgurt, Ladegerät der Uhr, Verpflegung für die langen Fahrten."]] },
-      { date: null, when: "Mitte/Ende März", askFrom: "2027-02-15", askUntil: "2027-03-31", name: "Marathon in Zone 2, privat", type: "training", durationH: 4, noLegsDays: 4, noGymDays: 2,
+      { date: null, when: "Mitte/Ende März", askFrom: "2027-02-15", askUntil: "2027-03-31", name: "Marathon in Zone 2, privat", type: "training", sport: "run", durationH: 4, calm: { before: 5, after: 7, factor: 0.6 }, noLegsDays: 4, noGymDays: 2,
         prep: [[7, "Strecke und Verpflegung festlegen. Kein Rennen: von Anfang an in Zone 2 bleiben."], [1, "Schuhe, Gels und Getränke bereitlegen, nichts Neues ausprobieren."]] },
       { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25, noLegsDays: 4, noGymDays: 2,
         prep: [[7, "Rad prüfen und beide Wechsel einmal durchspielen: Helm, Startnummernband, Schuhe. Startzeit beim Veranstalter nachsehen."],
@@ -220,6 +220,7 @@ window.TRAINING = {
     legDays: 2,                    // harte Lauf- oder Radeinheit frühestens so viele Tage nach Leg Day (Mo → Mi wie im Plan)
     behindH: 2.5, behindShare: 0.35, behindFromDay: 3,   // Woche im Rückstand: ab Donnerstag (0 = Mo), so viele Stunden und Anteil
     jumpPct: 40, jumpMinH: 6, jumpUntilDay: 2,           // Großer Sprung: geplante Ausdauer so viel % über der stärksten der letzten 4 Wochen, ab 6 h, Mo bis Mi
+    eventRunDays: 14,                                    // Lauf-Termin im Training (sport: "run" am Termin, z. B. Marathon): so viele Tage davor vor einem zu großen Sprung warnen
     restartDays: 14, restartWithin: 45,                  // Reise: letzter Lauf länger her als 14 Tage, Plan beginnt in höchstens 45 Tagen
     streakMin: 8, streakFromDay: 4,                      // Strava-Serie ab so vielen Wochen, Hinweis ab Freitag
   },

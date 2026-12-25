@@ -10,7 +10,8 @@
  *   runCap({ season, acts, date }) → { cap, longest, days } – so lang darf ein Lauf heute höchstens sein (Minuten): dieselbe
  *     Regel wie im Plan (Plan.runLimit, season.longRun), aber mit den echten Läufen. days = Tage seit dem letzten Lauf
  * Regeln: loading (Carb-Loading), recovery (HRV, Ruhepuls, Schlaf), run-jump (Lauf-Sprung), legs (Leg Day zu nah),
- *   test (morgen Test), event (prep am Termin), open-event (Termin ohne Datum), behind (Woche im Rückstand),
+ *   test (morgen Test), event (prep am Termin), event-run (langer Lauf-Termin im Training, z. B. Marathon in Zone 2, weit
+ *   über den echten Läufen), open-event (Termin ohne Datum), behind (Woche im Rückstand),
  *   jump (geplante Woche weit über den echten letzten 4 Wochen, Mo bis Mi),
  *   restart (Lauf-Einstieg auf der Reise), streak (Strava-Serie). Schwellen: hints in js/data.js.
  * Läuft im Browser (window.Hints) und in Node (require("./js/hints.js")).
@@ -23,7 +24,7 @@
 
   const DEFAULTS = { max: 3, runTolMin: 5, hrvDropPct: 10, rhrRise: 5, baseDays: 28, baseMinDays: 10, sleepMinH: 6,
     legDays: 2, behindH: 2.5, behindShare: 0.35, behindFromDay: 3,
-    jumpPct: 40, jumpMinH: 6, jumpUntilDay: 2, restartDays: 14, restartWithin: 45, streakMin: 8, streakFromDay: 4 };
+    jumpPct: 40, jumpMinH: 6, jumpUntilDay: 2, eventRunDays: 14, restartDays: 14, restartWithin: 45, streakMin: 8, streakFromDay: 4 };
   const dn = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
   const ymd = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
   const weekday = (n) => (((n + 3) % 7) + 7) % 7;      // 0 = Montag
@@ -82,6 +83,13 @@
       text: `Geplant sind ${h1(soll)} h Ausdauer, ${best >= 0.5 ? `deine stärkste der letzten 4 Wochen hatte ${h1(best)} h` : "in den letzten 4 Wochen war es fast keine"}. Kürze zuerst die lockeren Einheiten unter der Woche. Am meisten zählen der lange Lauf und die lange Fahrt.` };
   }
 
+  // Termin ohne Datum: Vorschlag ist der letzte Samstag vor einer Erholungswoche, frühestens in einer Woche, nicht im Lager
+  function bestDay(season, e, n) {
+    const camp = (d) => season.events.some((x) => x && x.type === "camp" && d >= dn(x.date) && d <= dn(x.to || x.date));
+    return ((season.deload && season.deload.weeks) || []).map((w) => dn(w) - 2)
+      .filter((d) => d >= n + 7 && !(d > dn(e.askUntil)) && !camp(d)).sort((a, b) => b - a)[0];
+  }
+
   function hints({ season = null, date, sessions = [], acts = [], garmin = [], lastLegs = null, flex = null, streakWeeks = null, kg = null, cfg = {}, fuel = null } = {}) {
     const c = { ...DEFAULTS, ...cfg }, n = dn(date);
     if (isNaN(n)) return [];
@@ -111,8 +119,15 @@
     const next = events.filter((e) => e.date && dn(e.date) > n && Array.isArray(e.prep)).map((e) => ({ e, k: dn(e.date) - n }))
       .map((x) => ({ ...x, hit: x.e.prep.filter(([d]) => x.k <= d).sort((a, b) => a[0] - b[0])[0] })).filter((x) => x.hit).sort((a, b) => a.k - b.k)[0];
     if (next) out.push({ key: "event", level: next.k <= 1 ? "strong" : "info", title: `Noch ${tage(next.k)} bis ${short(next.e)}`, text: next.hit[1], dismiss: next.k <= 1 ? undefined : `event-${next.e.date}-${next.hit[0]}` });
+    const far = events.find((e) => e.type === "training" && e.sport === "run" && dn(e.date) > n && dn(e.date) - n <= c.eventRunDays);
+    if (far) {
+      const r = runCap({ season, acts, date: iso }), min = Number(far.durationH) * 60;
+      if (min > r.cap + c.runTolMin) out.push({ key: "event-run", level: "info", dismiss: `event-run-${far.date}`, title: `${short(far)}: großer Sprung`,
+        text: `Geplant sind ${dur(min)}, ${r.longest ? `dein längster Lauf in ${r.window} Tagen war ${dur(r.longest)}` : `aber in ${r.window} Tagen kein Lauf`}. So ein Sprung erhöht das Verletzungsrisiko. Nach der Regel für lange Läufe wären höchstens ${dur(r.cap)} dran: Leg vorher fest, wann du aufhörst, oder verschieb ihn.` });
+    }
     const ask = events.find((e) => !e.date && e.askFrom && dn(e.askFrom) <= n && !(dn(e.askUntil) < n));
-    if (ask) out.push({ key: "open-event", level: "info", dismiss: `open-${iso.slice(0, 7)}`, title: `${short(ask)}: Datum noch offen`, text: `${ask.when ? `Geplant ${ask.when}. ` : ""}Sag Claude Code den Tag, dann werden die Tage davor und danach leichter geplant.` });
+    const best = ask ? bestDay(season, ask, n) : null;
+    if (ask) out.push({ key: "open-event", level: "info", dismiss: `open-${iso.slice(0, 7)}`, title: `${short(ask)}: Datum noch offen`, text: `${ask.when ? `Geplant ${ask.when}. ` : ""}${best ? `Am besten passt ${WD[weekday(best)]} ${dm(ymd(best))}: Danach kommt die Erholungswoche. ` : ""}Sag Claude Code den Tag, dann werden die Tage davor und danach leichter geplant.` });
 
     const late = flex && flex.active ? null : behind(season, n, acts, c);
     if (late) out.push(late);

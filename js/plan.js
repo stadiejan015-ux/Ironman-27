@@ -242,12 +242,28 @@
     }
     return r;
   }
+  // Rund um einen langen Termin im Training (calm am Termin in season.events: before/after = Tage davor und danach, factor =
+  // Anteil der Dauer): kürzer und nichts Hartes, danach auch kein Leg Day. In einer Erholungswoche bleibt die Dauer.
+  function calmAround(season, n) {
+    for (const e of datedEvents(season)) {
+      const c = e.calm, k = dn(e.date) - n;
+      if (c && k && k <= (Number(c.before) || 0) && -k <= (Number(c.after) || 0)) return { event: e, before: k > 0, factor: Number(c.factor) > 0 ? Number(c.factor) : 1 };
+    }
+    return null;
+  }
+  function calmDown(sessions, c, factor) {
+    return sessions.filter((s) => c.before || !isLegs(s)).map((s) => {
+      const e = s.type === "hard" ? easyVersion(s) : s;
+      return isStrength(e) || !e.min ? e : { ...e, min: Math.min(e.min, Math.max(FLOOR, Math.round((e.min * factor) / 5) * 5)) };
+    });
+  }
   const dropped = (r, s) => !!r && isStrength(s) && (r.rule === "gym" || isLegs(s));
-  // Vorlage für genau diese Woche: Einheiten der Phase (swap), ohne die Kraft, die vor einem Termin ausfällt
+  // Vorlage für genau diese Woche: Einheiten der Phase (swap), ohne die Kraft, die vor einem Termin ausfällt. Vor einem Termin
+  // mit calm zählt sie hier noch mit und fällt erst in dayPlan weg: Die freie Zeit soll nicht in die Ausdauer gehen.
   function weekTemplate(season, phase, mon) {
     return (season.week || []).map((d, i) => {
       const x = swapDay(d, phase && phase.swap), r = raceRule(season, mon + i);
-      return r && x && x.sessions ? { ...x, sessions: x.sessions.filter((s) => !dropped(r, s)) } : x;
+      return r && !r.event.calm && x && x.sessions ? { ...x, sessions: x.sessions.filter((s) => !dropped(r, s)) } : x;
     });
   }
 
@@ -314,6 +330,13 @@
       if (!p) continue;
       sessions = p.sessions;
       if (p.eased.length) notes.push(`${t.title || "Test"} heute: ${p.eased.join(", ")} dafür locker.`);
+    }
+    const calm = calmAround(season, n);
+    if (calm) {
+      const f = deloadSet(season).has(mon) ? 1 : calm.factor;
+      sessions = calmDown(sessions.filter((s) => !dropped(rr, s)), calm, f);
+      const what = [f < 1 ? "kürzer" : "", "nichts Hartes", calm.before ? "" : "kein Leg Day"].filter(Boolean).join(", ").replace(/, (?=[^,]*$)/, " und ");
+      notes.push(calm.before && noStrength ? `Dazu ${what}.` : `${calm.before ? "Vor" : "Nach"} „${calm.event.name}“: ${what}.`);
     }
     if (!sessions.length) sessions = [{ ...REST, changed: null }];      // alles ausgefallen (kein Rad, keine Kraft): Ruhetag
     return { ...out, kind: "plan", sessions: sessions.map(fitText), note: notes.filter(Boolean).join(" ") || null };

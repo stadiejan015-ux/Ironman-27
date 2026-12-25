@@ -1,16 +1,12 @@
 /* Tests für js/hints.js (Hinweise des Tages) – ausführen mit: node tests/hints.test.js */
 "use strict";
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const H = require("../js/hints.js");
 const PL = require("../js/plan.js");
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("✓", name); };
-const w = {};
-new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "data.js"), "utf8"))(w);
-const T = w.TRAINING;
+const T = require("./stand.js").stand();
 const SEASON = PL.withGoals(T.season, T.goals);
 const st = (start, sport, min) => ({ start, sport, sec: min * 60, src: "strava" });
 const add = (iso, k) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + k)).toISOString().slice(0, 10);
@@ -134,6 +130,30 @@ test("Termin ohne Datum: ab askFrom nachfragen", () => {
   // ausgeblendet gilt bis zum Monatsende
   const key = (d) => get(at(d, { acts: runs(d) }), "open-event").dismiss;
   assert.equal(key("2027-03-01"), key("2027-03-30")); assert.notEqual(key("2027-02-22"), key("2027-03-01"));
+});
+
+test("Termin ohne Datum: Vorschlag ist der Samstag vor einer Erholungswoche, nicht im Trainingslager", () => {
+  const text = (d) => get(at(d, { acts: runs(d) }), "open-event").text;
+  assert.match(text("2027-02-22"), /Am besten passt Sa 27\.03\.: Danach kommt die Erholungswoche\./);
+  assert.match(text("2027-02-15"), /Sa 27\.03\./, "der 27.02. liegt im Trainingslager");
+  assert.match(text("2027-03-20"), /Sa 27\.03\./, "eine Woche davor noch");
+  assert.ok(!/Am besten/.test(text("2027-03-21")), "danach zu kurzfristig");
+});
+
+test("Marathon im Training: großer Sprung gegenüber den echten Läufen, ab 14 Tagen davor", () => {
+  const S = { ...SEASON, events: SEASON.events.map((e) => (e.type === "training" ? { ...e, date: "2027-03-27" } : e)) };
+  const on = (date, min) => get(H.hints({ season: S, date, acts: min ? [st(`${add(date, -5)}T08:00`, "Run", min)] : [], cfg: T.hints, fuel: T.fuel, kg: 75 }), "event-run");
+  const h = on("2027-03-13", 110);
+  assert.ok(h, "Hinweis fehlt"); assert.equal(h.level, "info"); assert.equal(h.dismiss, "event-run-2027-03-27");
+  assert.equal(h.title, "Marathon in Zone 2: großer Sprung");
+  assert.match(h.text, /Geplant sind 4:00 h, dein längster Lauf in 30 Tagen war 1:50 h\./);
+  assert.match(h.text, /höchstens 2:05 h/);      // dieselbe Regel wie beim langen Lauf: 110 min + 10 %, auf 5 min
+  assert.match(on("2027-03-20").text, /in 30 Tagen kein Lauf/);
+  assert.equal(on("2027-03-12", 110), undefined, "15 Tage davor noch nicht");
+  assert.equal(on("2027-03-27", 110), undefined, "am Tag selbst nicht mehr");
+  assert.equal(on("2027-03-20", 225), undefined, "nach einem Lauf von 3:45 h ist es kein großer Sprung");
+  // nur für Läufe im Training: Rennen und Trainingslager bekommen ihn nicht
+  for (const d of ["2027-02-13", "2027-04-17", "2027-06-20"]) assert.equal(get(at(d, { acts: runs(d, 60) }), "event-run"), undefined, d);
 });
 
 test("Woche im Rückstand: ab Donnerstag, mit den wichtigsten Einheiten der restlichen Woche", () => {

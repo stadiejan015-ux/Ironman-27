@@ -271,7 +271,7 @@ Tests: `node tests/clock.test.js`.
 
 ## Abnahme vor dem 12.01.
 
-Diese Liste reicht bis zum Rennen und lässt sich jederzeit durchgehen. Jeden Link am iPad in Safari öffnen (antippen genügt). Werte ohne Bereitschafts-Anpassung, „Soll“ ist das
+Diese Liste reicht bis zum Rennen und lässt sich jederzeit durchgehen. Jeden Link am iPad in Safari öffnen (antippen genügt). Werte ohne Bereitschafts-Anpassung und ohne Angaben, die du erst noch nennst (Testwerte, Marathon-Datum, neue Zielzeit). „Soll“ ist das
 Gesamt-Soll der Woche im Wochenblatt: in „Heute“ die Karte „Woche“ antippen. Montags und dienstags zeigt die Karte
 noch die Vorwoche; dann im Wochenblatt oben einmal auf → tippen.
 
@@ -305,6 +305,8 @@ Alle Wochen, Rennplan, Kalender-Abo, ungültiges Datum, „Beenden“, nichts ge
 `node tests/browser/abnahme.mjs` (optional mit einem Ordner für Bildschirmfotos, nur einzelne Tage mit
 `ABNAHME_NUR=2027-01-12,2027-06-27`). Braucht Playwright mit
 Chromium und läuft deshalb nicht im normalen Testlauf. Weicht etwas ab: Ursache suchen, nicht die Erwartung ändern.
+Neue Testwerte, Termine oder Zielzeiten in `js/data.js` ändern diese Prüfung nicht, sie rechnet mit dem Stand vom 25.12.2026
+([`tests/stand.js`](tests/stand.js)).
 
 ## Detailansichten (wie Apple Health)
 
@@ -510,7 +512,8 @@ Marathon 4, Ironman `"goals"` = Summe der Zielzeiten aus `goals` (1:25 + 0:06 + 
 „Ziel vs. Prognose“). Der Halbmarathon am 25.04. ist gestrichen.
 Weitere Angaben an einem Termin: `prep` = Hinweise vor dem Termin (`[[Tage davor, Text], …]`, siehe „Hinweise des
 Tages“), `noLegsDays` und `noGymDays` = so viele Tage davor kein Leg Day bzw. gar keine Kraft, `askFrom`/`askUntil` =
-in diesem Zeitraum erinnert „Heute“ an ein offenes Datum, `when` = ungefährer Zeitraum („Mitte/Ende März“).
+in diesem Zeitraum erinnert „Heute“ an ein offenes Datum, `when` = ungefährer Zeitraum („Mitte/Ende März“), `sport: "run"` =
+langer Lauf im Training („Heute“ warnt, wenn er zu lang für deine letzten 30 Tage ist).
 Ohne `season` rechnet die Seite wie früher: Phasen im Montags-Raster rückwärts vom Renntag, um den Flex-Zeitraum
 herum (Wochenzahlen: `plan`). Tests: `node tests/phases.test.js`.
 
@@ -552,6 +555,10 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   30 min locker mit 3 kurzen Steigerungen, an den 2 Tagen danach Erholung. Beispiel: 23.04. kurz locker, 24.04.
   Konstanzer Triathlon (75 min), 25./26.04. Erholung. Die Dauer (`durationH`) steht in der Zeile und zählt ins Soll
   (eigene Zeile „Wettkampf“ im Wochenblatt).
+- **Rund um den Marathon im Training (`calm`):** Sobald ein Datum eingetragen ist, werden die 5 Tage davor und die 7 Tage
+  danach leichter: 60 % der Dauer, nichts Hartes, danach auch kein Leg Day. Wegfallende Kraft verlängert dort keine andere
+  Einheit. In einer Erholungswoche bleibt die Dauer, sie ist schon kürzer. Die Zahlen sind eine eigene Annahme. Vorbild ist
+  das Tapern vor Rennen, dort hilft etwa die Hälfte weniger Umfang ([Bosquet 2007](https://pubmed.ncbi.nlm.nih.gov/17762369/)).
 - **Wochen mit Phasenwechsel:** Jeder Tag richtet sich nach seiner eigenen Phase (z. B. Woche ab 15.02.: Mo–Fr
   Grundlage, Sa–So Trainingslager).
 - **Bereitschaft (Garmin):** Stufe 1 macht harte Einheiten locker und etwas kürzer, die anderen etwas kürzer.
@@ -644,7 +651,8 @@ nie**. Hinweise mit „Ausblenden“ kommen erst in der nächsten Woche bzw. bei
 | Leg Day war gestern | heute steht eine harte Lauf- oder Radeinheit an, der Leg Day ist keine 2 Tage her |
 | Morgen FTP-Test / CSS-Test | am Tag vor dem Test: was du vorbereitest (`eve` am Test) |
 | Noch X Tage bis … | Vorbereitung auf einen Termin (`prep`), z. B. Rad zur Durchsicht, Tasche packen |
-| Marathon: Datum noch offen | im Zeitraum `askFrom`–`askUntil`, solange kein Datum eingetragen ist |
+| Marathon: Datum noch offen | im Zeitraum `askFrom`–`askUntil`, solange kein Datum eingetragen ist. Vorschlag ist der Samstag vor einer Erholungswoche (27.03.), weil danach ohnehin weniger ansteht |
+| Marathon: großer Sprung | ab 14 Tagen vor dem Marathon im Training, wenn er viel länger ist, als die Regel „Langer Lauf“ nach deinen letzten 30 Tagen erlaubt |
 | Diese Woche fehlen … h | ab Donnerstag, wenn mindestens 2,5 h und 35 % fehlen: „Nichts nachholen“, dazu die zwei wichtigsten Einheiten |
 | Großer Sprung diese Woche | Montag bis Mittwoch, wenn die geplante Ausdauer 40 % über deiner stärksten der letzten 4 Wochen liegt (ab 6 h) |
 | Schon jetzt kurz laufen | auf der Reise, höchstens 45 Tage vor dem Planbeginn und mehr als 14 Tage ohne Lauf |
@@ -934,6 +942,8 @@ die JavaScript-Tests in deutscher Zeit und in Bangkok-Zeit, dazu die beiden Pyth
 
 - **Wo du das siehst:** im Pull Request ganz unten, vor dem Mergen. Grüner Haken bei „Alle Tests“ = alles in Ordnung. Rotes
   Kreuz = noch nicht mergen und Claude Code sagen: „Der Test im Pull Request ist rot, bitte beheben.“
+- **Deine Angaben:** Trägt Claude einen Testwert, ein Datum, die Startzeit oder eine neue Zielzeit ein, prüft
+  [`tests/data.test.js`](tests/data.test.js), ob sie lesbar und plausibel sind (z. B. 2680 statt 268 W fällt auf).
 - **Sicher:** Der Ablauf darf nur lesen, bekommt keine Zugangsdaten und ändert nichts an der Seite.
 - **Nicht dabei:** die Prüfung im Browser (`node tests/browser/abnahme.mjs`), die macht Claude vor jedem Pull Request.
 

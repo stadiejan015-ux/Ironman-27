@@ -57,7 +57,7 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
     Zusammenfassung kopieren (C5), Plan als Kalender-Abo.
   - Prognose: Schwimmen aus mindestens 5 Einheiten, „Was dein Ziel braucht“ (F1), Gegenprobe mit deiner besten langen
     Fahrt (F3, Teil).
-  - Absicherungen (A5, D4, S2, S9–S14, S17–S20, W7) und automatische Tests bei jedem Pull Request.
+  - Absicherungen (A5, D4, S2, S9–S14, S17–S20, W7, W8) und automatische Tests bei jedem Pull Request.
 
 ## Deine Saison
 

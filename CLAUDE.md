@@ -39,7 +39,8 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   kein Wochen-Minimum. Die Wochenvorlage steht in `season.week` (Mo–So, `min` = Minuten in einer vollen Woche),
   Erholungswochen in `season.deload`, Regeln je Phase in `ramp`/`rules`; den Tagesvorschlag rechnet `js/plan.js`.
   Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten; `prep` = Hinweise davor,
-  `noLegsDays`/`noGymDays` = keine Kraft kurz davor, `askFrom`/`askUntil` = an ein offenes Datum erinnern), ein Soll gibt es
+  `noLegsDays`/`noGymDays` = keine Kraft kurz davor, `calm` = Tage rund um den Marathon kürzer und locker, `sport: "run"` =
+  vor zu großem Sprung warnen, `askFrom`/`askUntil` = an ein offenes Datum erinnern), ein Soll gibt es
   erst ab `season.weekFrom`. `phase.swap` ändert Einheiten der Vorlage in einer Phase, `season.longRun` lässt den langen Lauf
   gleichmäßig wachsen (`Plan.runLimit`, dieselbe Regel in `js/hints.js` mit den echten Läufen). Testtage stehen in `season.tests` (FTP Mi 27.01., CSS Fr 29.01.), die Ergebnisse mit Datum
   in `prediction.bike.ftpTests` und `prediction.swim.cssTests`. Es gilt das neueste bis heute (`Prediction.currentFtp`,
@@ -104,6 +105,8 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   Stichtag aus README „Abnahme vor dem 12.01.“ nur über den Link `?heute=…`, dazu Wochenplan, Alle Wochen, Rennplan und
   Kalender-Abo. Schneller mit aufgeteilten Tagen nebeneinander (`ABNAHME_NUR=2027-01-12,2027-06-27`). Bei Abweichung die
   Ursache suchen, nicht die Erwartung ändern.
+- Tests mit festen Zahlen laden `js/data.js` über `tests/stand.js` (ohne spätere Testwerte, Marathon-Datum, Startzeit,
+  Zielzeiten). Solche Einträge brauchen deshalb keine neuen Erwartungen; ob sie plausibel sind, prüft `tests/data.test.js`.
 - Neue Logik bekommt einen Test, der vor der Änderung scheitert.
 - Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): iPhone und iPad, hoch und quer, hell
   und dunkel, auch im Home-Bildschirm-Modus.

@@ -1,14 +1,10 @@
 /* Tests für js/raceplan.js – Aufruf: node tests/raceplan.test.js */
 "use strict";
 const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
 const R = require("../js/raceplan.js");
 const PL = require("../js/plan.js");
 
-const w = {};
-for (const f of ["data.js", "strava-data.js"]) new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))(w);
-const T = w.TRAINING;
+const T = require("./stand.js").stand();
 
 let passed = 0;
 const test = (name, fn) => { try { fn(); passed++; console.log("✓", name); } catch (e) { console.error("✗", name, "\n  ", e.message); process.exitCode = 1; } };

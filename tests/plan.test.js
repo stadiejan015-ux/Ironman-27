@@ -8,8 +8,8 @@ const PL = require("../js/plan.js");
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("✓", name); };
 const w = {};
-for (const f of ["data.js", "strava-data.js"]) new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"))(w);
-const T = w.TRAINING;
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "strava-data.js"), "utf8"))(w);
+const T = require("./stand.js").stand();
 const SEASON = PL.withGoals(T.season, T.goals);   // Ironman-Dauer = Summe der Zielzeiten
 const ZONES = Object.assign({}, w.STRAVA.zones, T.zones);
 const near = (a, b, tol = 0.3, msg = "") => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} statt ${b} (±${tol})`);
@@ -474,8 +474,6 @@ const rows = (d) => day(d).sessions.map((x) => `${x.title} · ${x.min} min`);
 test("Testtage aus data.js: Mi 27.01. FTP-Test, Fr 29.01. CSS-Test (season.tests)", () => {
   const ts = T.season.tests;
   assert.deepEqual(ts.map((t) => [t.kind, t.date, t.sport, t.min]), [["ftp", "2027-01-27", "bike", 60], ["css", "2027-01-29", "swim", 45]]);
-  assert.deepEqual(T.prediction.bike.ftpTests, [{ date: "2026-10-24", ftp: 286, note: "Ramp-Test Zwift" }]);
-  assert.deepEqual(T.prediction.swim.cssTests, []);
 });
 
 test("27.01.: Lauf locker 35 min + FTP-Test 60 min; 29.01.: CSS-Test 45 min + Oberkörper 70 min", () => {
@@ -625,6 +623,43 @@ test("Vor dem Ironman: letzter Leg Day Mo 14.06., in den letzten 5 Tagen keine K
   // Montag ohne Leg Day: der Satz zum Puffertag (nennt den Leg Day) fällt weg
   assert.doesNotMatch(day("2027-06-21").note, /Puffertag|nur Hauptübungen/);
   assert.match(day("2027-06-14").note, /Puffertag/);
+});
+
+test("Rund um den Marathon im Training: 5 Tage davor und 7 Tage danach leichter (calm am Termin in data.js)", () => {
+  const marathon = (date) => ({ ...SEASON, events: SEASON.events.map((e) => (e.type === "training" ? { ...e, date } : e)) });
+  const rowsOf = (S, d) => PL.dayPlan(S, d).sessions.map((x) => `${x.title} ${x.min} ${x.type}`);
+  const S = marathon("2027-03-20");
+  assert.deepEqual(SEASON.events.find((e) => e.type === "training").calm, { before: 5, after: 7, factor: 0.6 });
+  // von Hand: 60 % der Dauer ohne Marathon, auf 5 min (65 → 40, 60 → 35, 110 → 65, 80 → 50), harte Einheiten locker; die
+  // wegfallende Kraft am Donnerstag und Freitag verlängert nichts
+  assert.deepEqual(rowsOf(S, "2027-03-15"), ["Lauf locker 40 easy", "Leg Day 70 strength"]);
+  assert.deepEqual(rowsOf(S, "2027-03-16"), ["Schwimmen locker 35 easy", "Rad Zone 2 65 easy"]);
+  assert.deepEqual(rowsOf(S, "2027-03-17"), ["Lauf locker 35 easy", "Rad Zone 2 50 easy"]);
+  assert.deepEqual(rowsOf(S, "2027-03-18"), ["Schwimmen Technik 35 easy"]);
+  assert.deepEqual(rowsOf(S, "2027-03-19"), ["Kurz locker 30 easy"]);
+  near(PL.weekTargets(S, "2027-03-15").total, 360 / 60 + 4, 0.01, "Woche mit Marathon");      // 6 h + 4 h, vorher 13,9 h
+  assert.match(PL.dayPlan(S, "2027-03-16").note, /Vor „Marathon in Zone 2, privat“: kürzer und nichts Hartes\./);
+  assert.match(PL.dayPlan(S, "2027-03-25").note, /Nach „Marathon in Zone 2, privat“: kürzer, nichts Hartes und kein Leg Day\./);
+  assert.equal(PL.dayPlan(S, "2027-03-18").note, "Keine Kraft mehr: noch 2 Tage bis „Marathon in Zone 2, privat“. Dazu kürzer und nichts Hartes.");
+  assert.ok(!rowsOf(S, "2027-03-25").some((x) => /Leg/.test(x)), "Do 25.03., 5 Tage danach: kein Leg Day");
+  assert.ok(rowsOf(S, "2027-03-26").includes("Oberkörper 70 strength"), "Oberkörper bleibt");
+  // In der Erholungswoche ist die Dauer schon kürzer: Sie bleibt, nur nichts Hartes und kein Leg Day
+  const E = marathon("2027-03-27");
+  assert.deepEqual(rowsOf(E, "2027-03-31"), ["Lauf locker 45 easy", "Rad Zone 2 55 easy"]);
+  // Jeder mögliche Tag: im Fenster nichts Hartes, kein Tag länger als ohne Marathon, außerhalb davon alles wie sonst
+  const add = (s, k) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10) + k)).toISOString().slice(0, 10);
+  for (const date of days("2027-03-13", "2027-04-11").filter((d) => [0, 6].includes(new Date(`${d}T00:00Z`).getUTCDay()))) {
+    const M = marathon(date), min = (T2, d) => PL.dayPlan(T2, d).sessions.reduce((a, x) => a + (x.min || 0), 0);
+    for (let k = -5; k <= 7; k++) {
+      if (!k) continue;
+      const d = add(date, k);
+      assert.ok(PL.dayPlan(M, d).sessions.every((x) => x.type !== "hard"), `${date}: hart am ${d}`);
+      assert.ok(min(M, d) <= min(SEASON, d), `${date}: ${d} mit ${min(M, d)} statt höchstens ${min(SEASON, d)} min`);
+    }
+    assert.equal(PL.dayPlan(M, add(date, 8)).note, day(add(date, 8)).note, `${date}: 8 Tage danach wieder normal`);
+  }
+  // andere Termine haben kein calm: Konstanz und Frankfurt bleiben wie sie sind
+  assert.deepEqual(SEASON.events.filter((e) => e.calm).map((e) => e.type), ["training"]);
 });
 
 test("Vor dem Sprint am 24.04.: Do 22.04. kein Leg Day, Mo 19.04. schon; ohne Datum (Marathon) ändert sich nichts", () => {
