@@ -393,5 +393,12 @@
     };
   }
 
-  return { predictRace, solveSpeed, riegel, bikeTime, quantile, currentFtp, currentCss, testState, testNote, subState, racePower, goalNeeds, levers };
+  // Verlauf (data/prediction-history.json) mit der Prognose von jetzt als letztem Punkt: Gespeichert wird er nur mit den
+  // Daten-Updates, „Aktuell“ soll aber immer dieselbe Zahl zeigen wie die Prognose darüber.
+  function withToday(hist, p, date) {
+    const list = (Array.isArray(hist) ? hist : []).filter((e) => e && e.total), r = (x) => Math.round(x.realistic);
+    return p ? list.filter((e) => e.date < date).concat({ date, total: r(p.total), swim: r(p.swim), bike: r(p.bike), run: r(p.run) }) : list;
+  }
+
+  return { predictRace, withToday, solveSpeed, riegel, bikeTime, quantile, currentFtp, currentCss, testState, testNote, subState, racePower, goalNeeds, levers };
 });

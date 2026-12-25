@@ -893,7 +893,9 @@
     fetch(`data/prediction-history.json?v=${window.__v || Date.now()}`)
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((hist) => {
-        const pts = (Array.isArray(hist) ? hist : hist.entries || []).filter((e) => e.total).map((e) => ({ d: parse(e.date), v: e.total, e }));
+        const pts = PR.withToday(hist, TEST_DAY ? null : PRED, ymdLocal(nowDate())).map((e) => ({ d: parse(e.date), v: e.total, e }));
+        const note = PCFG.historyNote, nb = $("#predHistoryNote");   // Erklärung zu einem Sprung im Verlauf (js/data.js)
+        if (nb && note) { nb.textContent = note.text; nb.hidden = ymdLocal(nowDate()) > note.until; }
         if (pts.length < 2) {
           noChart(box, `Der Verlauf startet mit dem ${pts[0] ? fmtDate(pts[0].d) : "nächsten Sync"} (Prognose ${pts[0] ? hm(pts[0].v) : "–"} h). Ab dem zweiten Tag siehst du hier, wie sich die Prognose entwickelt.`);
           return;
@@ -1583,7 +1585,7 @@
     // Zum Einordnen: größte echte Woche bisher und wie viele Wochen im Plan darüber liegen (ohne die Wettkämpfe selbst)
     const big = PL.biggestWeek(PLAN_ACTS, SEASON), more = big ? list.filter((w) => w.targets && w.targets.total - w.targets.event > big.hours).length : 0;
     body.innerHTML = `<div class="card"><div class="chart" id="wksChart"></div>${C.legend(["swim", "bike", "run", "strength"].map((k) => ({ label: CATS[k].label, color: CATS[k].color })).concat(list.some((w) => w.targets && w.targets.event > 0) ? [{ label: "Wettkampf", color: "var(--accent)" }] : []))}
-      ${big ? `<p class="muted wks-note">Gestrichelt: deine größte Woche bisher mit ${hDec(big.hours)}&nbsp;h (ab ${dmS(parse(big.monday))}). ${more ? `Im Plan ${more === 1 ? "liegt 1 Woche" : `liegen ${more} Wochen`} darüber. Dort zählen zuerst die langen Einheiten, lockere kurze darfst du weglassen.` : "Keine Woche im Plan liegt darüber."}</p>` : ""}</div>`
+      ${big ? `<p class="muted chart-note">Gestrichelt: deine größte Woche bisher mit ${hDec(big.hours)}&nbsp;h (ab ${dmS(parse(big.monday))}). ${more ? `Im Plan ${more === 1 ? "liegt 1 Woche" : `liegen ${more} Wochen`} darüber. Dort zählen zuerst die langen Einheiten, lockere kurze darfst du weglassen.` : "Keine Woche im Plan liegt darüber."}</p>` : ""}</div>`
       + PV.weeksHtml(list, PV_UI, { today, href: (m) => `#plan-woche-${m}`, actual: act });
     const box = $("#wksChart"), ax = C.zeroAxis(Math.max(...list.map((w) => (w.targets ? w.targets.total : 0))));
     const top = list.reduce((a, w) => (w.targets && w.targets.total > a.targets.total ? w : a), list[0]);
@@ -2156,7 +2158,7 @@
     const atRef = (arr) => (ref ? arr.filter((p) => p.e.place === ref) : arr);
     const c = { m, pts, w, inW, ref, st: MX.stats(atRef(inW)), value: MX.summarizeMetric(m, atRef(inW)), ch: MX.change(atRef(pts), w, m, md.period), pw: MX.previousWindow(w) };
     body.innerHTML = `
-      <div class="segmented seg-wide md-periods" role="group" aria-label="Zeitraum">${MX.PERIODS.filter((p) => periods.includes(p.key)).map((p) => `<button type="button" data-period="${p.key}" aria-pressed="${p.key === md.period}">${p.label}</button>`).join("")}</div>
+      ${periods.length > 1 ? `<div class="segmented seg-wide md-periods" role="group" aria-label="Zeitraum">${MX.PERIODS.filter((p) => periods.includes(p.key)).map((p) => `<button type="button" data-period="${p.key}" aria-pressed="${p.key === md.period}">${p.label}</button>`).join("")}</div>` : ""}
       ${filter}<div class="chart md-chart" id="mdChart"></div>${legendHtml(c)}${statsHtml(c)}${extraHtml(c)}${about}`;
     bindDetail(body);
     drawMetricChart(c);

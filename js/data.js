@@ -395,6 +395,8 @@ window.TRAINING = {
   // Ist ein Wert älter als testMaxWeeks Wochen (oder vor einer Reise gemessen), steht ein Hinweis dabei.
   prediction: {
     testMaxWeeks: 8,
+    // Erklärung unter dem Prognose-Verlauf, sichtbar bis zu diesem Tag (ältere Punkte werden nie nachträglich geändert)
+    historyNote: { until: "2027-03-31", text: "Ab dem 13.12. sah die Prognose für kurze Zeit zu gut aus: Das Schwimmen hing an einer einzigen Einheit. Jetzt zählen mindestens fünf." },
     swim: {
       distanceKm: 3.8,
       // CSS-Tests (Claude trägt sie ein, wenn du die Zeiten nennst), z. B. { date: "2027-01-29", t400: "7:05", t200: "3:20" }

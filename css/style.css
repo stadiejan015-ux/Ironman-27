@@ -386,7 +386,7 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; margin: 0 0 8px; }   
 .wp-note { margin: 0; padding: 8px 0 10px; border-top: .5px solid var(--separator); font-size: 13px; line-height: 18px; color: var(--text-2); }
 .wp-more { margin-top: 20px; }
 .wp-foot { margin: 12px 4px 0; font-size: 13px; line-height: 18px; }
-.wks-note { margin: 12px 0 0; font-size: 13px; line-height: 18px; }
+.chart-note { margin: 12px 0 0; font-size: 13px; line-height: 18px; }
 @media (min-width: 600px) { .wp-top .mtiles.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 @media (min-width: 768px) { .wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .wp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -679,13 +679,13 @@ td.num, th.num { text-align: right; }
 .fresh-banner { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); font-size: 15px; line-height: 20px; }
 .fresh-banner.info { color: var(--text-2); }
 .fresh-banner.info b { font-weight: 500; }
-.fresh-list { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.fresh-list { flex: 1; display: grid; gap: 6px; min-width: 0; align-self: center; }
 .fresh-item { display: flex; align-items: baseline; gap: 8px; margin: 0; }
 .fresh-item .dot { flex: none; transform: translateY(1px); }
 .fresh-tip { color: var(--text-2); }
 .fresh-tip a { color: inherit; text-decoration: underline; }
 .fresh-close { flex: none; }
-@media (max-width: 600px) { .fresh-banner { flex-direction: column; } .fresh-close { align-self: flex-end; } }
+@media (max-width: 600px) { .fresh-banner { flex-direction: column; } .fresh-list { align-self: stretch; } .fresh-close { align-self: flex-end; } }
 .neutral-delta { color: var(--text-2); }
 .phase.flex { background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, color-mix(in srgb, var(--text) 8%, var(--surface-2)) 6px 8px); }
 .phase.flex.current { background: var(--text); }

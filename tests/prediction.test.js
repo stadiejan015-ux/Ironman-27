@@ -325,4 +325,16 @@ test("Gegenprobe Rad: beste echte Fahrt ab 150 km, umgerechnet auf die Rennstrec
   assert.deepEqual(TR.prediction.bike.compare, { minKm: 150, days: 365 });
 });
 
+test("Prognose-Verlauf: der letzte Punkt ist die Prognose von jetzt, ältere Punkte bleiben wie gespeichert", () => {
+  const hist = [{ date: "2026-12-23", total: 41424, swim: 3664 }, { date: "2026-12-24", total: 41424 }, { date: "2026-12-25", total: 41424 }, { date: "2026-12-22" }];
+  const p = predictRace({ strava, garmin: { days: [{ date: "2026-12-20", weight: 74 }] }, asOf: "2026-12-25" }, config);
+  const l = P.withToday(hist, p, "2026-12-25");
+  assert.deepEqual(l.map((e) => e.date), ["2026-12-23", "2026-12-24", "2026-12-25"], "ohne Zeit kein Punkt");
+  assert.equal(l[1].total, 41424);
+  assert.deepEqual([l[2].total, l[2].swim, l[2].bike, l[2].run], [p.total, p.swim, p.bike, p.run].map((x) => Math.round(x.realistic)));
+  assert.equal(P.withToday(hist, p, "2026-12-26").length, 4, "neuer Tag: neuer Punkt");
+  assert.equal(P.withToday(hist, null, "2026-12-25").length, 3, "ohne Prognose bleibt der Verlauf");
+  assert.deepEqual(P.withToday(null, null, "2026-12-25"), []);
+});
+
 console.log(`\n${n} Tests bestanden.`);
