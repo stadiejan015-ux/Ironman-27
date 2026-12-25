@@ -301,4 +301,28 @@ test("Was Zeit bringt: Wirkung je Hebel, größter zuerst", () => {
   assert.equal(P.racePower(null, config.bike), null);
 });
 
+test("Gegenprobe Rad: beste echte Fahrt ab 150 km, umgerechnet auf die Rennstrecke", () => {
+  const acts = [
+    ["2026-09-23T07:00", "Ride", "lang, zäh", 190.8, 23148, 771],
+    ["2026-07-03T06:00", "Ride", "180 km", 176.5, 20916, 1239],
+    ["2026-08-01T06:00", "VirtualRide", "Rolle zählt nicht", 180, 16200, 200],
+    ["2026-07-25T06:00", "Ride", "zu kurz", 103.7, 11268, 369],
+    ["2025-06-01T06:00", "Ride", "älter als ein Jahr", 180, 17000, 1000],
+  ];
+  const cfg = { ...config, bike: { ...config.bike, compare: { minKm: 150, days: 365 } } };
+  const at = (activities, c = cfg) => predictRace({ strava: { ...strava, activities }, garmin: { days: [{ date: "2026-12-20", weight: 74 }] }, asOf: "2026-12-25" }, c).bike;
+  const b = at(acts), k = b.check;
+  assert.deepEqual([k.date, k.km], ["2026-07-03", 176.5]);
+  approx(k.kmh, 30.38, 0.01, "Tempo");          // 176,5 km in 5:48:36
+  approx(k.powerW, 172, 1.5, "Watt laut Modell");
+  // von Hand mit 172 W: 64 km bergauf 21,1 km/h, 64 km bergab 45,5 km/h, 52 km flach 32,7 km/h, +2 % → 6:09 h
+  approx(k.raceSec, 22140, 90, "Zeit auf der Rennstrecke");
+  assert.ok(b.inputs.some((x) => /Gegenprobe/.test(x) && /176,5 km/.test(x) && /03\.07\./.test(x) && /6:0[89] h/.test(x)), b.inputs.join(" | "));
+  // Gegenprobe ändert die Prognose nicht, ohne passende Fahrt fehlt sie
+  assert.equal(b.realistic, at([]).realistic);
+  assert.equal(at([]).check, null);
+  assert.equal(at(acts, config).check, null, "ohne Einstellung keine Gegenprobe");
+  assert.deepEqual(TR.prediction.bike.compare, { minKm: 150, days: 365 });
+});
+
 console.log(`\n${n} Tests bestanden.`);

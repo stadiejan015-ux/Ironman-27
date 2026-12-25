@@ -882,7 +882,7 @@
     const lev = PR.levers(data, PCFG).map((x) => `${esc(x.text).replace(" /100 m", "&nbsp;/100&nbsp;m")} rund ${Math.round(x.sec / 60)}&nbsp;min`);
     return `<p class="mini-title">Was dein Ziel braucht ${infoBtn("need", "Was dein Ziel braucht")}</p>
       <ul class="ios-list ic">${rows.join("")}</ul>
-      ${tooHard ? `<p class="lift-note">Am Renntag ${how}, nicht nach der Zielzeit. ${hm(n.bike.goal)} h wären heute ${b.watt} W, also ${Math.round(b.share * 100)} % deiner FTP: zu viel für den Marathon danach.</p>` : ""}
+      ${tooHard ? `<p class="lift-note">Am Renntag ${how}, nicht nach der Zielzeit. ${hm(n.bike.goal)} h wären heute ${b.watt} W, also ${Math.round(b.share * 100)} % deiner FTP: zu viel für den Marathon danach.${n.bike.ride && n.bike.ride.kmh < n.bike.kmh ? ` Zum Vergleich: Dein Ziel sind ${nf(n.bike.kmh, 1)} km/h, deine beste Fahrt ab ${PCFG.bike.compare.minKm} km hatte ${nf(n.bike.ride.kmh, 1)} km/h (${fmtDate(parse(n.bike.ride.date), { day: "2-digit", month: "2-digit" })}).` : ""}</p>` : ""}
       <p class="ring-note">Das bringt laut Modell Zeit: ${lev.join(", ")}.</p>`;
   }
 

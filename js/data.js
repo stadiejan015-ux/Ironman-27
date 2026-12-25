@@ -411,6 +411,7 @@ window.TRAINING = {
       crr: 0.0045, rho: 1.18, eta: 0.97, bikeMassKg: 11,
       climbPowerFactor: 1.08, descentPowerFactor: 0.85, maxDescentKmh: 60,
       overheadFactor: 1.02,                     // Kurven & Verpflegung: +2 % Zeit
+      compare: { minKm: 150, days: 365 },       // Gegenprobe: beste echte Fahrt ab so vielen km aus so vielen Tagen
       // FTP-Tests (Claude trägt sie ein, wenn du den Wert nennst), z. B. { date: "2027-01-27", ftp: 268, note: "Ramp-Test Zwift" }
       ftpTests: [
         { date: "2026-10-24", ftp: 286, note: "Ramp-Test Zwift" },
