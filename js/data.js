@@ -22,6 +22,9 @@ window.TRAINING = {
   // wie Flex auf der Zeitleiste). Namen ohne Länder – das Repo ist öffentlich. Stimmt etwas nicht, zeigt der
   // Tab Plan eine Warnung. Den Tagesvorschlag rechnet js/plan.js aus week (unten) und diesen Angaben.
   // focus: Der erste Punkt steht im Kopf („Fokus aktuell“), alle im Tab Plan – den passendsten Punkt nach vorn.
+  // swap: Einheiten der Wochenvorlage in dieser Phase anpassen, nach dem Titel in der Vorlage. title und detail ersetzen
+  // Titel und Text; keep: true = die Einheit behält ihre volle Dauer aus der Vorlage (oder die min hier), der Rest der
+  // Woche wird kürzer (das Stundenziel bleibt). Zeile löschen = wieder die normale Vorlage.
   season: {
     phases: [
       { from: "2026-06-27", to: "2026-09-06", key: "einstieg", name: "Einstieg & Sommer", short: "Einstieg", hours: "6–10 h",
@@ -41,10 +44,25 @@ window.TRAINING = {
       { from: "2027-04-19", to: "2027-04-30", key: "races", name: "Wettkampf", hours: "~10 h",
         focus: ["Konstanzer Triathlon (Sa 24.04., Sprint)", "Danach locker bis zur Abreise"] },
       { from: "2027-05-01", to: "2027-05-31", key: "travel2", name: "Reise (Mai)", hours: "6–10 h", travel: true, rules: { noBike: true },
+        // Ohne Rad ist der lange Lauf die wichtigste Einheit: bleibt lang, sonst wäre der Sprung im Juni zu groß
+        swap: { "Langer Lauf": { keep: true, min: 110 } },
         focus: ["Erhaltung mit Laufen, Schwimmen, Gym", "Kein Rad eingeplant"] },
       { from: "2027-06-01", to: "2027-06-13", key: "racespec", name: "Rennspezifisch", hours: "14–16 h",
+        // Die zwei letzten großen Wochenenden vor dem Taper: lange Einheiten zuerst, im Renntempo. Der lange Lauf nur
+        // rund 10 % länger als im Mai (größere Sprünge erhöhen das Verletzungsrisiko).
+        swap: {
+          "Langer Lauf": { keep: true, min: 120 },
+          "Lange Ausfahrt": { keep: true, title: "Lange Fahrt im Renntempo", detail: "Zone 2 ({p2} W), darin 3 × 40 min im Ironman-Tempo ({im} W) mit 10 min locker dazwischen, am ersten Wochenende nur 3 × 20 min. Rad, Kleidung und Verpflegung wie am Renntag." },
+          "Koppellauf": { keep: true, detail: "Direkt nach dem Rad: 20 min im geplanten Marathon-Tempo ({rp}), dann locker auslaufen. Bewusst bremsen, die Beine laufen am Anfang zu schnell." },
+          "Schwimmen locker": { title: "Freiwasser mit Neo", detail: "Gleichmäßig locker im Neo, alle 8–10 Züge nach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken, Fokus Wasserlage." },
+        },
         focus: ["Radgefühl zurückholen", "Lange Fahrt im Renntempo", "Koppeleinheit", "Freiwasser mit Neo"] },
       { from: "2027-06-14", to: "2027-06-27", key: "taper", name: "Taper & Rennen", hours: "6–9 h", ramp: "down",
+        swap: {
+          "Lange Ausfahrt": { title: "Ausfahrt im Renntempo", detail: "Locker in Zone 2 ({p2} W), darin 3 × 10 min im Ironman-Tempo ({im} W) mit 5 min locker dazwischen. Danach Reifen, Schaltung und Bremsen prüfen." },
+          "Koppellauf": { detail: "Direkt nach dem Rad im geplanten Marathon-Tempo ({rp}), kurze schnelle Schritte." },
+          "Schwimmen locker": { title: "Freiwasser mit Neo", detail: "Locker im Neo mit 4 × 1 min im Renntempo, alle 8–10 Züge nach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken." },
+        },
         focus: ["Umfang −40–60 %, Intensität kurz halten", "Schlaf, Carb-Loading, Check-in"] },
     ],
     // Ab diesem Tag gibt es die Wochenvorlage (Soll/Ist, Tagesvorschlag). Davor kein Soll, auch nicht rückwirkend.
@@ -62,18 +80,23 @@ window.TRAINING = {
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
     // mindestens 20 min. easy = Titel, wenn die Einheit locker statt intensiv sein soll; when = Tageszeit.
     // Platzhalter: {ss} Sweet-Spot-Watt und {p2} Watt Zone 2 (beide aus der aktuellen FTP, siehe prediction.bike.ftpTests),
-    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2.
+    // {css} Schwimmtempo aus dem letzten CSS-Test (ohne Test „zügig, gleichmäßig“), {z2} Lauf-Pace Zone 2, {hr2} Puls Zone 2,
+    // {im} Watt im Ironman-Tempo (prediction.bike.intensityRange × FTP), {rp} Marathon-Tempo aus der Zielzeit (goals.run).
+    // short: kürzerer Text für kürzere Einheiten, [unter so vielen Minuten, Text]. long: true = zählt als lange Einheit
+    // in der Übersicht „Alle Wochen“.
     week: [
       { day: "Mo", note: "Puffertag – bei schlechter HRV Lauf 30 min, Leg Day nur Hauptübungen.", sessions: [
         { sport: "run", title: "Lauf locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2})." },
         { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
       ] },
       { day: "Di", sessions: [
-        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m {css} (20 s Pause), 200 m locker." },
+        { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m {css} (20 s Pause), 200 m locker.",
+          short: [[45, "Einschwimmen 200 m, z. B. 4 × 200 m {css} (20 s Pause), 200 m locker."], [30, "Einschwimmen 200 m, z. B. 4 × 100 m {css} (20 s Pause), 100 m locker."]] },
         { sport: "bike", title: "Rad Zone 2", min: 105, max: 180, type: "easy", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." },
       ] },
       { day: "Mi", sessions: [
-        { sport: "run", title: "Lauf-Intervalle", min: 60, max: 75, type: "hard", when: "morgens", easy: "Lauf locker", detail: "15 min einlaufen, 4 × 4 min zügig (3 min Trabpause), auslaufen." },
+        { sport: "run", title: "Lauf-Intervalle", min: 60, max: 75, type: "hard", when: "morgens", easy: "Lauf locker", detail: "15 min einlaufen, 4 × 4 min zügig (3 min Trabpause), auslaufen.",
+          short: [[45, "10 min einlaufen, 3 × 4 min zügig (3 min Trabpause), 5 min auslaufen."], [35, "8 min einlaufen, 4 × 1 min zügig (1 min Trabpause), 5 min auslaufen."]] },
         { sport: "bike", title: "Rad Zone 2", min: 75, max: 120, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2})." },
       ] },
       { day: "Do", sessions: [
@@ -81,15 +104,16 @@ window.TRAINING = {
         { sport: "swim", title: "Schwimmen Technik", min: 60, max: 75, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage), 8 × 50 m sauber, ruhige Atmung – kein Tempo." },
       ] },
       { day: "Fr", sessions: [
-        { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage." },
+        { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage.",
+          short: [[30, "Gleichmäßig locker, z. B. 2 × 300 m mit Pull-Buoy, Fokus Wasserlage."]] },
         { sport: "strength", title: "Oberkörper", min: 70, type: "strength", detail: "Bankdrücken als Hauptübung, dazu Ziehen (Latzug, Rudern) und 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“." },
       ] },
       { day: "Sa", sessions: [
-        { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
+        { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", long: true, detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
         { sport: "swim", title: "Technik-Schwimmen", min: 45, max: 60, type: "easy", detail: "Drills und lockere 50er, Fokus Atmung und Wasserlage." },
       ] },
       { day: "So", sessions: [
-        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W), darin 3 × 15 min Sweet Spot ({ss} W) mit 5 min locker dazwischen. Verpflegung üben." },
+        { sport: "bike", title: "Lange Ausfahrt", min: 240, max: 330, type: "hard", long: true, easy: "Lange Ausfahrt locker", detail: "Zone 2 ({p2} W), darin 3 × 15 min Sweet Spot ({ss} W) mit 5 min locker dazwischen. Verpflegung üben." },
         { sport: "run", title: "Koppellauf", min: 30, max: 75, type: "easy", brick: true, detail: "Direkt nach dem Rad locker in Zone 2 ({z2}), kurze schnelle Schritte." },
       ] },
     ],
@@ -97,11 +121,13 @@ window.TRAINING = {
     // 3 kurzen Steigerungen, die 2 Tage danach Erholung. date null = Datum noch offen (zählt nirgends, steht in der
     // Liste als „Datum offen“). durationH = Dauer in Stunden, zählt ins Soll des Tages; "goals" = Summe der
     // Zielzeiten unten (wie „Ziel vs. Prognose“). Der Heute-Kopf zählt die Tage bis zum nächsten Termin.
+    // noLegsDays: in so vielen Tagen davor kein Leg Day; noGymDays: in so vielen Tagen davor gar keine Kraft. Die freie
+    // Zeit bekommt die Ausdauer, das Wochenziel bleibt.
     events: [
       { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp" },
-      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training", durationH: 4 },
-      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25 },
-      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals" },
+      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training", durationH: 4, noLegsDays: 4, noGymDays: 2 },
+      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25, noLegsDays: 4, noGymDays: 2 },
+      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals", noLegsDays: 10, noGymDays: 5 },
     ],
     // Leistungstests: Am Testtag ersetzt der Test die erste Einheit derselben Sportart (sport), mit fester Dauer
     // (min, zählt ins Soll). Eine andere harte Einheit an dem Tag wird locker; Termine gehen vor. Bei schlechter
