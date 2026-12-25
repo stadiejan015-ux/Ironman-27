@@ -9,6 +9,13 @@
   const TEST_DAY = CLK.test ? CLK.ymd : null;
   const upToTest = (iso) => !TEST_DAY || String(iso || "").slice(0, 10) <= TEST_DAY;
   const cutTest = (arr, key) => (TEST_DAY && Array.isArray(arr) ? arr.filter((x) => upToTest(key == null ? x[0] : x[key])) : arr);
+  // Auf diesem Gerät gespeichert: Häkchen der Packliste, ausgeblendete Hinweise, Ausstattung vor Ort. In der Testansicht gilt
+  // eine Änderung nur bis zum Neuladen, gespeichert wird nichts. Ebenso, wenn der Browser nicht speichern darf (privater Modus).
+  const memo = new Map();
+  const store = {
+    get(key) { if (memo.has(key)) return memo.get(key); try { return localStorage.getItem(key); } catch (e) { return null; } },
+    set(key, val) { if (!TEST_DAY) { try { localStorage.setItem(key, val); memo.delete(key); return; } catch (e) { /* dann nur im Speicher */ } } memo.set(key, val); },
+  };
   const S = TEST_DAY && window.STRAVA ? { ...window.STRAVA, activities: cutTest(window.STRAVA.activities) } : window.STRAVA || {};
   const GARMIN = TEST_DAY && window.GARMIN ? { ...window.GARMIN, days: cutTest(window.GARMIN.days, "date"),
     activities: cutTest(window.GARMIN.activities, "start"), loads: cutTest(window.GARMIN.loads, "start") } : window.GARMIN;
@@ -1463,7 +1470,7 @@
 
   /* ---------- Hinweise des Tages (js/hints.js, Schwellen hints in js/data.js) ---------- */
   const HT = window.Hints, HINT_KEY = "ironman.hints";
-  const hintsOff = () => { try { const v = JSON.parse(localStorage.getItem(HINT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const hintsOff = () => { try { const v = JSON.parse(store.get(HINT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   // Garmin nur, wenn der Tag von heute ist und der Plan nicht schon angepasst wurde (sonst steht der Grund bei „Bereitschaft“)
   function dayHints(now, sessions, rd) {
     if (!HT || !SEASON) return [];
@@ -1525,7 +1532,7 @@
       <div><b>${esc(h.title)}</b><p>${esc(h.text)}</p></div>${h.dismiss ? `<button type="button" class="hint-close" data-hint="${esc(h.dismiss)}" aria-label="Hinweis „${esc(h.title)}“ ausblenden">${CROSS}</button>` : ""}</li>`).join("")}</ul></div>` : "");
   function setupHints(root) {
     root.querySelectorAll("[data-hint]").forEach((b) => b.addEventListener("click", () => {
-      try { localStorage.setItem(HINT_KEY, JSON.stringify(hintsOff().concat(b.dataset.hint).slice(-30))); } catch (e) { /* ignore */ }
+      store.set(HINT_KEY, JSON.stringify(hintsOff().concat(b.dataset.hint).slice(-30)));
       const card = b.closest(".hint-card");
       b.closest(".hint").remove();
       if (!card.querySelector(".hint")) card.remove();
@@ -1615,7 +1622,7 @@
 
   /* ---------- Rennplan (js/raceplan.js, Einstellungen racePlan in js/data.js): #plan-rennen ---------- */
   const PACK_KEY = "ironman.packing";
-  const packTicks = () => { try { return JSON.parse(localStorage.getItem(PACK_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  const packTicks = () => { try { return JSON.parse(store.get(PACK_KEY) || "{}") || {}; } catch (e) { return {}; } };
   let rpMode = null;   // "goal" | "forecast", bis zum Neuladen gemerkt
   function renderRacePlan(body) {
     const RP = window.RacePlan, opt = { race: D.race, cfg: RPC, fuel: FUEL }, p = PRED;
@@ -1640,7 +1647,7 @@
       ${pack ? `<div class="rp-pack"><h2 class="rp-h">Packliste</h2><p class="muted">Für dein nächstes Rennen: ${esc(evShort(next))}, ${fmtDate(parse(next.date), { weekday: "short", day: "numeric", month: "long" })}. ${pack.done} von ${pack.total} eingepackt.</p>
         ${RP.packHtml(pack, { check: CHECK })}${pack.done ? `<button type="button" class="btn-text" data-pack-reset>Alle Häkchen entfernen</button>` : ""}</div>` : ""}`;
     const again = (sel) => { const y = pushScroll.scrollTop; renderRacePlan(body); pushScroll.scrollTop = y; const el = body.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
-    const save = (v) => { try { localStorage.setItem(PACK_KEY, JSON.stringify(v)); } catch (e) { /* privater Modus: Häkchen gelten bis zum Neuladen nicht */ } };
+    const save = (v) => store.set(PACK_KEY, JSON.stringify(v));
     body.querySelectorAll("[data-rp]").forEach((b) => b.addEventListener("click", () => { rpMode = b.dataset.rp; again(`[data-rp="${rpMode}"]`); }));
     body.querySelectorAll("[data-pack]").forEach((b, i) => b.addEventListener("click", () => {
       save(RP.packToggle(packTicks(), next.date, b.dataset.pack));
@@ -1714,10 +1721,10 @@
   /* ---------- Flex: Ausstattung & Tagesvorschlag ---------- */
   const EQ_KEY = "ironman.flexEquipment";
   function loadEquipment() {
-    try { const v = JSON.parse(localStorage.getItem(EQ_KEY) || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ }
+    try { const v = JSON.parse(store.get(EQ_KEY) || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ }
     return (FCFG.defaultEquipment || ["gym", "treadmill", "runOutside"]).slice();
   }
-  function saveEquipment(list) { try { localStorage.setItem(EQ_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ } }
+  function saveEquipment(list) { store.set(EQ_KEY, JSON.stringify(list)); }
   // Grobe Zone-2-Pace aus den letzten gewerteten Läufen (Median −10 / +20 s), null solange keine Daten
   function z2PaceRange() {
     if (!Z2DATA) return null;

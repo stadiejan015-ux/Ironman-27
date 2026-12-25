@@ -3,7 +3,7 @@
  * Schreibt plan.ics: der Trainingsplan aus js/data.js als Kalender zum Abonnieren (iPhone, iPad, Mac).
  * Je Einheit ein ganztägiger Eintrag, dazu die Hinweise zur Vorbereitung (prep an Terminen, eve an Tests).
  * Nur Werte aus js/data.js, keine aus Strava oder Garmin: Der Kalender zeigt den Plan, nicht die Anpassung des Tages.
- * Nach jeder Änderung an js/data.js oder js/plan.js neu ausführen (tests/build_calendar.test.js prüft das).
+ * Nach jeder Änderung an js/data.js, js/plan.js oder js/fuel.js neu ausführen (tests/build_calendar.test.js prüft das).
  * Aufruf: node scripts/build_calendar.js      schreibt nur, wenn sich etwas geändert hat
  */
 "use strict";

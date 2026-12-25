@@ -1,7 +1,7 @@
 /*
  * Abnahme im Browser: jeder Stichtag nur über den Link ?heute=JJJJ-MM-TT (keine feste Uhr), iPhone und iPad,
  * hell und dunkel (hell in Europe/Berlin, dunkel in Asia/Makassar = Bali-Zeit). Dazu: ungültiges Datum, ohne Parameter,
- * „Beenden“, nichts gespeichert, die eigenen Ansichten (Wochenplan, Alle Wochen, Rennplan), das Kalender-Abo und die
+ * „Beenden“, nichts gespeichert (auch nicht nach Antippen), die eigenen Ansichten (Wochenplan, Alle Wochen, Rennplan), das Kalender-Abo und die
  * Seite mit Parameter aus dem Service Worker (Server aus).
  *
  * Läuft nicht im normalen Testlauf (braucht Playwright mit Chromium). Aufruf aus dem Repo-Ordner:
@@ -208,6 +208,16 @@ await Promise.all(DEVICES.map(async ([dk, devName], k) => {
   for (const t of ["Umfangreichste Woche", "12.04. – 18.04.", "langer Lauf 2:45 h, lange Fahrt 5:30 h", "Gestrichelt: deine größte Woche bisher"]) if (!alle.includes(t)) bad(`Alle Wochen: „${t}“ fehlt`);
   const rennen = await open("plan-rennen", "2027-06-20");
   for (const t of ["Prognose ", "Ziel 11:40 h", "Wechsel 1, 6 min.", "g Kohlenhydrate pro Stunde", "Packliste"]) if (!rennen.includes(t)) bad(`Rennplan: „${t}“ fehlt`);
+  // Auch nach dem Antippen speichert die Testansicht nichts: Packliste abhaken, Hinweis ausblenden
+  const done = () => page.evaluate(() => /(\d+) von \d+ eingepackt/.exec(document.body.innerText)?.[1]);
+  await page.click("[data-pack]");
+  if ((await done()) !== "1") bad(`Packliste: ${await done()} statt 1 eingepackt`);
+  await open("heute", "2027-06-02");
+  const hints = await page.locator("[data-hint]").count();
+  await page.locator("[data-hint]").first().click();
+  if (!hints || (await page.locator("[data-hint]").count()) !== hints - 1) bad(`Hinweis ausblenden: ${hints} Knöpfe vorher`);
+  const stored = await page.evaluate(() => Object.entries(localStorage).map(([k, v]) => `${k}=${v}`));
+  if (stored.length) bad(`Testansicht hat gespeichert: ${stored.join(", ")}`);
   const danach = await open("heute", "2027-07-05");
   if (!/Ironman Frankfurt war vor 8 Tagen/.test(danach)) bad("nach dem Rennen: „Ironman Frankfurt war vor 8 Tagen“ fehlt");
   // Kalender-Abo: Link öffnet die Kalender-App (webcal), die Datei liegt daneben und ist ein Kalender

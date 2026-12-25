@@ -46,6 +46,10 @@ test("Wochenplan: erste und letzte Woche ohne Pfeil weiter, Erholungswoche, Term
   assert.match(first, /aria-label="Woche davor" disabled/); assert.ok(!/aria-label="Woche danach" disabled/.test(first));
   assert.match(text(first), /in 3 Wochen/); assert.match(text(first), /Montag 11\.01\. Reise, kein Plan/);
   assert.match(text(PV.weekHtml(week("2027-03-29"), ui, { today: "2027-03-29" })), /Erholungswoche/);
+  // vergangene Woche: „gemacht“ wie in „Alle Wochen“; am Sonntag der Woche noch „bisher“
+  const done = (today) => text(PV.weekHtml(week("2027-03-08"), ui, { today, actual: 9.2 }));
+  assert.match(done("2027-03-15"), /Soll 17,5 h · gemacht 9,2 h/); assert.ok(!/bisher/.test(done("2027-03-15")));
+  assert.match(done("2027-03-14"), /bisher 9,2 h/);
   const race = text(PV.weekHtml(week("2027-04-19"), ui, { today: "2027-04-12" }));
   assert.match(race, /Nächste Woche/); assert.match(race, /Konstanzer Triathlon/); assert.match(race, /Kein Leg Day: noch 4 Tage|Keine Kraft mehr: noch 2 Tage/);
   // ohne Soll (Reise): kein erfundenes Wochenziel

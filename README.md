@@ -251,7 +251,8 @@ Mit `?heute=JJJJ-MM-TT` im Link öffnet sich die Seite so, als wäre ein anderer
 Der Teil nach `#` wählt wie immer den Tab. Damit lässt sich vor dem 12.01. prüfen, was an einem Tag im Plan steht.
 
 - Oben steht ein Streifen „Testansicht: Mo., 22.02.2027“ mit „Beenden“. „Beenden“ öffnet dieselbe Seite und
-  denselben Tab ohne Test-Datum. Ohne `?heute=` ist alles wie immer; gespeichert wird nichts.
+  denselben Tab ohne Test-Datum. Ohne `?heute=` ist alles wie immer; gespeichert wird nichts. Häkchen in der
+  Packliste und ausgeblendete Hinweise gelten in der Testansicht nur bis zum Neuladen.
 - Uhrzeit ist 09:00 Ortszeit am Test-Datum. Alles, was „heute“ braucht, fragt eine Stelle:
   [`js/clock.js`](js/clock.js) (`Clock.current.now()`, in `js/app.js` als `nowDate()`).
 - In der Testansicht wird die Garmin-Bereitschaft nicht genutzt (alte Werte, also kein „angepasst“), und die

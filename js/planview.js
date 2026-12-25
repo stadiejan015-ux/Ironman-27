@@ -74,7 +74,7 @@
     const tiles = t ? SPORTS.filter(([k]) => t[k] > 0).map(([k, l]) => ui.tile({ cat: k === "event" ? "activity" : k, label: l, value: `${h1(t[k])}<small>h</small>` })).join("") : "";
     return `<div class="week-head wp-head"><div class="week-nav">${arrow(prev, "←", "Woche davor")}<span class="week-range">${range(w)}</span>${arrow(next, "→", "Woche danach")}</div></div>
       <div class="card wp-top"><h2>${esc(w.phases.map((p) => p.name).join(" → "))}</h2>
-        <p class="muted">${[rel, t ? `Soll <b>${h1(t.total)}&nbsp;h</b>` : "", t && actual != null ? `bisher <b>${h1(actual)}&nbsp;h</b>` : ""].filter(Boolean).join(" · ")}</p>
+        <p class="muted">${[rel, t ? `Soll <b>${h1(t.total)}&nbsp;h</b>` : "", t && actual != null ? `${utc(w.sunday) < utc(today) ? "gemacht" : "bisher"} <b>${h1(actual)}&nbsp;h</b>` : ""].filter(Boolean).join(" · ")}</p>
         ${badges ? `<p class="wp-badges">${badges}</p>` : ""}
         ${tiles ? `<div class="mtiles four">${tiles}</div>` : ""}</div>
       <div class="wp-grid">${w.days.map((d, i) => dayHtml(d, i, ui)).join("")}</div>`;
