@@ -63,6 +63,8 @@
  *     status "replaced": Wintersport ab winterReplaceMin (Ski alpin ab alpineReplaceMin) ersetzt alle offenen
  *     Einheiten, nachgeholt wird nichts. Gestern ab winterEasyNextDayMin Wintersport → harte Einheit heute locker.
  *     Offene Einheiten stehen vorn (die zweite rückt nach) und werden an die Bereitschaft angepasst.
+ *     Getauschte Tage: Was in dieser Woche an einem anderen Tag gemacht wurde und dort nicht im Plan stand, schließt die
+ *     offene Einheit derselben Sportart (mindestens dayRules.movedShare der Dauer; by.on = Datum). Nie Tests und Termine.
  *   mergeActs(acts, { twins }) → Strava und Garmin ohne Doppelte: Garmin-Einheit fällt weg, wenn Strava sie auch hat
  *     (Start ±20 min, egal welche Sportart; oder gleiche Gruppe, Dauer ±60 s, Start ±12 h). Stravas Sportart gilt.
  *     twins: true hängt die weggefallene Garmin-Einheit als twin an die Strava-Einheit (Kalorien, js/energy.js).
@@ -451,7 +453,7 @@
   }
 
   // ---------- Was heute schon da ist: erledigt, ersetzt durch Wintersport, Folgetag locker ----------
-  const RULES = { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 };
+  const RULES = { doneShare: 0.5, movedShare: 0.8, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 };
   const GROUP_LABEL = { swim: "Schwimmen", bike: "Rad", run: "Lauf", strength: "Kraft" };
   const STRAVA = {
     Swim: ["swim"], Run: ["run"], TrailRun: ["run"], VirtualRun: ["run"],
@@ -522,6 +524,7 @@
       if (s.min == null) return;
       if (s.sport === "event") {
         const sec = sum(now.filter((a) => a.g.group !== "alpine").map((a) => a.sec));
+        now.forEach((_, j) => used.add(j));      // alles am Termin gehört zum Wettkampf
         if (sec > 0 && sec >= s.min * 60 * R.doneShare) closed.set(i, { ...s, status: "done", by: { label: "Wettkampf", min: Math.round(sec / 60) } });
         return;
       }
@@ -535,17 +538,52 @@
     if (rep && day.kind !== "event") sessions.forEach((s, i) => {
       if (!closed.has(i) && s.min != null) closed.set(i, { ...s, status: "replaced", by: { label: rep.label, min: rep.min } });
     });
-    return { closed, winter: w, alpine: al };
+    return { closed, winter: w, alpine: al, left: now.filter((_, j) => !used.has(j)) };
+  }
+  // Getauschte Tage: Eine offene Einheit gilt als erledigt, wenn in derselben Woche an einem anderen Tag noch eine übrige
+  // Einheit derselben Sportart da ist (mindestens movedShare der Dauer). Jede Einheit zählt einmal, der nächste Tag zuerst,
+  // bei Gleichstand der frühere. Tests und Termine gehören an ihren Tag.
+  function moveSessions(days, R) {
+    const pairs = [];
+    days.forEach((d, k) => d.sessions.forEach((s, i) => {
+      if (s.min == null || !GROUP_LABEL[s.sport] || s.test || (s.status && s.status !== "missed")) return;
+      days.forEach((x, kx) => { if (kx !== k) x.left.forEach((a, j) => {
+        if (a.g.group === s.sport && a.sec >= s.min * 60 * R.movedShare) pairs.push([Math.abs(kx - k), k > kx ? 1 : 0, -s.min, k, i, kx, j]);
+      }); });
+    }));
+    pairs.sort((a, b) => { const q = a.findIndex((v, z) => v !== b[z]); return q < 0 ? 0 : a[q] - b[q]; });
+    const shut = new Set(), used = new Set();
+    for (const [, , , k, i, kx, j] of pairs) {
+      if (shut.has(`${k}-${i}`) || used.has(`${kx}-${j}`)) continue;
+      shut.add(`${k}-${i}`); used.add(`${kx}-${j}`);
+      const s = days[k].sessions[i], a = days[kx].left[j];
+      days[k].sessions[i] = { ...s, status: "done", by: { label: GROUP_LABEL[s.sport], min: Math.round(a.sec / 60), on: ymd(a.n) } };
+    }
+  }
+  // Mo–So mit dem, was schon da ist (all = Einheiten ohne Doppelte, t = heute): Status je Einheit
+  function weekDays(season, mon, all, t, R) {
+    const days = Array.from({ length: 7 }, (_, k) => {
+      const n = mon + k, day = dayPlan(season, ymd(n));
+      const when = isNaN(t) || n > t ? "future" : n === t ? "today" : "past", now = when === "future" ? [] : actsOn(all, n);
+      const prev = groupDay(actsOn(all, n - 1), "winter");
+      const sessions = easeAfterWinter(day, day.sessions.map((s) => ({ ...s })), prev, R);
+      const c = closeSessions(day, sessions, now, R);
+      // vorbei und nicht gemacht: nur Einheiten nach Plan (kein Ruhetag, kein „Locker ankommen“)
+      const counts = (s) => s.min != null && (s.sport === "event" || SPORTS.includes(s.sport));
+      return { day, when, left: c.left, winter: { today: c.winter, alpine: c.alpine, yesterday: prev },
+        sessions: sessions.map((s, i) => c.closed.get(i) || (when === "past" && counts(s) ? { ...s, status: "missed" } : s)) };
+    });
+    moveSessions(days, R);
+    return days;
   }
 
   function todayPlan({ season, date, level = 0, acts = [] } = {}) {
     const R = { ...RULES, ...((season && season.dayRules) || {}) };
     const n = dn(date), day = dayPlan(season, date);
-    const all = mergeActs(acts), prev = groupDay(actsOn(all, n - 1), "winter");
-    const sessions = easeAfterWinter(day, day.sessions.map((s) => ({ ...s })), prev, R);
-    const c = closeSessions(day, sessions, actsOn(all, n), R);
-    const open = adjust({ ...day, sessions: sessions.filter((_, i) => !c.closed.has(i)) }, level);
-    return { day, sessions: open.concat(sessions.map((_, i) => c.closed.get(i)).filter(Boolean)), winter: { today: c.winter, alpine: c.alpine, yesterday: prev } };
+    if (isNaN(n)) return { day, sessions: [], winter: { today: groupDay([], "winter"), alpine: groupDay([], "alpine"), yesterday: groupDay([], "winter") } };
+    const d = weekDays(season, mondayOf(n), mergeActs(acts), n, R)[weekday(n)];
+    const open = adjust({ ...day, sessions: d.sessions.filter((s) => !s.status) }, level);
+    return { day, sessions: open.concat(d.sessions.filter((s) => s.status)), winter: d.winter };
   }
 
   // ---------- Ganze Wochen: Wochenplan mit Haken und alle Wochen bis zum Rennen ----------
@@ -554,16 +592,7 @@
     const R = { ...RULES, ...((season && season.dayRules) || {}) };
     const mon = mondayOf(dn(date)), t = dn(today);
     if (!season || isNaN(mon)) return null;
-    const all = mergeActs(acts);
-    const days = Array.from({ length: 7 }, (_, k) => {
-      const n = mon + k, day = dayPlan(season, ymd(n));
-      const when = isNaN(t) || n > t ? "future" : n === t ? "today" : "past";
-      const sessions = easeAfterWinter(day, day.sessions.map((s) => ({ ...s })), groupDay(actsOn(all, n - 1), "winter"), R);
-      const { closed } = when === "future" ? { closed: new Map() } : closeSessions(day, sessions, actsOn(all, n), R);
-      // vorbei und nicht gemacht: nur Einheiten nach Plan (kein Ruhetag, kein „Locker ankommen“)
-      const counts = (s) => s.min != null && (s.sport === "event" || SPORTS.includes(s.sport));
-      return { ...day, when, sessions: sessions.map((s, i) => closed.get(i) || (when === "past" && counts(s) ? { ...s, status: "missed" } : s)) };
-    });
+    const days = weekDays(season, mon, mergeActs(acts), t, R).map(({ day, when, sessions }) => ({ ...day, when, sessions }));
     return { monday: ymd(mon), sunday: ymd(mon + 6), days, ...weekInfo(season, mon, days) };
   }
   function weekInfo(season, mon, days) {

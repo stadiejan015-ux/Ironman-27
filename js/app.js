@@ -232,6 +232,7 @@
     // eigene Symbole statt überall dem Blitz: Schritte (Fußspuren), Body Battery (Batterie), Trainingsstatus/Belastung (Trendpfeil)
     steps: '<path d="M5.1 1.3c1.4 0 2.2 1.7 2.2 3.6 0 1.8-.7 3.2-2 3.2S3.3 6.8 3.3 5c0-2 .5-3.7 1.8-3.7zM3.6 9.1h3.1c.1 1.5-.4 2.8-1.6 2.8S3.4 10.7 3.6 9.1zM10.9 4.3c1.3 0 1.8 1.7 1.8 3.7 0 1.8-.7 3-2 3s-2-1.4-2-3.2c0-1.9.8-3.5 2.2-3.5zM9.3 12.1h3.1c.2 1.6-.3 2.8-1.5 2.8s-1.7-1.2-1.6-2.8z" fill="currentColor"/>',
     battery: '<rect x="1.4" y="4.4" width="11.6" height="7.2" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="3.2" y="6.2" width="5.6" height="3.6" rx=".8" fill="currentColor"/><path d="M14.4 6.7v2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    calendar: '<rect x="2" y="3" width="12" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 6.6h11.2M5.2 1.6v2.6M10.8 1.6v2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
     trend: '<path d="M1.8 12.2 6.1 7.9l2.7 2.7 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 5.3h4v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
   };
   const icon = (k, size = 16) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.other}</svg>`;
@@ -1421,8 +1422,102 @@
   // Plan des Tages (Phase, Termine, Vorlage) mit dem, was heute schon da ist, angepasst an die Bereitschaft
   function suggestion(now, rd) {
     const r = PL.todayPlan({ season: SEASON, date: now, level: planLevel(rd), acts: PLAN_ACTS });
-    const uses = (x, re) => re.test(String(x.detail || ""));
-    return { day: r.day, sessions: r.sessions.map((x) => ({ ...x, usesFtp: uses(x, /\{(ss|p2)\}/), usesCss: uses(x, /\{css\}/), detail: PL.fill(x.detail, D.zones) })) };
+    return { day: r.day, sessions: r.sessions.map(withValues) };
+  }
+  // Text einer Einheit mit deinen Werten (Watt, Pace, Puls); usesFtp/usesCss: Hinweis, wenn der Testwert alt ist
+  function withValues(x) {
+    const uses = (re) => re.test(String(x.detail || ""));
+    return { ...x, usesFtp: uses(/\{(ss|p2|im)\}/), usesCss: uses(/\{css\}/), detail: PL.fill(x.detail, D.zones) };
+  }
+  // Verpflegung bei langen Einheiten (js/fuel.js, Richtwerte fuel in js/data.js)
+  const FU = window.Fuel, FUEL = window.TRAINING.fuel || null;
+  const fuelOf = (s) => (FU && FUEL && !s.status ? FU.fuelFor(s, FUEL) : null);
+  // Aufgeklappte Details einer Einheit, gleich in „Heute dran“ und im Wochenplan. gym: Ziele fürs Gym zeigen
+  function sessionDetail(s, { when = "today", gym = true, note = "" } = {}) {
+    const plan = `„${esc(s.title)}“${s.min != null ? ` (geplant ${fmtMin(s.min)})` : ""}`;
+    if (s.status === "done") {
+      const at = s.by.on ? `Am ${fmtDate(parse(s.by.on), { weekday: "short", day: "2-digit", month: "2-digit" })}` : when === "today" ? "Heute" : "An diesem Tag";
+      return `<p>${at} schon ${esc(s.by.label)} ${fmtMin(s.by.min)} – das zählt für ${plan}.</p>`;
+    }
+    if (s.status === "replaced") return `<p>${when === "today" ? "Heute" : "An diesem Tag"} ${fmtMin(s.by.min)} ${esc(s.by.label)} – das ersetzt „${esc(s.title)}“. Nachgeholt wird nichts.</p>`;
+    const f = fuelOf(s), tests = [s.usesFtp && testState("ftp").text, s.usesCss && testState("css").text].filter(Boolean);
+    return `<p>${esc(s.detail || "")}</p>${f ? `<p>${esc(f.text)}</p>` : ""}${tests.map((t) => `<p class="test-note">${esc(t)}</p>`).join("")}`
+      + `${gym && s.sport === "strength" ? gymTargets(s.title) : ""}${note ? `<p class="due-note">${esc(note)}</p>` : ""}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}`;
+  }
+
+  /* ---------- Vorausschau: Morgen, Wochenplan Mo–So, alle Wochen bis zum Rennen (js/planview.js) ---------- */
+  const PV = window.PlanView;
+  const PV_UI = { icon: (c) => rowIcon(c), chev: CHEV_R, check: CHECK, tile: (o) => htile({ mini: true, ...o }) };
+  const isoMon = (iso, add = 0) => ymdLocal(addDays(monday(parse(iso)), add * 7));
+  // Erster und letzter Montag mit Plan (season.weekFrom bis zum Ende der letzten Phase)
+  const PLAN_SPAN = PV && PL && SEASON && SEASON.weekFrom && (SEASON.phases || []).length
+    ? { first: isoMon(SEASON.weekFrom), last: isoMon(SEASON.phases[SEASON.phases.length - 1].to) } : null;
+  const weekTotal = (mon) => { const t = PL.weekTargets(SEASON, mon); return t ? t.total : null; };
+  // Zeile „Morgen“ in Heute; vor dem ersten Plantag (Reise): „Dein Plan ab …“
+  function tomorrowRow(now) {
+    if (!PLAN_SPAN) return "";
+    const iso = ymdLocal(addDays(now, 1)), t = PV.daySummary(PL.dayPlan(SEASON, iso)), from = SEASON.weekFrom;
+    const row = (label, title, sub, to) => `<li><a class="ios-row next-row" href="#heute-plan-${to}">${rowIcon("activity", "calendar")}
+      <span class="row-main"><span class="row-cat c-activity">${label}</span><span class="row-title">${esc(title)}</span><span class="row-sub">${esc(sub)}</span></span>${CHEV_R}</a></li>`;
+    if (t) return row("Morgen", t.title, `${t.min ? `zusammen ${fmtMin(t.min)}, ` : ""}zum Wochenplan`, iso);
+    const first = iso < from ? PL.dayPlan(SEASON, from).phase : null;
+    return first ? row("Vorschau", `Dein Plan ab ${dmS(parse(from))}`, `${first.name}, erste Woche ${hDec(weekTotal(PLAN_SPAN.first))} h`, from) : "";
+  }
+  // Ansicht „Wochenplan“ (#heute-plan, #plan-woche, auch mit Datum dahinter): ← → blättert ohne neuen Eintrag im Verlauf
+  function renderWeekPlan(body, arg, base) {
+    const now = nowDate(), today = ymdLocal(now), { first, last } = PLAN_SPAN;
+    const want = isoMon(arg || today), mon = want < first ? first : want > last ? last : want;
+    const w = PL.weekPlan(SEASON, mon, { acts: PLAN_ACTS, today });
+    const soon = ymdLocal(addDays(now, 6));
+    w.days = w.days.map((d) => ({ ...d, sessions: d.when === "today" && d.sessions.length ? suggestion(now, readiness()).sessions : d.sessions.map(withValues) }));
+    const started = mon <= today;
+    body.innerHTML = PV.weekHtml(w, { ...PV_UI, detail: (s, d) => sessionDetail(s, { when: d.when, gym: d.when !== "past" && d.date <= soon }) }, {
+      today, prev: mon > first ? isoMon(mon, -1) : null, next: mon < last ? isoMon(mon, 1) : null,
+      actual: started ? PL.weekActual(PLAN_ACTS, mon, SEASON).planned : null })
+      + `<div class="card list-card wp-more"><ul class="ios-list"><li><a class="ios-row more-row" href="#plan-wochen"><span class="row-main"><span class="row-title">Alle Wochen bis zum Rennen</span></span>${CHEV_R}</a></li></ul></div>
+        <p class="muted wp-foot">Watt, Tempo und Puls rechnen mit deinen heutigen Werten. Am Tag selbst passt „Heute“ den Plan an deine Bereitschaft an. Tauschst du Tage in derselben Woche, zählt die Einheit trotzdem.</p>`;
+    body.querySelectorAll("[data-wp]").forEach((b) => b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      document.getElementById(b.dataset.wp).hidden = !open;
+    }));
+    body.querySelectorAll("[data-wp-go]").forEach((b) => b.addEventListener("click", () => {
+      const back = b.getAttribute("aria-label"), id = `${base}-${b.dataset.wpGo}`;
+      history.replaceState(history.state, "", `#${id}`);
+      pv.id = id;
+      renderWeekPlan(body, b.dataset.wpGo, base);
+      const again = [...body.querySelectorAll("[data-wp-go]")].find((x) => x.getAttribute("aria-label") === back);
+      if (again && !again.disabled) again.focus({ preventScroll: true });
+    }));
+  }
+  // Ansicht „Alle Wochen“ (#plan-wochen): Soll je Woche als Balken, darunter die Liste nach Phasen
+  function renderAllWeeks(body) {
+    const today = ymdLocal(nowDate()), list = PL.seasonWeeks(SEASON, SEASON.weekFrom), cur = isoMon(today);
+    const act = (m) => PL.weekActual(PLAN_ACTS, m, SEASON).planned;
+    body.innerHTML = `<div class="card"><div class="chart" id="wksChart"></div>${C.legend(["swim", "bike", "run", "strength"].map((k) => ({ label: CATS[k].label, color: CATS[k].color })).concat(list.some((w) => w.targets && w.targets.event > 0) ? [{ label: "Wettkampf", color: "var(--accent)" }] : []))}</div>`
+      + PV.weeksHtml(list, PV_UI, { today, href: (m) => `#plan-woche-${m}`, actual: act });
+    const box = $("#wksChart"), ax = C.zeroAxis(Math.max(...list.map((w) => (w.targets ? w.targets.total : 0))));
+    const top = list.reduce((a, w) => (w.targets && w.targets.total > a.targets.total ? w : a), list[0]);
+    const KEYS = [["swim", "Schwimmen"], ["bike", "Rad"], ["run", "Laufen"], ["strength", "Kraft"], ["event", "Wettkampf"]];
+    const colorOf = (k) => (k === "event" ? "var(--accent)" : CATS[k].color);
+    const at = (w) => range(parse(w.monday), parse(w.sunday));
+    mount(box, (W) => {
+      box.innerHTML = C.barChart({ width: W, height: C.LARGE, aria: `Soll-Stunden je Woche bis zum Rennen, ${list.length} Wochen, höchstens ${hDec(top.targets.total)} Stunden (${at(top)})`, y: { ...ax, fmt: tickFmt(ax, " h") },
+        bands: list.map((w) => ({ label: dmS(parse(w.monday)), current: w.monday === cur, stacks: KEYS.map(([k]) => ({ v: w.targets ? w.targets[k] : 0, color: colorOf(k) })) })) });
+      bindSel(box, { summary: { label: "Umfangreichste Woche", value: hv(hDec(top.targets.total), "h"), period: at(top) },
+        select: (i) => { const w = list[i]; return { label: w.deload ? "Erholungswoche" : w.phases.map((p) => p.short || p.name).join(" → "), value: hv(hDec(w.targets.total), "h"), period: at(w),
+          detail: selRows(KEYS.filter(([k]) => w.targets[k] > 0).map(([k, l]) => [colorOf(k), l, `${hDec(w.targets[k])} h`])) }; } });
+    });
+  }
+  // Karte oben im Tab Plan: Wochenplan und alle Wochen
+  function planLinks() {
+    const box = $("#planLinks");
+    if (!box || !PLAN_SPAN) return;
+    const today = ymdLocal(nowDate()), cur = isoMon(today), over = cur > PLAN_SPAN.last, wait = cur < PLAN_SPAN.first;
+    const row = (href, key, title, sub) => `<li><a class="ios-row" href="#${href}">${rowIcon("activity", key)}<span class="row-main"><span class="row-title">${title}</span><span class="row-sub">${sub}</span></span>${CHEV_R}</a></li>`;
+    const weeks = PL.seasonWeeks(SEASON, today).length;
+    box.innerHTML = `<ul class="ios-list ic">${over ? "" : row("plan-woche", "calendar", "Wochenplan", wait ? `ab ${dmS(parse(SEASON.weekFrom))}, erste Woche ${hDec(weekTotal(PLAN_SPAN.first))}&nbsp;h` : `Diese Woche ${hDec(weekTotal(cur))}&nbsp;h, jeder Tag mit allen Einheiten`)}
+      ${row("plan-wochen", "trend", "Alle Wochen", over ? "Rückblick auf die Saison" : `${weeks} ${weeks === 1 ? "Woche" : "Wochen"} mit Plan bis zum Rennen`)}</ul>`;
   }
 
   /* ---------- Essen heute (js/energy.js): grobe Untergrenze aus Grundumsatz, Alltag, Training und Gewichtstrend ---------- */
@@ -1577,12 +1672,10 @@
       // ohne Wochen-Minimum (flex.minimum: null) keine Ringe
       main = `<div class="card today-main-card">${sg.week ? ringsBlock(sg.week) : ""}
         <div class="mini-title"${sg.week ? "" : ' style="margin-top:0"'}>Heute dran</div>
-        <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}</ul>${kcalLine(energyToday(now, gymOpen), "Die Ausdauer ist auf der Reise freiwillig und zählt erst, wenn du sie gemacht hast.")}</div>`;
+        <ul class="ios-list ic due-list">${dueRows(rows)}${equipRow(eq)}${tomorrowRow(now)}</ul>${kcalLine(energyToday(now, gymOpen), "Die Ausdauer ist auf der Reise freiwillig und zählt erst, wenn du sie gemacht hast.")}</div>`;
     } else {
       const { day, sessions } = suggestion(now, rd), cp = currentPhase(now);
       const left = cp ? Math.ceil((cp.end - now) / DAY / 7) : 0;
-      const tFtp = testState("ftp").text, tCss = testState("css").text;
-      const testNotes = (s) => [s.usesFtp && tFtp, s.usesCss && tCss].filter(Boolean).map((t) => `<p class="test-note">${esc(t)}</p>`).join("");
       const ev = day.event;
       const rows = sessions.map((s, i) => {
         const isEvent = s.sport === "event";
@@ -1590,25 +1683,21 @@
           : isEvent ? (ev && ev.type === "main" ? "Rennen" : ev && ev.type === "training" ? "Termin" : "Wettkampf")
           : CATS[s.sport] ? CATS[s.sport].label : "Training";
         const kind = isEvent ? "heute" : s.type === "hard" ? "intensiv" : s.type === "rest" ? "Erholung" : s.type === "strength" ? "im Gym" : "locker";
-        const note = i === 0 && day.note && day.kind === "plan" ? `<p class="due-note">${esc(day.note)}</p>` : "";
+        const note = i === 0 && day.note && day.kind === "plan" ? day.note : "";
         const cat = isEvent ? "activity" : CATS[s.sport] ? s.sport : "other";
-        // schon erledigt (gleiche Sportart, mindestens halb so lang) oder durch Wintersport ersetzt: Haken statt Vorschlag
-        if (s.status === "done") return { key: `session${i}`, cat, label, value: esc(s.title),
-          line: `<span class="due-ok">${CHECK} erledigt</span> · ${esc(s.by.label)} ${fmtMin(s.by.min)}`,
-          detail: `<p>Heute schon ${esc(s.by.label)} ${fmtMin(s.by.min)} – das zählt für „${esc(s.title)}“${s.min != null ? ` (geplant ${fmtMin(s.min)})` : ""}.</p>` };
-        if (s.status === "replaced") return { key: `session${i}`, cat, label, value: esc(s.title),
-          line: `ersetzt durch ${esc(s.by.label)}`,
-          detail: `<p>Heute ${fmtMin(s.by.min)} ${esc(s.by.label)} – das ersetzt „${esc(s.title)}“. Nachgeholt wird nichts.</p>` };
+        // schon erledigt (heute oder an einem getauschten Tag) oder durch Wintersport ersetzt: Haken statt Vorschlag
+        if (s.status) return { key: `session${i}`, cat, label, value: esc(s.title), line: PV.sessionLine(s, PV_UI), detail: sessionDetail(s) };
+        const f = fuelOf(s);
         return { key: `session${i}`, cat, label,
           value: s.min != null ? `${esc(s.title)} · ${fmtMin(s.min)}` : esc(s.title),
-          line: [kind, s.when, s.changed ? "angepasst" : ""].filter(Boolean).join(", "),
-          detail: `<p>${esc(s.detail || "")}</p>${testNotes(s)}${s.sport === "strength" ? gymTargets(s.title) : ""}${note}${s.changed ? `<p class="due-note">Angepasst: ${esc(s.changed)}</p>` : ""}` };
+          line: [kind, s.when, s.changed ? "angepasst" : "", f ? f.short : ""].filter(Boolean).join(", "),
+          detail: sessionDetail(s, { note }) };
       });
       if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: "Kein Plan für heute", line: "frei",
         detail: "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
       if (cp) rows.push({ key: "phase", cat: "activity", label: "Phase", value: esc(cp.short), line: `noch ${left} ${left === 1 ? "Woche" : "Wochen"}`,
         detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
-      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}</ul>${kcalLine(energyToday(now, sessions))}</div>`;
+      main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}${tomorrowRow(now)}</ul>${kcalLine(energyToday(now, sessions))}</div>`;
     }
     // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
     const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;
@@ -2151,8 +2240,21 @@
   const PUSH = {
     "training-aktivitaeten": { tab: "training", back: "Training", title: "Aktivitäten", render: (b) => renderAllActivities(b) },
     "plan-phasen": { tab: "plan", back: "Plan", title: "Alle Phasen", render: (b) => renderAllPhases(b) },
+    ...(PLAN_SPAN ? {
+      "heute-plan": { tab: "heute", back: "Heute", title: "Wochenplan", render: renderWeekPlan },
+      "plan-woche": { tab: "plan", back: "Plan", title: "Wochenplan", render: renderWeekPlan },
+      "plan-wochen": { tab: "plan", back: "Plan", title: "Alle Wochen", render: renderAllWeeks },
+    } : {}),
   };
-  const pv = { id: null, pushed: false, opener: null };
+  // Hash einer Ansicht, auch mit Datum: „plan-woche-2027-03-08“ → { base: "plan-woche", arg: "2027-03-08" }
+  const pushOf = (id) => {
+    if (PUSH[id]) return { base: id, arg: null };
+    const m = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(id || "");
+    return m && PUSH[m[1]] && !isNaN(parse(m[2])) ? { base: m[1], arg: m[2] } : null;
+  };
+  // link: gerade per Link geöffnet ({ opener, from }); der Verlaufseintrag merkt sich das (history.state.push), auch über
+  // mehrere Ansichten und nach dem Neuladen. scroll: Position je Ansicht für „Zurück“.
+  const pv = { id: null, link: null, opener: null, scroll: {} };
   const pushEl = $("#pushView"), pushScroll = $("#pushScroll"), mainEl = $("main");
   const PARALLAX = 24;   // % um die der Tab dahinter nach links rückt
   function updatePushBar() {
@@ -2164,13 +2266,20 @@
   }
   pushScroll.addEventListener("scroll", () => requestAnimationFrame(updatePushBar), { passive: true });
   function openPush(id) {
-    const P = PUSH[id];
-    pv.id = id;
-    $("#pushBackLabel").textContent = P.back;
-    $("#pushBack").setAttribute("aria-label", `Zurück zu ${P.back}`);
+    const { base, arg } = pushOf(id), P = PUSH[base], link = pv.link, was = pv.id;
+    if (link) history.replaceState({ push: true, from: link.from }, "");
+    if (was) pv.scroll[was] = pushScroll.scrollTop;   // Ansicht über Ansicht: Position für „Zurück“
+    else { pv.scroll = {}; pv.opener = link && link.opener; }
+    pv.id = id; pv.link = null;
+    const back = (history.state && history.state.push && history.state.from) || P.back;
+    $("#pushBackLabel").textContent = back;
+    $("#pushBack").setAttribute("aria-label", `Zurück zu ${back}`);
     $("#pushTitle").textContent = P.title; $("#pushBarTitle").textContent = P.title;
-    P.render($("#pushBody"));
-    pushEl.hidden = false; pushScroll.scrollTop = 0;
+    $("#pushBody").innerHTML = "";
+    pushEl.hidden = false;
+    P.render($("#pushBody"), arg, base);
+    pushScroll.scrollTop = link ? 0 : pv.scroll[id] || 0;
+    if (was && pushScroll.animate && !reduceMotion()) pushScroll.animate([{ opacity: 0, transform: `translateX(${link ? 24 : -24}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     document.documentElement.classList.add("push-open");
     mainEl.setAttribute("inert", "");
     void pushEl.offsetWidth;   // Startzustand zeichnen, dann hereinschieben
@@ -2181,7 +2290,7 @@
   function closePush() {
     if (!pv.id) return;
     const opener = pv.opener;
-    pv.id = null; pv.pushed = false; pv.opener = null;
+    pv.id = null; pv.link = null; pv.opener = null;
     pushEl.classList.remove("open", "dragging"); mainEl.classList.remove("dragging");
     pushEl.style.transform = ""; mainEl.style.transform = "";
     document.documentElement.classList.remove("push-open");
@@ -2192,8 +2301,8 @@
   // Zurück: per Link geöffnet → im Verlauf zurück; per Direktlink → Hash des Tabs setzen
   function pushBack() {
     if (!pv.id) return;
-    if (pv.pushed) { history.back(); return; }
-    history.replaceState(null, "", `#${PUSH[pv.id].tab}`);
+    if (history.state && history.state.push) { history.back(); return; }
+    history.replaceState(null, "", `#${PUSH[pushOf(pv.id).base].tab}`);
     route();
   }
   $("#pushBack").addEventListener("click", pushBack);
@@ -2297,7 +2406,7 @@
   testBanner();
   today(); recovery(); gymSection(); calendarSection();
   freshBanner();
-  hero(); kpis(); insights(); season(); volumeChart(); disciplines(); raceReady(); predictionHistory(); zone2(); activities();
+  hero(); kpis(); insights(); planLinks(); season(); volumeChart(); disciplines(); raceReady(); predictionHistory(); zone2(); activities();
   /* ---------- Tabs: #heute, #training, #erholung, #plan; alte Anker (#zone2 …) öffnen den passenden Tab ---------- */
   const TABS = ["heute", "training", "erholung", "plan"];
   const tabScroll = {};   // jede Tab merkt sich ihre Scroll-Position
@@ -2348,11 +2457,12 @@
   function route() {
     const id = decodeURIComponent(location.hash.slice(1));
     // Detailansicht, z. B. #erholung-hrv: passenden Tab zeigen und das Blatt öffnen
-    if (PUSH[id]) {   // eigene Ansicht von rechts (z. B. #training-aktivitaeten)
+    const push = pushOf(id);
+    if (push) {   // eigene Ansicht von rechts (z. B. #training-aktivitaeten, #plan-woche-2027-03-08)
       if (md.key) closeMetric();
       if (wks.open) closeWeek();
-      if (showTab(PUSH[id].tab)) window.scrollTo(0, tabScroll[curTab] || 0);
-      if (pv.id !== id) { if (pv.id) closePush(); else mdScrollY = window.scrollY; openPush(id); }
+      if (showTab(PUSH[push.base].tab)) window.scrollTo(0, tabScroll[curTab] || 0);
+      if (pv.id !== id) { if (!pv.id) mdScrollY = window.scrollY; openPush(id); }
       return;
     }
     const metric = metricOfHash(id);
@@ -2389,7 +2499,7 @@
     const h = decodeURIComponent(a.getAttribute("href").slice(1));
     if (metricOfHash(h)) { md.pushed = true; md.opener = a; }
     else if (h === "heute-woche") { wks.pushed = true; wks.opener = a; }
-    else if (PUSH[h]) { pv.pushed = true; pv.opener = a; }
+    else if (pushOf(h)) pv.link = { opener: a, from: pv.id ? PUSH[pushOf(pv.id).base].title : null };
   });
   const wSheet = $("#weekSheet");
   setupSheet(wSheet);

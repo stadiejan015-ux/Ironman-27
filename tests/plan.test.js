@@ -737,6 +737,39 @@ test("Wochenplan: 7 Tage mit Haken für Erledigtes, offene Tage der Vergangenhei
   assert.equal(PL.weekPlan(SEASON, "2026-12-21", {}).targets, null);
 });
 
+test("Getauschte Tage: Was an einem anderen Tag der Woche gemacht ist, gilt als erledigt (jede Einheit nur einmal)", () => {
+  const strength = (iso, min) => ({ start: iso, sport: "WeightTraining", sec: min * 60, src: "strava" });
+  // Woche ab 08.03.: Leg Day vom Montag am Dienstag nachgeholt, der vom Donnerstag schon am Mittwoch gemacht
+  const acts = [st("2027-03-08T07:00", "Run", 60), strength("2027-03-09T18:00", 70), st("2027-03-10T07:00", "Run", 55), strength("2027-03-10T18:00", 65)];
+  const w = PL.weekPlan(SEASON, "2027-03-11", { acts, today: "2027-03-11" });
+  const legs = (k) => w.days[k].sessions.find((x) => x.title === "Leg Day");
+  assert.deepEqual([legs(0).status, legs(0).by.on, legs(0).by.min], ["done", "2027-03-09", 70]);
+  assert.deepEqual([legs(3).status, legs(3).by.on, legs(3).by.min], ["done", "2027-03-10", 65]);
+  assert.equal(w.days[1].sessions.find((x) => x.sport === "swim").status, "missed");
+  // „Heute“ sagt dasselbe: kein zweiter Leg Day am Donnerstag, Schwimmen bleibt offen und steht vorn
+  const t = PL.todayPlan({ season: SEASON, date: "2027-03-11", acts });
+  assert.deepEqual(t.sessions.map((x) => [x.title, x.status || null]), [["Schwimmen Technik", null], ["Leg Day", "done"]]);
+  assert.equal(t.sessions[1].by.on, "2027-03-10");
+  // am selben Tag gemacht: kein „on“
+  assert.equal(w.days[0].sessions.find((x) => x.title === "Lauf locker").by.on, undefined);
+});
+
+test("Getauschte Tage: zu kurz, andere Woche, Test und Termin zählen nicht als getauscht", () => {
+  // Extra-Lauf 30 min am Montagabend ersetzt nicht die Intervalle am Mittwoch (55 min)
+  const extra = [st("2027-03-08T07:00", "Run", 60), st("2027-03-08T19:00", "Run", 30)];
+  assert.equal(PL.todayPlan({ season: SEASON, date: "2027-03-10", acts: extra }).sessions[0].status, undefined);
+  // Leg Day am Sonntag davor zählt nicht für die neue Woche
+  const before = [{ start: "2027-03-07T18:00", sport: "WeightTraining", sec: 4200, src: "strava" }];
+  assert.ok(PL.weekPlan(SEASON, "2027-03-08", { acts: before, today: "2027-03-08" }).days.every((d) => d.sessions.every((x) => !x.status)));
+  // FTP-Test am 27.01.: eine Extra-Fahrt am Dienstag ersetzt ihn nicht
+  const rides = [st("2027-01-26T07:00", "Ride", 60), st("2027-01-26T18:00", "Ride", 70)];
+  const ftp = PL.todayPlan({ season: SEASON, date: "2027-01-27", acts: rides }).sessions.find((x) => x.test === "ftp");
+  assert.equal(ftp && ftp.status, undefined); assert.ok(ftp);
+  // Termin: nur am Tag selbst
+  const evs = PL.weekPlan(SEASON, "2027-04-24", { acts: [st("2027-04-23T09:00", "Run", 80)], today: "2027-04-25" }).days[5].sessions[0];
+  assert.deepEqual([evs.sport, evs.status], ["event", "missed"]);
+});
+
 test("Alle Wochen bis zum Rennen: Soll, langer Lauf und lange Fahrt je Woche", () => {
   const all = PL.seasonWeeks(SEASON, "2027-01-12");
   assert.equal(all.length, 24); assert.equal(all[0].monday, "2027-01-11"); assert.equal(all[23].monday, "2027-06-21");

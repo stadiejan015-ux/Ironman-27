@@ -73,8 +73,9 @@ window.TRAINING = {
     // Sportart da ist (Strava oder Garmin), mindestens doneShare × geplante Dauer. Wintersport (Skitour, Langlauf,
     // Rollski, Schneeschuh) ab winterReplaceMin Minuten am Tag bzw. Ski alpin/Snowboard ab alpineReplaceMin: alle noch
     // offenen Einheiten gelten als ersetzt, nachgeholt wird nichts. Ab winterEasyNextDayMin Minuten Wintersport ist
-    // die harte Einheit am Folgetag locker.
-    dayRules: { doneShare: 0.5, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 },
+    // die harte Einheit am Folgetag locker. Tage getauscht: Eine Einheit an einem anderen Tag derselben Woche schließt die
+    // geplante, wenn sie mindestens movedShare × geplante Dauer hat und dort nicht im Plan stand (nie Tests und Termine).
+    dayRules: { doneShare: 0.5, movedShare: 0.8, winterReplaceMin: 90, alpineReplaceMin: 180, winterEasyNextDayMin: 180 },
     // Wochenvorlage Mo–So für den Tagesvorschlag (js/plan.js). min = Minuten in einer vollen Woche (zusammen 19 h),
     // max = Obergrenze, wenn die Woche hochskaliert wird. type: easy = locker, hard = intensiv, strength = Kraft
     // (bleibt immer bei min). Die Ausdauer-Einheiten werden gemeinsam auf das Wochenziel der Phase skaliert,
@@ -266,6 +267,18 @@ window.TRAINING = {
     // [kg] unter den 7 davor → [kcal] Zuschlag. Nie ein Abzug.
     trend: { days: 14, minWeighings: 6, steps: [[0.8, 300], [0.4, 200]] },
     round: 100,            // Ergebnis auf so viele kcal gerundet
+  },
+
+  // Verpflegung (js/fuel.js): Richtwerte für lange Rad- und Laufeinheiten und Termine, kein persönlicher Ernährungsplan.
+  // carbs: [ab so vielen Minuten, g pro Stunde von, bis]. Über mixFrom g pro Stunde nimmt der Darm nur mit Glukose + Fruktose
+  // auf. Quellen: Jeukendrup 2014 (Kohlenhydrate nach Dauer), ACSM 2007 (Trinken 0,4–0,8 l pro Stunde), Burke 2011
+  // (Carb-Loading 10–12 g pro kg und Tag in den letzten 36–48 h vor Rennen über 90 min). Links stehen in README „Verpflegung“.
+  fuel: {
+    fromMin: 75,
+    carbs: [[75, 30, 60], [150, 60, 90]],
+    mixFrom: 60,
+    drinkMl: [400, 800],
+    loading: { days: 2, gPerKg: [10, 12], fromH: 1.5 },
   },
 
   // Eigene Herzfrequenz-Zonen (ersetzen die Strava-Standardzonen auf der ganzen Seite).
