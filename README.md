@@ -324,7 +324,8 @@ Darstellung und Bedienung:
 - **Adresse:** Jede Ansicht hat einen eigenen Hash, z. B. `#erholung-hrv`. „Zurück“ im Browser schließt sie, ein
   Link führt direkt hin.
 - **Erholung-Tab:** Die 4 großen Kacheln zeigen eine Mini-Linie der letzten 7 Tage. Alle Kacheln und Listenzeilen
-  öffnen ihre Detailansicht.
+  öffnen ihre Detailansicht. „Ø 7 Tage“ zählt nur die letzten 7 Kalendertage. Meldet Garmin keinen HRV-Status (nach
+  Nächten ohne Uhr), steht dort der Schnitt, und der Wert der Nacht zählt gegen deinen Normalbereich.
 - **Zone 2:** Die Kacheln Pace bei 144 bpm, Watt bei 140 bpm, Entkopplung und Anteil Z1–2 öffnen
   `#erholung-z2pace`, `-z2watts`, `-z2dec` und `-z2zones`. Die Diagramme stehen jetzt dort. Pace und Watt zeigen
   den Median der Einheiten, die Pace mit „schneller = oben“. Beim Z1–2-Anteil kannst du zwischen Alle, Laufen und

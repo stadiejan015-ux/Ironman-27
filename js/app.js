@@ -1364,16 +1364,11 @@
   const G_LOADS = G.loads ? G.loads.filter((l) => !ignored({ date: l.start, sport: l.type, name: l.name || "" })) : null;
   const gDays = (G.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
   const gLast = (key) => { for (let i = gDays.length - 1; i >= 0; i--) if (gDays[i][key] != null) return gDays[i]; return null; };
-  const gAvg = (key, n, skipLast = false) => {
-    const vals = gDays.slice(skipLast ? -n - 1 : -n, skipLast ? -1 : undefined).map((d) => d[key]).filter((v) => v != null);
-    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-  };
   const latestWeight = gLast("weight");
   if (latestWeight) D.athlete.weightKg = latestWeight.weight;
 
   const STATUS_DE = { PRODUCTIVE: "Produktiv", MAINTAINING: "Erhaltend", RECOVERY: "Erholung", UNPRODUCTIVE: "Unproduktiv", DETRAINING: "Leistungsabbau", OVERREACHING: "Überlastung", PEAKING: "Höchstform", STRAINED: "Strapaziert", NO_STATUS: "Kein Status" };
-  const statusDe = (s) => { if (!s) return null; const k = String(s).replace(/_\d+$/, ""); return STATUS_DE[k] || k; };
-  const HRV_DE = { BALANCED: "Ausgeglichen", UNBALANCED: "Unausgeglichen", LOW: "Niedrig", POOR: "Schlecht" };
+  const statusDe = (s) => { if (!s) return null; const k = String(s).replace(/_\d+$/, ""); return STATUS_DE[k] || "Unbekannt"; };
 
   // Garmin-Werte gelten nur für heute (js/freshness.js, garminToday): Tag mit heutigem Datum und Schlaf oder
   // Garmin-Bereitschaft. Sonst zeigt die Karte den letzten Wert als „gestern“ (fresh: false), Plan und
@@ -1391,12 +1386,8 @@
       const v = today.sleepScore;
       add("Sleep Score", `${v}${today.sleepH ? ` (${nf(today.sleepH, 1)} h)` : ""}`, v >= 80 ? "good" : v >= 60 ? "ok" : "bad", v);
     }
-    if (today.hrv != null || today.hrvStatus) {
-      const st = today.hrvStatus;
-      let score = st === "BALANCED" ? 85 : st === "UNBALANCED" ? 55 : st ? 30 : null;
-      if (score == null && today.hrvWeekly) { const r = today.hrv / today.hrvWeekly; score = Math.max(0, Math.min(100, (r - 0.7) / 0.3 * 100)); }
-      add("HRV", `${today.hrv ?? "–"} ms${st ? " (" + (HRV_DE[st] || st) + ")" : ""}`, score >= 70 ? "good" : score >= 45 ? "ok" : "bad", score);
-    }
+    const hrv = window.Metrics.hrvStatus(today);
+    if (hrv.score != null) add("HRV", `${today.hrv ?? "–"} ms${hrv.label ? ` (${hrv.label})` : ""}`, hrv.score >= 70 ? "good" : hrv.score >= 45 ? "ok" : "bad", hrv.score);
     const bb = today.bbHigh ?? today.bbNow;
     if (bb != null) add("Body Battery", `${bb}${today.bbNow != null && today.bbHigh != null ? ` (jetzt ${today.bbNow})` : ""}`, bb >= 70 ? "good" : bb >= 40 ? "ok" : "bad", bb);
     if (today.rhr != null) {
@@ -2519,7 +2510,7 @@
     const el = $("#recovery");
     if (!gDays.length) { $("#recoverySection").hidden = true; return; }
     const last = (k) => gLast(k)?.[k];
-    const avg7 = (k) => gAvg(k, 7);
+    const avg7 = (k) => MX.recentAvg(gDays, k, ymdLocal(nowDate()));
     const v = (x, d = 0, unit = "") => (x == null ? "–" : `${nf(x, d)}${unit ? `<small>${unit}</small>` : ""}`);
     const when = (k) => (gLast(k) ? dayLabel(gLast(k).date) : "");
     const sleepVal = (h) => { if (h == null) return "–"; let H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H++; M = 0; } return `${H}<small>h</small> ${M}<small>min</small>`; };
@@ -2535,7 +2526,7 @@
     };
     const tiles = [
       mtile("sleep", "Schlaf", sleepVal(last("sleepH")), last("sleepScore") != null ? `Sleep Score ${nf(last("sleepScore"))}` : a("sleepH", 1, " h"), when("sleepH")),
-      mtile("hrv", "HRV", v(last("hrv"), 0, "ms"), gLast("hrvStatus") ? HRV_DE[last("hrvStatus")] || last("hrvStatus") : a("hrv", 0, " ms"), when("hrv")),
+      mtile("hrv", "HRV", v(last("hrv"), 0, "ms"), MX.hrvStatus(gLast("hrv")).label || a("hrv", 0, " ms"), when("hrv")),
       mtile("rhr", "Ruhepuls", v(last("rhr"), 0, "bpm"), a("rhr", 0, " bpm"), when("rhr")),
       mtile("readiness", "Bereitschaft", v(last("readiness")), last("recoveryH") != null ? `Erholungszeit ${nf(last("recoveryH"))} h` : "", when("readiness")),
     ];

@@ -90,6 +90,15 @@ Keine Funde.
 - **Status: behoben** (Paket 9). 5 Tage davor und 7 Tage danach sind kürzer und ohne harte Einheiten (`calm` am Termin). Der
   Test spielt jeden Samstag und Sonntag vom 13.03. bis 11.04. durch.
 
+### W9 · Garmins „NONE“ zählte als schlechte HRV (gefunden am 25.12.2026)
+
+- **Was:** Nach Nächten ohne Uhr meldet Garmin statt eines HRV-Status „NONE“. Die Kachel zeigte das englische Wort. Fehlt an
+  so einem Tag auch Garmins Bereitschaft, rechnet die Seite sie selbst aus und wertete „NONE“ als schlecht (30 von 100
+  Punkten). Dazu zählte „Ø 7 Tage“ ältere Tage mit, wenn Tage fehlten (Ruhepuls 48 statt 49).
+- **Warum ein Problem:** Die Bereitschaft wäre bis zu 11 Punkte zu niedrig gewesen und hätte den Plan unnötig leichter gemacht,
+  obwohl deine HRV mit 69 ms im Normalbereich lag.
+- **Status: behoben** (Paket 9). An den 137 Tagen mit HRV-Daten ändert sich nur der 25.12.
+
 ## Später
 
 Diese Punkte waren bei der Prüfung dokumentiert, aber nicht geändert. Nichts davon verfälschte eine Zahl. Was seitdem

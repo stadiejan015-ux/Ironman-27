@@ -57,7 +57,7 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
     Zusammenfassung kopieren (C5), Plan als Kalender-Abo.
   - Prognose: Schwimmen aus mindestens 5 Einheiten, „Was dein Ziel braucht“ (F1), Gegenprobe mit deiner besten langen
     Fahrt (F3, Teil).
-  - Absicherungen (A5, D4, S2, S9–S14, S17–S20, W7, W8) und automatische Tests bei jedem Pull Request.
+  - Absicherungen (A5, D4, S2, S9–S14, S17–S20, W7–W9) und automatische Tests bei jedem Pull Request.
 
 ## Deine Saison
 
@@ -170,8 +170,8 @@ ROADMAP.md um. Sag mir vorher kurz deinen Plan.“
 
 ### Weitere Ideen aus den alten Etappen
 
-- **E1/E2 · Marathon-Karte:** Der Aufbau der langen Läufe steht seit Paket 9 im Plan. Offen sind eine Karte mit Pulsband
-  und Richt-Pace für den Marathon in Zone 2 und die Erholung danach. Lohnt sich, sobald das Datum feststeht.
+- **E1/E2 · Marathon-Karte:** Der Aufbau der langen Läufe und die leichteren Tage rund um den Marathon stehen seit Paket 9
+  im Plan. Offen ist eine Karte mit Pulsband und Richt-Pace. Lohnt sich, sobald das Datum feststeht.
 - **F4 · Ergebnis beim Termin:** Konstanzer Triathlon mit Zeit je Disziplin; dazu ein Punkt an Termin-Tagen im Kalender.
 - **G3 · Nach dem Rennen:** Ergebnis gegen Prognose. („Saison abgeschlossen“ steht seit Paket 9 da.)
 - **Kleinigkeiten aus den Paketen:** Die Wochenkarte zeigt montags und dienstags die Vorwoche (Absicht, als Rückblick).
@@ -207,7 +207,7 @@ ROADMAP.md um. Sag mir vorher kurz deinen Plan.“
 Die Antworten ändern keinen Code, nur Einträge in `js/data.js`. Du kannst sie jederzeit nachreichen. „Heute“ erinnert
 dich an den Marathon und das Trainingslager, wenn es Zeit wird.
 
-1. **Marathon:** Welches Datum, sobald es feststeht?
+1. **Marathon:** Welches Datum? Am besten passt Sa 27.03., danach kommt die Erholungswoche.
 2. **Trainingsreise im Februar:** Welche Sportarten, und gibt es dort ein Schwimmbad?
 3. ~~**Mai:** Was kannst du unterwegs trainieren?~~ Beantwortet: Laufen, Schwimmen, Gym, kein Rad.
 4. ~~**Winter bis 19.02.:** Soll-Stunden oder nur Richtwerte?~~ Beantwortet: Soll ab 12.01.2027.
