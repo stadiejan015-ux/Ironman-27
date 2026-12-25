@@ -1,0 +1,3626 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ironman-27//Trainingsplan//DE
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Ironman-Plan
+NAME:Ironman-Plan
+X-APPLE-CALENDAR-COLOR:#FF3B30
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:20270112-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Locker ankommen · 30 min
+DESCRIPTION:Nach dem Rückflug: 30 min ganz locker (Spaziergang\, lockeres 
+ Rad oder Schwimmen)\, Mobility\, viel trinken und früh schlafen. Kein Tra
+ ining nach Plan.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270113-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Locker ankommen · 30 min
+DESCRIPTION:Nach dem Rückflug: 30 min ganz locker (Spaziergang\, lockeres 
+ Rad oder Schwimmen)\, Mobility\, viel trinken und früh schlafen. Kein Tra
+ ining nach Plan.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270114-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Locker ankommen · 30 min
+DESCRIPTION:Nach dem Rückflug: 30 min ganz locker (Spaziergang\, lockeres 
+ Rad oder Schwimmen)\, Mobility\, viel trinken und früh schlafen. Kein Tra
+ ining nach Plan.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270115-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Schwimmen locker · 25 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 2 × 300 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270115-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270116-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Langer Lauf · 40 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270116-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Technik-Schwimmen · 35 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270117-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+SUMMARY:Lange Ausfahrt locker · 1:40 h
+DESCRIPTION:Gleiche Dauer\, ruhig in Zone 2 (158–215 W\, Puls 130–152 b
+ pm) statt Sweet Spot oder Intervallen.\n\nVerpflegung (Richtwert): 30–60
+  g Kohlenhydrate pro Stunde\, zusammen etwa 50–100 g. Trinken: 400–800
+  ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270117-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270118-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Lauf locker · 35 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270118-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270119-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Schwimmen locker · 35 min
+DESCRIPTION:Lockeres Schwimmen mit Technikfokus\, keine harten Serien.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270119-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Rad Zone 2 · 55 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270120-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Lauf locker · 35 min
+DESCRIPTION:Gleiche Dauer\, aber nur Zone 2 nach Puls (130–152 bpm) statt
+  Intervallen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270120-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270121-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270121-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Schwimmen Technik · 30 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270122-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:Schwimmen locker · 30 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270122-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270123-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Langer Lauf · 50 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270123-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Technik-Schwimmen · 50 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:Lange Ausfahrt locker · 2:10 h
+DESCRIPTION:Gleiche Dauer\, ruhig in Zone 2 (158–215 W\, Puls 130–152 b
+ pm) statt Sweet Spot oder Intervallen.\n\nVerpflegung (Richtwert): 30–60
+  g Kohlenhydrate pro Stunde\, zusammen etwa 70–130 g. Trinken: 400–800
+  ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270125-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Lauf locker · 35 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270125-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270126-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Schwimmen Serie · 35 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270126-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Rad Zone 2 · 55 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270126-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Morgen: FTP-Test
+DESCRIPTION:Heute nichts Hartes mehr und früh schlafen. Rolle\, Ventilator
+  und Getränk bereitstellen\, letzte große Mahlzeit 2–3 h vor dem Test.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270127-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Lauf locker · 35 min
+DESCRIPTION:Gleiche Dauer\, aber nur Zone 2 nach Puls (130–152 bpm) statt
+  Intervallen.\n\nFTP-Test heute: Lauf-Intervalle dafür locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270127-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:FTP-Test · 60 min
+DESCRIPTION:Ramp-Test auf Zwift wie am 24.10. (gleiche Rolle\, gleiche Powe
+ rquelle): 20 min einfahren\, Test bis zum Abbruch\, ausrollen. Danach Clau
+ de Code den Wert sagen\, z. B. „FTP-Test 27.01.: 268 W“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270128-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270128-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Schwimmen Technik · 30 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270128-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Morgen: CSS-Test
+DESCRIPTION:Heute locker. Für morgen: Uhr mitnehmen\, eine freie Bahn such
+ en und beide Zeiten merken (400 m und 200 m).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270129-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:CSS-Test · 45 min
+DESCRIPTION:10 min einschwimmen\, 400 m Kraul so schnell wie gleichmäßig 
+ möglich\, 5 min locker\, 200 m Kraul voll\, ausschwimmen – beide Zeiten
+  merken. Danach Claude Code die Zeiten sagen\, z. B. „CSS-Test 29.01.: 4
+ 00 m 7:05\, 200 m 3:20“. Gehen 400 m Kraul am Stück noch nicht: Test 2
+ –3 Wochen später.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270129-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Langer Lauf · 60 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Technik-Schwimmen · 40 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Vorbereitung: Trainingslager in 21 Tagen
+DESCRIPTION:Sag Claude Code\, welche Sportarten es dort gibt und ob ein Sch
+ wimmbad da ist. Dann passt der Plan fürs Lager.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270131-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Lange Ausfahrt · 2:10 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 70–130 g. Tri
+ nken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270131-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270201-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Lauf locker · 40 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270201-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270202-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Schwimmen Serie · 35 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270202-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Rad Zone 2 · 65 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270203-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:Lauf-Intervalle · 35 min
+DESCRIPTION:10 min einlaufen\, 3 × 4 min zügig (3 min Trabpause)\, 5 min 
+ auslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270203-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:Rad Zone 2 · 45 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270204-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270204
+DTEND;VALUE=DATE:20270205
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270204-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270204
+DTEND;VALUE=DATE:20270205
+SUMMARY:Schwimmen Technik · 35 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270205-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+SUMMARY:Schwimmen locker · 35 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270205-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270206-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:Langer Lauf · 70 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270206-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:Technik-Schwimmen · 45 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270207-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Lange Ausfahrt · 2:25 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 70–150 g. Tri
+ nken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270207-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270208-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Lauf locker · 40 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270208-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270209-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270209
+DTEND;VALUE=DATE:20270210
+SUMMARY:Schwimmen Serie · 40 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270209-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270209
+DTEND;VALUE=DATE:20270210
+SUMMARY:Rad Zone 2 · 70 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270210-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:Lauf-Intervalle · 40 min
+DESCRIPTION:10 min einlaufen\, 3 × 4 min zügig (3 min Trabpause)\, 5 min 
+ auslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270210-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:Rad Zone 2 · 50 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270211-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270211-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+SUMMARY:Schwimmen Technik · 40 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270212-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:Schwimmen locker · 40 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270212-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270213-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:Langer Lauf · 80 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 40–80 g. Trinken: 400–800 ml pro Stu
+ nde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270213-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:Technik-Schwimmen · 45 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270214-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+SUMMARY:Lange Ausfahrt · 2:45 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 170–250 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270214-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270215-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:Lauf locker · 45 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270215-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270216-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:Schwimmen Serie · 45 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270216-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:Rad Zone 2 · 75 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 40–80 g. Trinken: 400–800 ml pro Stunde\, bei Hitze 
+ eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270217-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270218
+SUMMARY:Lauf-Intervalle · 45 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270217-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270218
+SUMMARY:Rad Zone 2 · 55 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270218-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270218-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:Schwimmen Technik · 45 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270218-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:Vorbereitung: Trainingslager in 2 Tagen
+DESCRIPTION:Einpacken: Lauf-\, Rad- und Schwimmsachen\, Pulsgurt\, Ladeger
+ ät der Uhr\, Verpflegung für die langen Fahrten.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270219-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+SUMMARY:Schwimmen locker · 45 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270219-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270220-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Langer Lauf · 1:30 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 50–90 g. Trinken: 400–800 ml pro Stu
+ nde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270220-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Technik-Schwimmen · 60 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270221-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+SUMMARY:Lange Ausfahrt · 4:55 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 300–440 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270221-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+SUMMARY:Koppellauf · 30 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270222-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:Lauf locker · 65 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270223-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:Schwimmen Serie · 65 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270223-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:Rad Zone 2 · 1:50 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro Stunde\, bei Hitze
+  eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270224-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270224
+DTEND;VALUE=DATE:20270225
+SUMMARY:Lauf-Intervalle · 65 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270224-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270224
+DTEND;VALUE=DATE:20270225
+SUMMARY:Rad Zone 2 · 80 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).\n\nVerpfleg
+ ung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 40–8
+ 0 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270225-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:Schwimmen Technik · 65 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270226-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:Schwimmen locker · 65 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270227-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:Langer Lauf · 1:40 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 50–100 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270227-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:Technik-Schwimmen · 60 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270228-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Lange Ausfahrt · 4:45 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 290–430 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270228-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Koppellauf · 30 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270301-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Lauf locker · 30 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270301-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270302-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Schwimmen Serie · 30 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270302-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Rad Zone 2 · 55 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270303-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:Lauf-Intervalle · 30 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270303-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270304-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270304-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:Schwimmen Technik · 30 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270305-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:Schwimmen locker · 30 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270305-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270306-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:Langer Lauf · 70 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270306-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:Technik-Schwimmen · 25 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270307-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+SUMMARY:Lange Ausfahrt · 2:05 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 60–130 g. Tri
+ nken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270307-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270308-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Lauf locker · 55 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270308-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270309-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:Schwimmen Serie · 55 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270309-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:Rad Zone 2 · 1:35 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 50–100 g. Trinken: 400–800 ml pro Stunde\, bei Hitze
+  eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270310-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Lauf-Intervalle · 55 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270310-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Rad Zone 2 · 70 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270311-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270311-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:Schwimmen Technik · 55 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270312-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:Schwimmen locker · 55 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270312-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270313-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:Langer Lauf · 1:50 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270313-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:Technik-Schwimmen · 50 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270314-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+SUMMARY:Lange Ausfahrt · 3:35 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 220–320 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270314-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+SUMMARY:Koppellauf · 25 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270315-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Lauf locker · 65 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270315-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270316-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:Schwimmen Serie · 60 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270316-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:Rad Zone 2 · 1:50 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro Stunde\, bei Hitze
+  eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270317-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:Lauf-Intervalle · 60 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270317-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:Rad Zone 2 · 80 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).\n\nVerpfleg
+ ung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 40–8
+ 0 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270318-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270318-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:Schwimmen Technik · 60 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270319-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:Schwimmen locker · 60 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270319-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270320-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:Langer Lauf · 2:05 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–130 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270320-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:Technik-Schwimmen · 60 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270321-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270321
+DTEND;VALUE=DATE:20270322
+SUMMARY:Lange Ausfahrt · 4:05 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 240–370 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270321-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270321
+DTEND;VALUE=DATE:20270322
+SUMMARY:Koppellauf · 30 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270322-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:Lauf locker · 70 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270322-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270323-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:Schwimmen Serie · 70 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270323-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:Rad Zone 2 · 2:00 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 60–120 g. Trinken: 400–800 ml pro Stunde\, bei Hitze
+  eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270324-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:Lauf-Intervalle · 70 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270324-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:Rad Zone 2 · 85 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).\n\nVerpfleg
+ ung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 40–9
+ 0 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270325-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270325-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:Schwimmen Technik · 70 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270326-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:Schwimmen locker · 65 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270326-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270327-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:Langer Lauf · 2:20 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 70–140 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270327-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:Technik-Schwimmen · 60 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270328-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270328
+DTEND;VALUE=DATE:20270329
+SUMMARY:Lange Ausfahrt · 4:40 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 280–420 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270328-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270328
+DTEND;VALUE=DATE:20270329
+SUMMARY:Koppellauf · 35 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270329-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270329
+DTEND;VALUE=DATE:20270330
+SUMMARY:Lauf locker · 45 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270329-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270329
+DTEND;VALUE=DATE:20270330
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270330-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270330
+DTEND;VALUE=DATE:20270331
+SUMMARY:Schwimmen Serie · 45 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270330-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270330
+DTEND;VALUE=DATE:20270331
+SUMMARY:Rad Zone 2 · 75 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 40–80 g. Trinken: 400–800 ml pro Stunde\, bei Hitze 
+ eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270331-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Lauf-Intervalle · 45 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270331-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Rad Zone 2 · 55 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270401-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270401-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Schwimmen Technik · 45 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270402-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Schwimmen locker · 45 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270402-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270403-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+SUMMARY:Langer Lauf · 1:40 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 50–100 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270403-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+SUMMARY:Technik-Schwimmen · 35 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270404-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270404
+DTEND;VALUE=DATE:20270405
+SUMMARY:Lange Ausfahrt · 2:55 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 180–260 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270404-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270404
+DTEND;VALUE=DATE:20270405
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270405-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270405
+DTEND;VALUE=DATE:20270406
+SUMMARY:Lauf locker · 75 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+ \n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen
+  etwa 40–80 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270405-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270405
+DTEND;VALUE=DATE:20270406
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270406-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270406
+DTEND;VALUE=DATE:20270407
+SUMMARY:Schwimmen Serie · 75 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270406-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270406
+DTEND;VALUE=DATE:20270407
+SUMMARY:Rad Zone 2 · 2:15 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 70–140 g. Trinken: 400–800 ml pro Stunde\, bei Hitze
+  eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270407-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:Lauf-Intervalle · 75 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusa
+ mmen etwa 40–80 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher meh
+ r.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270407-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:Rad Zone 2 · 1:35 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).\n\nVerpfleg
+ ung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 50–1
+ 00 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270408-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270408-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+SUMMARY:Schwimmen Technik · 75 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270409-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270410
+SUMMARY:Schwimmen locker · 75 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270409-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270410
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270410-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:Langer Lauf · 2:35 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 60–90 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 160–230 g. Über 60 g pro Stunde nur m
+ it einer Mischung aus Glukose und Fruktose\, im Training langsam steigern.
+  Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270410-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:Technik-Schwimmen · 60 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270411-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270411
+DTEND;VALUE=DATE:20270412
+SUMMARY:Lange Ausfahrt · 5:20 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 320–480 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270411-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270411
+DTEND;VALUE=DATE:20270412
+SUMMARY:Koppellauf · 40 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270412-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:Lauf locker · 75 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+ \n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen
+  etwa 40–80 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270412-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270413-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270413
+DTEND;VALUE=DATE:20270414
+SUMMARY:Schwimmen Serie · 75 min
+DESCRIPTION:Einschwimmen 300 m\, z. B. 6 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270413-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270413
+DTEND;VALUE=DATE:20270414
+SUMMARY:Rad Zone 2 · 3:00 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.\n\nVerpflegung (Richtwert): 60–90 g Kohlenhydrate pro Stund
+ e\, zusammen etwa 180–270 g. Über 60 g pro Stunde nur mit einer Mischun
+ g aus Glukose und Fruktose\, im Training langsam steigern. Trinken: 400–
+ 800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270414-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:Lauf-Intervalle · 75 min
+DESCRIPTION:15 min einlaufen\, 4 × 4 min zügig (3 min Trabpause)\, auslau
+ fen.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusa
+ mmen etwa 40–80 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher meh
+ r.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270414-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:Rad Zone 2 · 2:00 h
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).\n\nVerpfleg
+ ung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, zusammen etwa 60–1
+ 20 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270415-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270415-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:Schwimmen Technik · 75 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270416-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270417
+SUMMARY:Schwimmen locker · 75 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 3 × 400 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270416-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270417
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270417-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:Langer Lauf · 2:45 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 60–90 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 170–250 g. Über 60 g pro Stunde nur m
+ it einer Mischung aus Glukose und Fruktose\, im Training langsam steigern.
+  Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270417-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:Technik-Schwimmen · 60 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270417-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:Vorbereitung: Konstanzer Triathlon in 7 Tagen
+DESCRIPTION:Rad prüfen und beide Wechsel einmal durchspielen: Helm\, Start
+ nummernband\, Schuhe. Startzeit beim Veranstalter nachsehen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270418-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+SUMMARY:Lange Ausfahrt · 5:30 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  15 min Sweet Spot (252–266 W\, draußen Puls oben in Zone 3\, 153–175
+  bpm) mit 5 min locker dazwischen. Verpflegung üben.\n\nVerpflegung (Rich
+ twert): 60–90 g Kohlenhydrate pro Stunde\, zusammen etwa 330–500 g. Ü
+ ber 60 g pro Stunde nur mit einer Mischung aus Glukose und Fruktose\, im T
+ raining langsam steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze ehe
+ r mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270418-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+SUMMARY:Koppellauf · 60 min
+DESCRIPTION:Direkt nach dem Rad locker in Zone 2 (Zone-2-Tempo)\, kurze sch
+ nelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270419-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270419
+DTEND;VALUE=DATE:20270420
+SUMMARY:Lauf locker · 35 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270419-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270419
+DTEND;VALUE=DATE:20270420
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270420-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:Schwimmen Serie · 35 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270420-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:Rad Zone 2 · 60 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270421-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270421
+DTEND;VALUE=DATE:20270422
+SUMMARY:Lauf-Intervalle · 35 min
+DESCRIPTION:10 min einlaufen\, 3 × 4 min zügig (3 min Trabpause)\, 5 min 
+ auslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270421-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270421
+DTEND;VALUE=DATE:20270422
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270422-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+SUMMARY:Schwimmen Technik · 35 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.\n\nKeine Kraft mehr: noch 2 Tage bis „Konsta
+ nzer Triathlon\, Sprint“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270423-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270423
+DTEND;VALUE=DATE:20270424
+SUMMARY:Kurz locker · 30 min
+DESCRIPTION:30 min ganz locker (Lauf oder Rad) mit 3 kurzen Steigerungen à
+  15–20 s. Morgen: Konstanzer Triathlon\, Sprint.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270423-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270423
+DTEND;VALUE=DATE:20270424
+SUMMARY:Vorbereitung: Konstanzer Triathlon in 1 Tag
+DESCRIPTION:Tasche packen (Packliste: Tab Plan\, Rennplan)\, Reifen aufpump
+ en\, früh schlafen. Frühstück 2–3 h vor dem Start\, so wie du es kenn
+ st.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270424-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+SUMMARY:Konstanzer Triathlon\, Sprint
+DESCRIPTION:Wettkampftag: einlaufen bzw. einfahren nach Gefühl\, danach lo
+ cker ausrollen. Kein weiteres Training.\n\nVerpflegung im Rennen (Richtwer
+ t): 30–60 g Kohlenhydrate pro Stunde\, so wie im Training geübt. Trinke
+ n: 400–800 ml pro Stunde\, bei Hitze eher mehr.\n\nPackliste: Tab Plan\,
+  „Rennplan“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270425-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270425
+DTEND;VALUE=DATE:20270426
+SUMMARY:Erholung
+DESCRIPTION:Erholung nach „Konstanzer Triathlon\, Sprint“: kein Trainin
+ g nach Plan. Spazieren\, Mobility\; bei Lust 20–30 min ganz locker schwi
+ mmen oder radeln.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270426-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270426
+DTEND;VALUE=DATE:20270427
+SUMMARY:Erholung
+DESCRIPTION:Erholung nach „Konstanzer Triathlon\, Sprint“: kein Trainin
+ g nach Plan. Spazieren\, Mobility\; bei Lust 20–30 min ganz locker schwi
+ mmen oder radeln.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270427-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270427
+DTEND;VALUE=DATE:20270428
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270427-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270427
+DTEND;VALUE=DATE:20270428
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270428-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270428
+DTEND;VALUE=DATE:20270429
+SUMMARY:Lauf-Intervalle · 25 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270428-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270428
+DTEND;VALUE=DATE:20270429
+SUMMARY:Rad Zone 2 · 30 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270429-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270429
+DTEND;VALUE=DATE:20270430
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270429-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270429
+DTEND;VALUE=DATE:20270430
+SUMMARY:Schwimmen Technik · 25 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270430-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Schwimmen locker · 25 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 2 × 300 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270430-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270501-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Langer Lauf · 1:50 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270501-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Technik-Schwimmen · 20 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270502-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270502
+DTEND;VALUE=DATE:20270503
+SUMMARY:Lauf locker · 20 min
+DESCRIPTION:Gleichmäßig locker in Zone 2 (Zone-2-Tempo\, Puls 130–152 b
+ pm)\, zum Schluss ein paar kurze schnelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270503-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270503-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270504-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270504
+DTEND;VALUE=DATE:20270505
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270505-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270505
+DTEND;VALUE=DATE:20270506
+SUMMARY:Lauf-Intervalle · 25 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270506-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270506
+DTEND;VALUE=DATE:20270507
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270506-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270506
+DTEND;VALUE=DATE:20270507
+SUMMARY:Schwimmen Technik · 25 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270507-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270507
+DTEND;VALUE=DATE:20270508
+SUMMARY:Schwimmen locker · 20 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 2 × 300 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270507-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270507
+DTEND;VALUE=DATE:20270508
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270508-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+SUMMARY:Langer Lauf · 1:50 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270508-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+SUMMARY:Technik-Schwimmen · 20 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270509-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270509
+DTEND;VALUE=DATE:20270510
+SUMMARY:Lauf locker · 20 min
+DESCRIPTION:Gleichmäßig locker in Zone 2 (Zone-2-Tempo\, Puls 130–152 b
+ pm)\, zum Schluss ein paar kurze schnelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270510-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270510-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270511-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270511
+DTEND;VALUE=DATE:20270512
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270512-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270512
+DTEND;VALUE=DATE:20270513
+SUMMARY:Lauf-Intervalle · 25 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270513-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270513-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:Schwimmen Technik · 25 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270514-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270515
+SUMMARY:Schwimmen locker · 20 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 2 × 300 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270514-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270515
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270515-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:Langer Lauf · 1:50 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270515-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:Technik-Schwimmen · 20 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270516-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270516
+DTEND;VALUE=DATE:20270517
+SUMMARY:Lauf locker · 20 min
+DESCRIPTION:Gleichmäßig locker in Zone 2 (Zone-2-Tempo\, Puls 130–152 b
+ pm)\, zum Schluss ein paar kurze schnelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270517-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270518
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270517-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270518
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270518-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270518
+DTEND;VALUE=DATE:20270519
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270519-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270519
+DTEND;VALUE=DATE:20270520
+SUMMARY:Lauf-Intervalle · 25 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270520-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270520-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:Schwimmen Technik · 25 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270521-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270522
+SUMMARY:Schwimmen locker · 20 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 2 × 300 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270521-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270522
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270522-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270522
+DTEND;VALUE=DATE:20270523
+SUMMARY:Langer Lauf · 1:50 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270522-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270522
+DTEND;VALUE=DATE:20270523
+SUMMARY:Technik-Schwimmen · 20 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270523-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270523
+DTEND;VALUE=DATE:20270524
+SUMMARY:Lauf locker · 20 min
+DESCRIPTION:Gleichmäßig locker in Zone 2 (Zone-2-Tempo\, Puls 130–152 b
+ pm)\, zum Schluss ein paar kurze schnelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270524-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270525
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270524-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270525
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270525-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270525
+DTEND;VALUE=DATE:20270526
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270526-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270526
+DTEND;VALUE=DATE:20270527
+SUMMARY:Lauf-Intervalle · 25 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270527-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270528
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270527-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270528
+SUMMARY:Schwimmen Technik · 25 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270528-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:Schwimmen locker · 20 min
+DESCRIPTION:Gleichmäßig locker\, z. B. 2 × 300 m mit Pull-Buoy\, Fokus W
+ asserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270528-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270529-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270529
+DTEND;VALUE=DATE:20270530
+SUMMARY:Langer Lauf · 1:50 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–110 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270529-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270529
+DTEND;VALUE=DATE:20270530
+SUMMARY:Technik-Schwimmen · 20 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270530-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:Lauf locker · 20 min
+DESCRIPTION:Gleichmäßig locker in Zone 2 (Zone-2-Tempo\, Puls 130–152 b
+ pm)\, zum Schluss ein paar kurze schnelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270530-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:Vorbereitung: Ironman Frankfurt in 28 Tagen
+DESCRIPTION:Rad zur Durchsicht geben: Reifen\, Kette\, Bremsen. Lange Einhe
+ iten ab jetzt nur mit der Verpflegung vom Renntag.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270531-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270531-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270601-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Schwimmen Serie · 35 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270601-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Rad Zone 2 · 60 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270602-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Lauf-Intervalle · 35 min
+DESCRIPTION:10 min einlaufen\, 3 × 4 min zügig (3 min Trabpause)\, 5 min 
+ auslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270602-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270603
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270603-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270603
+DTEND;VALUE=DATE:20270604
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270603-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270603
+DTEND;VALUE=DATE:20270604
+SUMMARY:Schwimmen Technik · 35 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270604-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+SUMMARY:Freiwasser mit Neo · 35 min
+DESCRIPTION:Gleichmäßig locker im Neo\, alle 8–10 Züge nach vorn schau
+ en. Nie allein und mit Boje. Ohne Freiwasser im Becken\, Fokus Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270604-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270605-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270605
+DTEND;VALUE=DATE:20270606
+SUMMARY:Langer Lauf · 2:00 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–120 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270605-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270605
+DTEND;VALUE=DATE:20270606
+SUMMARY:Technik-Schwimmen · 25 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270606-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270606
+DTEND;VALUE=DATE:20270607
+SUMMARY:Lange Fahrt im Renntempo · 4:00 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  40 min im Ironman-Tempo (194–209 W\, draußen Puls oben in Zone 2) mit 
+ 10 min locker dazwischen\, am ersten Wochenende nur 3 × 20 min. Rad\, Kle
+ idung und Verpflegung wie am Renntag.\n\nVerpflegung (Richtwert): 60–90 
+ g Kohlenhydrate pro Stunde\, zusammen etwa 240–360 g. Über 60 g pro Stu
+ nde nur mit einer Mischung aus Glukose und Fruktose\, im Training langsam 
+ steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270606-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270606
+DTEND;VALUE=DATE:20270607
+SUMMARY:Koppellauf · 30 min
+DESCRIPTION:Direkt nach dem Rad: 20 min im geplanten Marathon-Tempo (6:52 /
+ km)\, dann locker auslaufen. Bewusst bremsen\, die Beine laufen am Anfang 
+ zu schnell.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270607-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270607
+DTEND;VALUE=DATE:20270608
+SUMMARY:Lauf locker · 35 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270607-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270607
+DTEND;VALUE=DATE:20270608
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270608-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270608
+DTEND;VALUE=DATE:20270609
+SUMMARY:Schwimmen Serie · 35 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 200 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 200 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270608-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270608
+DTEND;VALUE=DATE:20270609
+SUMMARY:Rad Zone 2 · 60 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270609-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270609
+DTEND;VALUE=DATE:20270610
+SUMMARY:Lauf-Intervalle · 35 min
+DESCRIPTION:10 min einlaufen\, 3 × 4 min zügig (3 min Trabpause)\, 5 min 
+ auslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270609-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270609
+DTEND;VALUE=DATE:20270610
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270610-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270610-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:Schwimmen Technik · 35 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270611-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270612
+SUMMARY:Freiwasser mit Neo · 35 min
+DESCRIPTION:Gleichmäßig locker im Neo\, alle 8–10 Züge nach vorn schau
+ en. Nie allein und mit Boje. Ohne Freiwasser im Becken\, Fokus Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270611-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270612
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270612-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270613
+SUMMARY:Langer Lauf · 2:00 h
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.\n\nVerpflegung (Richtwert): 30–60 g Kohlenh
+ ydrate pro Stunde\, zusammen etwa 60–120 g. Trinken: 400–800 ml pro St
+ unde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270612-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270613
+SUMMARY:Technik-Schwimmen · 25 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270613-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270613
+DTEND;VALUE=DATE:20270614
+SUMMARY:Lange Fahrt im Renntempo · 4:00 h
+DESCRIPTION:Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, darin 3 ×
+  40 min im Ironman-Tempo (194–209 W\, draußen Puls oben in Zone 2) mit 
+ 10 min locker dazwischen\, am ersten Wochenende nur 3 × 20 min. Rad\, Kle
+ idung und Verpflegung wie am Renntag.\n\nVerpflegung (Richtwert): 60–90 
+ g Kohlenhydrate pro Stunde\, zusammen etwa 240–360 g. Über 60 g pro Stu
+ nde nur mit einer Mischung aus Glukose und Fruktose\, im Training langsam 
+ steigern. Trinken: 400–800 ml pro Stunde\, bei Hitze eher mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270613-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270613
+DTEND;VALUE=DATE:20270614
+SUMMARY:Koppellauf · 30 min
+DESCRIPTION:Direkt nach dem Rad: 20 min im geplanten Marathon-Tempo (6:52 /
+ km)\, dann locker auslaufen. Bewusst bremsen\, die Beine laufen am Anfang 
+ zu schnell.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270613-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270613
+DTEND;VALUE=DATE:20270614
+SUMMARY:Vorbereitung: Ironman Frankfurt in 14 Tagen
+DESCRIPTION:Ab jetzt nichts Neues mehr: Schuhe\, Kleidung\, Riegel und Gels
+  wie in den langen Einheiten. Rennplan im Tab Plan durchgehen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270614-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270614
+DTEND;VALUE=DATE:20270615
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nPuffertag – bei schlechter HRV Lauf 30 min\, Leg Day nur Hauptübungen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270614-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270614
+DTEND;VALUE=DATE:20270615
+SUMMARY:Leg Day · 70 min
+DESCRIPTION:Kniebeuge\, Kreuzheben\, Beinpresse\, Beinstrecker\, Ausfallsch
+ ritte\; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + B
+ einstrecker 3x12x60“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270615-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270615-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Rad Zone 2 · 45 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270616-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270616
+DTEND;VALUE=DATE:20270617
+SUMMARY:Lauf-Intervalle · 25 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270616-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270616
+DTEND;VALUE=DATE:20270617
+SUMMARY:Rad Zone 2 · 30 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270617-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270617
+DTEND;VALUE=DATE:20270618
+SUMMARY:Schwimmen Technik · 25 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.\n\nKein Leg Day: noch 10 Tage bis „Ironman F
+ rankfurt“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270618-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270618
+DTEND;VALUE=DATE:20270619
+SUMMARY:Freiwasser mit Neo · 25 min
+DESCRIPTION:Locker im Neo mit 4 × 1 min im Renntempo\, alle 8–10 Züge n
+ ach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270618-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270618
+DTEND;VALUE=DATE:20270619
+SUMMARY:Oberkörper · 70 min
+DESCRIPTION:Bankdrücken als Hauptübung\, dazu Ziehen (Latzug\, Rudern) un
+ d 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270619-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270620
+SUMMARY:Langer Lauf · 60 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm)\, l
+ etzte 10 min etwas zügiger.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270619-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270620
+SUMMARY:Technik-Schwimmen · 20 min
+DESCRIPTION:Drills und lockere 50er\, Fokus Atmung und Wasserlage.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270620-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+SUMMARY:Ausfahrt im Renntempo · 1:40 h
+DESCRIPTION:Locker in Zone 2 (158–215 W\, draußen Puls 130–152 bpm)\, 
+ darin 3 × 10 min im Ironman-Tempo (194–209 W\, draußen Puls oben in Zo
+ ne 2) mit 5 min locker dazwischen. Danach Reifen\, Schaltung und Bremsen p
+ rüfen.\n\nVerpflegung (Richtwert): 30–60 g Kohlenhydrate pro Stunde\, z
+ usammen etwa 50–100 g. Trinken: 400–800 ml pro Stunde\, bei Hitze eher
+  mehr.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270620-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+SUMMARY:Koppellauf · 20 min
+DESCRIPTION:Direkt nach dem Rad im geplanten Marathon-Tempo (6:52 /km)\, ku
+ rze schnelle Schritte.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270620-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+SUMMARY:Vorbereitung: Ironman Frankfurt in 7 Tagen
+DESCRIPTION:Umfang runter\, kurze schnelle Abschnitte bleiben. Viel schlafe
+ n. Athleten-Info lesen: Startzeit\, Check-in\, Beutel. Packliste im Rennpl
+ an durchgehen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270621-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270621
+DTEND;VALUE=DATE:20270622
+SUMMARY:Lauf locker · 25 min
+DESCRIPTION:Gleichmäßig in Zone 2 (Zone-2-Tempo\, Puls 130–152 bpm).\n\
+ nKein Leg Day: noch 6 Tage bis „Ironman Frankfurt“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270622-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270622
+DTEND;VALUE=DATE:20270623
+SUMMARY:Schwimmen Serie · 25 min
+DESCRIPTION:Einschwimmen 200 m\, z. B. 4 × 100 m zügig\, gleichmäßig (2
+ 0 s Pause)\, 100 m locker.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270622-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270622
+DTEND;VALUE=DATE:20270623
+SUMMARY:Rad Zone 2 · 40 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm)\, Trittfrequ
+ enz 85–95.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270623-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270623
+DTEND;VALUE=DATE:20270624
+SUMMARY:Lauf-Intervalle · 20 min
+DESCRIPTION:8 min einlaufen\, 4 × 1 min zügig (1 min Trabpause)\, 5 min a
+ uslaufen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270623-session-2@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270623
+DTEND;VALUE=DATE:20270624
+SUMMARY:Rad Zone 2 · 30 min
+DESCRIPTION:Ruhig in Zone 2 (158–215 W\, Puls 130–152 bpm).
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270624-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270624
+DTEND;VALUE=DATE:20270625
+SUMMARY:Schwimmen Technik · 20 min
+DESCRIPTION:Drills (Abschlag\, Catch-up\, Seitlage)\, 8 × 50 m sauber\, ru
+ hige Atmung – kein Tempo.\n\nKeine Kraft mehr: noch 3 Tage bis „Ironma
+ n Frankfurt“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270625-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270625
+DTEND;VALUE=DATE:20270626
+SUMMARY:Freiwasser mit Neo · 20 min
+DESCRIPTION:Locker im Neo mit 4 × 1 min im Renntempo\, alle 8–10 Züge n
+ ach vorn schauen. Nie allein und mit Boje. Ohne Freiwasser im Becken.\n\nK
+ eine Kraft mehr: noch 2 Tage bis „Ironman Frankfurt“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270626-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270626
+DTEND;VALUE=DATE:20270627
+SUMMARY:Kurz locker · 30 min
+DESCRIPTION:30 min ganz locker (Lauf oder Rad) mit 3 kurzen Steigerungen à
+  15–20 s. Morgen: Ironman Frankfurt.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270626-prep-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270626
+DTEND;VALUE=DATE:20270627
+SUMMARY:Vorbereitung: Ironman Frankfurt in 1 Tag
+DESCRIPTION:Rad und Beutel abgeben\, die Zeiten stehen in der Athleten-Info
+ . Früh und bekannt essen\, alles für morgen hinlegen.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270627-session-1@ironman-27
+DTSTAMP:20261225T090601Z
+DTSTART;VALUE=DATE:20270627
+DTEND;VALUE=DATE:20270628
+SUMMARY:Ironman Frankfurt
+DESCRIPTION:Renntag. Pacing und Verpflegung wie geübt – viel Erfolg!\n\n
+ Verpflegung im Rennen (Richtwert): 60–90 g Kohlenhydrate pro Stunde\, so
+  wie im Training geübt. Über 60 g pro Stunde nur mit einer Mischung aus 
+ Glukose und Fruktose. Trinken: 400–800 ml pro Stunde\, bei Hitze eher me
+ hr.\n\nZwischenzeiten\, Mengen und Packliste: Tab Plan\, „Rennplan“.
+URL:https://stadiejan015-ux.github.io/Ironman-27/#heute
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

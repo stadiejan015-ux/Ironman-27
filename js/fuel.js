@@ -3,7 +3,8 @@
  * ------------------------------------------------------------------------------------------------------
  *   fuelFor(session, cfg) → { perH: [von, bis], total: [von, bis], drink: [von, bis], short, text } oder null
  *     Kohlenhydrate in g pro Stunde nach Dauer (cfg.carbs), nur für Rad, Lauf und Termine ab cfg.fromMin Minuten.
- *     total = zusammen für die ganze Einheit, auf 10 g gerundet.
+ *     total = zusammen für die ganze Einheit, auf 10 g gerundet; bei Terminen null, die Mengen je Abschnitt rechnet
+ *     js/raceplan.js (Schwimmen und Wechsel zählen dort nicht mit).
  *   loading({ season, date, kg, cfg }) → { days, g: [von, bis], kcal: [von, bis], event, text } oder null
  *     Carb-Loading in den letzten cfg.loading.days Tagen vor einem Termin, der länger als cfg.loading.fromH Stunden
  *     dauert (g pro kg Körpergewicht und Tag). kcal = nur aus diesen Kohlenhydraten (4 kcal pro g).
@@ -25,10 +26,11 @@
     if (!s || !cfg || !SPORTS.includes(s.sport) || !(s.min >= cfg.fromMin)) return null;
     const step = (cfg.carbs || []).filter(([from]) => s.min >= from).sort((a, b) => b[0] - a[0])[0];
     if (!step) return null;
-    const [, lo, hi] = step, h = s.min / 60, total = [r10(lo * h), r10(hi * h)], drink = cfg.drinkMl || null;
+    const [, lo, hi] = step, h = s.min / 60, race = s.sport === "event";
+    const total = race ? null : [r10(lo * h), r10(hi * h)], drink = cfg.drinkMl || null;
     const short = `${lo}–${hi} g Kohlenhydrate/h`;
-    const text = `Verpflegung (Richtwert): ${lo}–${hi} g Kohlenhydrate pro Stunde, zusammen etwa ${total[0]}–${total[1]} g.`
-      + (hi > cfg.mixFrom ? ` Über ${cfg.mixFrom} g pro Stunde nur mit einer Mischung aus Glukose und Fruktose, im Training langsam steigern.` : "")
+    const text = `Verpflegung ${race ? "im Rennen " : ""}(Richtwert): ${lo}–${hi} g Kohlenhydrate pro Stunde, ${race ? "so wie im Training geübt" : `zusammen etwa ${total[0]}–${total[1]} g`}.`
+      + (hi > cfg.mixFrom ? ` Über ${cfg.mixFrom} g pro Stunde nur mit einer Mischung aus Glukose und Fruktose${race ? "" : ", im Training langsam steigern"}.` : "")
       + (drink ? ` Trinken: ${drink[0]}–${drink[1]} ml pro Stunde, bei Hitze eher mehr.` : "");
     return { perH: [lo, hi], total, drink, short, text };
   }

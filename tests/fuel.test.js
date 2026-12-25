@@ -42,6 +42,14 @@ test("Marathon und Ironman bekommen Verpflegung, der Sprint nicht", () => {
   assert.ok(s == null || s.perH[1] <= 60, JSON.stringify(s));
 });
 
+test("Im Rennen: Menge pro Stunde ohne Summe (die steht je Abschnitt im Rennplan), kein Rat fürs Training", () => {
+  const f = FU.fuelFor(PL.dayPlan(SEASON, "2027-06-27").sessions[0], CFG);
+  assert.match(f.text, /^Verpflegung im Rennen \(Richtwert\): 60–90 g Kohlenhydrate pro Stunde/);
+  assert.ok(!/zusammen|langsam steigern/.test(f.text), f.text);     // 11,7 h × 90 g zählten Schwimmen und Wechsel mit
+  assert.match(f.text, /wie im Training geübt/); assert.match(f.text, /Glukose und Fruktose/); assert.match(f.text, /400–800 ml/);
+  assert.equal(f.total, null);
+});
+
 test("Carb-Loading: die 2 Tage vor dem Ironman, 10–12 g pro kg, bei 75 kg 750–900 g am Tag", () => {
   const at = (d, kg = 75) => FU.loading({ season: SEASON, date: d, kg, cfg: CFG });
   assert.equal(at("2027-06-24"), null);

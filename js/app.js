@@ -1502,6 +1502,10 @@
   }
   const copyRow = () => (window.Summary ? `<li><button type="button" class="ios-row due-row" data-copy-summary>${rowIcon("activity", "copy")}<span class="row-main"><span class="row-title">Zusammenfassung kopieren</span>
       <span class="row-sub" aria-live="polite">Dein Stand als Text, zum Einfügen in Claude</span></span></button></li>` : "");
+  // Plan als Kalender-Abo (plan.ics, scripts/build_calendar.js): „webcal“ öffnet auf iPhone und iPad gleich die Frage „Abonnieren?“
+  const calUrl = () => { const u = new URL("plan.ics", location.href); return `webcal://${u.host}${u.pathname}`; };
+  const calRow = () => `<li><a class="ios-row" href="${esc(calUrl())}">${rowIcon("activity", "calendar")}<span class="row-main"><span class="row-title">Plan im Kalender abonnieren</span>
+      <span class="row-sub">Jede Einheit als ganztägiger Eintrag bis zum Rennen. Ändert sich der Plan, ändert sich der Kalender mit.</span></span>${CHEV_R}</a></li>`;
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-copy-summary]");
     if (!b) return;
@@ -1555,7 +1559,8 @@
     body.innerHTML = PV.weekHtml(w, { ...PV_UI, detail: (s, d) => sessionDetail(s, { when: d.when, gym: d.when !== "past" && d.date <= soon }) }, {
       today, prev: mon > first ? isoMon(mon, -1) : null, next: mon < last ? isoMon(mon, 1) : null,
       actual: started ? PL.weekActual(PLAN_ACTS, mon, SEASON).planned : null })
-      + `<div class="card list-card wp-more"><ul class="ios-list"><li><a class="ios-row more-row" href="#plan-wochen"><span class="row-main"><span class="row-title">Alle Wochen bis zum Rennen</span></span>${CHEV_R}</a></li></ul></div>
+      + `<div class="card list-card wp-more"><ul class="ios-list"><li><a class="ios-row more-row" href="#plan-wochen"><span class="row-main"><span class="row-title">Alle Wochen bis zum Rennen</span></span>${CHEV_R}</a></li>
+        <li><a class="ios-row more-row" href="${esc(calUrl())}"><span class="row-main"><span class="row-title">Plan im Kalender abonnieren</span></span>${CHEV_R}</a></li></ul></div>
         <p class="muted wp-foot">Watt, Tempo und Puls rechnen mit deinen heutigen Werten. Am Tag selbst passt „Heute“ den Plan an deine Bereitschaft an. Tauschst du Tage in derselben Woche, zählt die Einheit trotzdem.</p>`;
     body.querySelectorAll("[data-wp]").forEach((b) => b.addEventListener("click", () => {
       const open = b.getAttribute("aria-expanded") !== "true";
@@ -1689,7 +1694,7 @@
     if (load) return foodRow("Carb-Loading", `Essen heute: ${g(load.g)} Kohlenhydrate`, () => `<p>${esc(load.text)}</p>
       <p>Das sind allein rund ${nf(load.kcal[0])}–${nf(load.kcal[1])}&nbsp;kcal, also mehr als sonst. So ist es gewollt: Muskeln und Leber füllen ihren Vorrat für morgen${load.days > 1 ? " und übermorgen" : ""}. Verteil es auf viele kleine Portionen und trink dazu.</p>
       <p class="muted">Richtwert ${FUEL.loading.gPerKg.join("–")}&nbsp;g pro Kilogramm und Tag, gerechnet mit ${nf(D.athlete.weightKg, 1)}&nbsp;kg. Ein bis zwei Kilo mehr auf der Waage sind dabei normal, das ist Wasser.</p>`);
-    if (f) return foodRow("Verpflegung im Rennen", `Im Rennen: ${g(f.perH)} Kohlenhydrate pro Stunde`, () => `<p>${esc(f.text)}</p><p>Iss und trink nach der Uhr, nicht nach Hunger: ab den ersten 15&nbsp;Minuten auf dem Rad und dann alle 15–20&nbsp;Minuten eine kleine Portion. Nur, was du im Training getestet hast.</p>`);
+    if (f) return foodRow("Verpflegung im Rennen", `Im Rennen: ${g(f.perH)} Kohlenhydrate pro Stunde`, () => `<p>${esc(f.text)}</p><p>Iss und trink nach der Uhr, nicht nach Hunger: früh anfangen, dann alle 15–20&nbsp;Minuten eine kleine Portion. Nur, was du im Training getestet hast.</p>${RPC ? `<p><a class="btn-text rp-link" href="#plan-rennen">Rennplan öffnen</a></p>` : ""}`);
     return kcalLine(energyToday(now, planned), note);
   }
 
@@ -2635,7 +2640,8 @@
   document.addEventListener("click", (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;
-    const h = decodeURIComponent(a.getAttribute("href").slice(1));
+    const h = decodeURIComponent(a.getAttribute("href").slice(1)), sheet = a.closest("#infoSheet, #settingsSheet");
+    if (sheet) closeSheet(sheet);   // Link in einem Blatt (z. B. „Rennplan“ am Renntag): Blatt schließen, dann die Ansicht zeigen
     if (metricOfHash(h)) { md.pushed = true; md.opener = a; }
     else if (h === "heute-woche") { wks.pushed = true; wks.opener = a; }
     else if (pushOf(h)) pv.link = { opener: a, from: pv.id ? PUSH[pushOf(pv.id).base].title : null };
@@ -2758,7 +2764,7 @@
       ["Strava", st(f && f.strava) || fmtDate(snap, { day: "2-digit", month: "2-digit" }), f && f.strava && f.strava.level !== "ok" ? "älter als erwartet" : ""],
       ["Garmin", st(f && f.garmin) || "–", f && f.garmin && f.garmin.level !== "ok" && f.garmin.level !== "unknown" ? "älter als erwartet" : ""],
     ];
-    const cb = $("#copyBox"); if (cb) cb.innerHTML = copyRow();
+    const cb = $("#copyBox"), kb = $("#calBox"); if (cb) cb.innerHTML = copyRow(); if (kb) kb.innerHTML = calRow();
     const times = FR && FR.localTimes ? FR.localTimes((window.TRAINING.freshness || {}).stravaRunsUtc, -realNow().getTimezoneOffset()) : [];
     $("#aboutWhen").textContent = `Neue Einheiten von Strava kommen zweimal am Tag${times.length ? `, etwa um ${times.join(" und ")} Uhr (deine Ortszeit)` : ""}. Garmin läuft danach und noch ein- bis viermal am Tag. Neu laden: ↻ neben „Heute“ oder in der App vom Home-Bildschirm nach unten ziehen.`;
     $("#aboutStand").innerHTML = rows.map(([title, val, sub]) => irow({ title, sub, val: `<b>${esc(val)}</b>` })).join("") + garminRow();
