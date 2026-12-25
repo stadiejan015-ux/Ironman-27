@@ -249,4 +249,56 @@ test("Sub-12 ehrlich: Haken nur, wenn die ganze Spanne unter 12 h liegt", () => 
   assert.deepEqual(p.sub, P.subState({ ...p.total, target: p.subTarget }));
 });
 
+// ---------- Paket 9: genug Schwimmeinheiten, was das Ziel braucht, was Zeit bringt ----------
+test("Schwimmen ohne CSS-Test: zu wenige Einheiten in 6 Wochen → die neuesten 5 ab 1.000 m, der Text sagt es", () => {
+  const cfg = { ...config, swim: { ...config.swim, fallbackMinSwims: 5 } };
+  const swim = (date, km, pace) => [`${date}T09:00`, "Swim", "x", km, km * 10 * pace, 0];
+  const list = [swim("2026-12-13", 1.5, 98), swim("2026-10-11", 2, 126), swim("2026-10-07", 2, 129), swim("2026-10-05", 0.6, 90),
+    swim("2026-10-04", 1.5, 145), swim("2026-09-30", 1.2, 139), swim("2026-09-26", 1.2, 200)];
+  const p = predictRace({ strava: { ...strava, activities: list }, garmin: { days: [] }, asOf: "2026-12-25" }, cfg);
+  // Median von 98, 126, 129, 145, 139 = 129 s/100 m (nicht 98 aus der einen neuen Einheit)
+  approx(p.swim.pace100, 129 - 4, 1e-9, "Renn-Pace");
+  assert.equal(p.swim.confidence, "niedrig");
+  assert.match(p.swim.inputs[0], /Median-Pace aus den neuesten 5 Einheiten ab 1\.000 m \(30\.09\.–13\.12\.2026; in den letzten 6 Wochen nur 1\): 2:09 \/100 m/);
+  assert.ok(p.swim.optimistic < p.swim.realistic && p.swim.realistic < p.swim.conservative, "mit Spanne");
+  // genug neue Einheiten: wie bisher nur die letzten 6 Wochen
+  const many = Array.from({ length: 5 }, (_, i) => swim(`2026-12-${10 + i}`, 1.5, 120)).concat(list.slice(1));
+  approx(predictRace({ strava: { ...strava, activities: many }, garmin: { days: [] }, asOf: "2026-12-25" }, cfg).swim.pace100, 116, 1e-9, "letzte 6 Wochen");
+  // ohne die Einstellung wie bisher (eine Einheit genügt)
+  approx(predictRace({ strava: { ...strava, activities: list }, garmin: { days: [] }, asOf: "2026-12-25" }, config).swim.pace100, 94, 1e-9, "alt");
+  assert.equal(TR.prediction.swim.fallbackMinSwims, 5);
+});
+
+test("Was das Ziel braucht: mit genau diesen Werten kommt die Zielzeit heraus", () => {
+  const goals = { swim: "1:25:00", bike: "5:15:00", run: "4:50:00" };
+  const g = P.goalNeeds(data, config, goals);
+  assert.deepEqual([g.swim.goal, g.bike.goal, g.run.goal], [5100, 18900, 17400]);
+  // Gegenprobe: die nötigen Werte einsetzen → Zielzeit
+  const withFtp = predictRace(data, { ...config, bike: { ...config.bike, ftpTests: [{ date: "2026-11-01", ftp: g.bike.need }] } });
+  approx(withFtp.bike.realistic, 18900, 1, "Rad");
+  assert.ok(g.bike.need > 330 && g.bike.need < 350, `FTP ${g.bike.need}`);
+  assert.deepEqual([g.bike.now, g.bike.ok], [286, false]);
+  const css = { ...config, swim: { ...config.swim, cssTests: [{ date: "2026-11-01", t400: g.swim.need * 4 + 0, t200: g.swim.need * 2 }] } };
+  approx(predictRace(data, css).swim.realistic, 5100, 0.5, "Schwimmen");
+  assert.deepEqual([g.swim.now, g.swim.ok], [null, null], "ohne CSS-Test kein Vergleich");
+  assert.equal(P.goalNeeds(data, css, goals).swim.ok, true);
+  const fast = { ...data, strava: { ...strava, bests: { run: [["5 km", 1288, "2026-03-27"], ["10 km", g.run.need, "2026-07-19"]] } } };
+  approx(predictRace(fast, config).run.realistic, 17400, 0.5, "Laufen");
+  assert.deepEqual([g.run.now, g.run.ok, g.run.km, g.run.date], [2945, true, 10, "2026-07-19"]);
+});
+
+test("Was Zeit bringt: Wirkung je Hebel, größter zuerst", () => {
+  const list = P.levers(data, config);
+  const by = Object.fromEntries(list.map((x) => [x.key, x]));
+  // von Hand: 5 s /100 m × 38 × 1,03 = 195,7 s
+  approx(by.swim.sec, 195.7, 0.05, "Schwimmen");
+  // 10 km 1 min schneller: 60 × 4,2195^1,06 × 1,18 × 1,04
+  approx(by.run.sec, 60 * Math.pow(4.2195, 1.06) * 1.18 * 1.04, 0.05, "Laufen");
+  assert.ok(by.ftp.sec > 280 && by.ftp.sec < 400, `10 W: ${by.ftp.sec}`);
+  assert.deepEqual(list.map((x) => x.sec), list.map((x) => x.sec).slice().sort((a, b) => b - a), "sortiert");
+  assert.deepEqual([by.ftp.text, by.run.text, by.swim.text], ["10 W mehr FTP", "10 km 1 min schneller laufen", "5 s /100 m schneller schwimmen"]);
+  assert.deepEqual(P.racePower(286, config.bike), [194, 209], "Ironman-Watt 0,68–0,73 × FTP");
+  assert.equal(P.racePower(null, config.bike), null);
+});
+
 console.log(`\n${n} Tests bestanden.`);

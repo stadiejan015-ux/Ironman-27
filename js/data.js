@@ -332,7 +332,8 @@ window.TRAINING = {
       cssOffset: 8, cssOffsetRange: [5, 12],    // s/100 m auf die CSS
       wetsuitBonus: -4,                         // s/100 m mit Neo
       openWaterFactor: 1.03,                    // Freiwasser & Navigation: +3 % Strecke
-      fallbackWeeks: 6, fallbackMinMeters: 1000, // ohne CSS-Test: Median der Einheiten ≥ 1.000 m
+      fallbackWeeks: 6, fallbackMinMeters: 1000, // ohne CSS-Test: Median der Einheiten ab 1.000 m aus so vielen Wochen
+      fallbackMinSwims: 5,                       // sind es weniger, zählen die neuesten 5 (sonst hinge alles an einer Einheit)
     },
     bike: {
       distanceKm: 180, elevationM: 1600, climbGrade: 0.025,

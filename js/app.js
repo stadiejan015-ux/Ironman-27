@@ -62,6 +62,9 @@
   const CSSNOW = PR ? PR.currentCss({ tests: (PCFG.swim || {}).cssTests, date: nowDate() }) : null;
   D.zones.ftp = FTPNOW.ftp;
   if (CSSNOW) D.zones.css = CSSNOW.sec;
+  // Renntempo für Plan-Texte und Renntag: Watt aus der FTP ({im}), Marathon-Tempo aus der Zielzeit ({rp})
+  D.zones.im = PR && PR.racePower ? PR.racePower(FTPNOW.ftp, PCFG.bike) : null;
+  D.zones.rp = D.goals && D.goals.run && PCFG.run ? toSec(D.goals.run) / PCFG.run.distanceKm : null;
   // Stand der Testwerte (Reise dazwischen, zu alt, Test nicht eingetragen): { state, text, short }
   const testState = (kind, current = kind === "css" ? CSSNOW : FTPNOW, date = nowDate()) => (PR
     ? PR.testState({ kind, current, season: window.TRAINING.season || null, date, maxWeeks: PCFG.testMaxWeeks })
@@ -682,6 +685,8 @@
   }
 
   /* ---------- Disziplinen ---------- */
+  // Anteil der FTP im Ironman-Tempo als Text („68–73 %“, aus prediction.bike.intensityRange)
+  const imShare = () => `${((PCFG.bike || {}).intensityRange || []).map((x) => Math.round(x * 100)).sort((a, b) => a - b).join("–")} %`;
   function disciplines() {
     const swims = ofCat(acts, "swim"), bikes = ofCat(acts, "bike"), runs = ofCat(acts, "run");
     const z2b = z2PaceRange();   // grobe Zone-2-Pace [schnell, langsam] aus der Zone-2-Auswertung, sonst null
@@ -721,7 +726,7 @@
         </div>
         <div class="mini-title">Kilometer pro Woche</div>
         <div class="chart" id="bikeChart"></div>
-        <p class="muted" style="font-size:12px;margin:6px 0 0">FTP ${D.zones.ftp} W, Ironman-Tempo ca. ${Math.round(D.zones.ftp * 0.65)}–${Math.round(D.zones.ftp * 0.75)} W (65–75 % FTP, Faustregel).</p>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">FTP ${D.zones.ftp} W${D.zones.im ? `, Ironman-Tempo ${D.zones.im.join("–")} W (${imShare()} der FTP)` : ""}.</p>
       </div>
       <div class="card" id="dRun">
         <h3><i class="swatch" style="background:var(--run)"></i>Laufen</h3>
@@ -841,6 +846,7 @@
         <td class="num" data-label="Prognose"><b>${hms(p.total.realistic)}</b><div class="sub">Spanne ${hm(p.total.optimistic)}–${hm(p.total.conservative)}</div></td>
         ${deltaCell(p.total.realistic, goalTotal)}
       </tr></tfoot>`;
+    $("#predNeed").innerHTML = needHtml({ strava: S, garmin: GARMIN, asOf }, g);
     const notes = [];
     // Stand von FTP und CSS zum Datum der Prognose (wie die Zahlen oben)
     const ftpUsed = { ftp: p.inputs.ftp, date: p.inputs.ftpDate || null, source: p.inputs.ftpSource };
@@ -849,6 +855,29 @@
     p.warnings.forEach((w) => notes.push(`⚠️ ${esc(w)}`));
     $("#predNotes").innerHTML = notes.map((n) => `<div>${n}</div>`).join("");
     $("#predNotes").hidden = !notes.length;
+  }
+
+  // „Was dein Ziel braucht“: dasselbe Modell rückwärts (js/prediction.js, goalNeeds), dazu was ein Schritt bringt (levers)
+  function needHtml(data, goals) {
+    if (!PR || !PR.goalNeeds) return "";
+    const n = PR.goalNeeds(data, PCFG, goals), im = (PCFG.bike || {}).intensity;
+    const state = (ok, gap) => (ok ? `<small class="due-ok">✓ reicht</small>` : `<small class="tile-warn">${gap}</small>`);
+    const cssTest = testState("css", null, data.asOf);
+    const row = (cat, need, goal, now, sub, extra = "") => irow({ lead: rowIcon(cat), title: need, sub: `für ${CATS[cat].label} in ${hm(goal)} h${extra}`, val: `<b>${now}</b>${sub}` });
+    const rows = [
+      row("swim", `CSS ${mmss(n.swim.need)} /100&nbsp;m`, n.swim.goal, n.swim.now == null ? "offen" : mmss(n.swim.now),
+        n.swim.now == null ? `<small>${esc((cssTest.short || "kein CSS-Test").replace("Test geplant ", "Test "))}</small>` : state(n.swim.ok, `${Math.ceil(n.swim.now - n.swim.need)} s zu langsam`)),
+      row("bike", `FTP ${Math.round(n.bike.need)} W`, n.bike.goal, `${n.bike.now} W`, state(n.bike.ok, `${Math.round(n.bike.need - n.bike.now)} W fehlen`)),
+      row("run", `${n.run.km} km in ${mmss(n.run.need)}`, n.run.goal, mmss(n.run.now), state(n.run.ok, `${mmss(n.run.now - n.run.need)} zu langsam`), n.run.date ? `, Bestzeit vom ${fmtDate(parse(n.run.date), { day: "2-digit", month: "2-digit", year: "2-digit" })}` : ""),
+    ];
+    // Wer die Rad-Zielzeit fahren will, obwohl die FTP dafür nicht reicht, fährt zu hart für den Marathon danach
+    const w = Math.round(n.bike.need * im), share = n.bike.need * im / n.bike.now;
+    const tooHard = D.zones.im && share > Math.max(...PCFG.bike.intensityRange) + 0.005;
+    const lev = PR.levers(data, PCFG).map((x) => `${esc(x.text)} rund ${Math.round(x.sec / 60)} min`);
+    return `<p class="mini-title">Was dein Ziel braucht ${infoBtn("need", "Was dein Ziel braucht")}</p>
+      <ul class="ios-list ic">${rows.join("")}</ul>
+      ${tooHard ? `<p class="lift-note">Am Renntag nach Watt fahren (${D.zones.im.join("–")} W), nicht nach der Zielzeit. ${hm(n.bike.goal)} h wären heute ${w} W, also ${Math.round(share * 100)} % deiner FTP: zu viel für den Marathon danach.</p>` : ""}
+      <p class="ring-note">Das bringt laut Modell Zeit: ${lev.join(", ")}.</p>`;
   }
 
   /* ---------- Prognose-Verlauf (data/prediction-history.json) ---------- */
@@ -969,6 +998,7 @@
   // Texte für Karten, die per JS gezeichnet werden; Abschnitts-Untertitel holt setupHelp() direkt aus der Seite
   const HELP = {
     gymSplit: { title: "Split-Verteilung", html: () => `Gezählt werden die Krafteinheiten der letzten 4 Wochen: Oberkörper (dazu zählen auch ältere Push- und Pull-Einheiten), Legs und ohne Split.${gymPlanText()} „Legs kommen zu kurz“ erscheint, wenn es in den 4 Wochen weniger Legs als Oberkörper waren. „Ohne Split“: Titel ohne Oberkörper, Legs, Push oder Pull, z. B. „Gym Bali“. Quelle: der Titel in Garmin Connect, sonst der Name in Strava.` },
+    need: { title: "Was dein Ziel braucht", html: () => `<p>Die Prognose rückwärts gerechnet: Mit genau diesem Wert käme deine Zielzeit heraus. Rechts steht dein Wert von heute.</p><p>CSS ist dein Schwimmtempo an der Dauergrenze, gemessen im CSS-Test. FTP ist die Leistung, die du rund eine Stunde halten kannst, gemessen im FTP-Test. Beim Laufen zählt deine Bestzeit über ${PCFG.run && PCFG.run.reference === "5k" ? 5 : 10} km.</p><p>Beim Rad rechnet das Modell mit ${Math.round(((PCFG.bike || {}).intensity || 0) * 100)} % deiner FTP. Die Zielzeiten stehen in js/data.js (goals); passt ein Ziel nicht zu deinen Werten, sag Claude Code die neue Zielzeit.</p>` },
     load: { title: "Belastung (Garmin)", html: () => "Garmin berechnet die Trainingsbelastung jeder Einheit aus dem Puls. Krafttraining wird dabei nur schwach abgebildet. Akut = letzte 7 Tage, chronisch = 28 Tage; liegt akut deutlich über chronisch, steigt das Überlastungsrisiko." },
   };
   function setupHelp() {
