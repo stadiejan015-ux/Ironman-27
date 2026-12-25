@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von scripts/update_garmin.py – nicht von Hand bearbeiten. */
 window.GARMIN = {
-  "updated": "2026-12-24T21:33+00:00",
+  "updated": "2026-12-25T01:51+00:00",
   "days": [
     {"date": "2026-08-06", "rhr": 49, "stressAvg": 30, "bbHigh": 87, "bbLow": 20, "bbNow": 22, "bbCharged": 65, "steps": 12074, "sleepScore": 78, "sleepQuality": "FAIR", "sleepH": 9.2, "deepH": 1.07, "remH": 0.7, "lightH": 7.43, "awakeH": 0.05, "sleepHrv": 66.0, "hrv": 66, "hrvWeekly": 64, "hrvStatus": "BALANCED", "hrvLow": 64, "hrvHigh": 90, "readiness": 59, "readinessLevel": "MODERATE", "recoveryH": 2.0, "vo2run": 57.6, "trainingStatus": "RECOVERY_2", "acuteLoad": 47, "chronicLoad": 423, "loadRatio": 0.1, "loadAerobicLow": 948.0, "loadAerobicHigh": 390.0, "loadAnaerobic": 263.0},
     {"date": "2026-08-07", "rhr": 45, "stressAvg": 22, "bbHigh": 100, "bbLow": 22, "bbNow": 39, "bbCharged": 82, "steps": 6204, "sleepScore": 90, "sleepQuality": "EXCELLENT", "sleepH": 9.27, "deepH": 1.12, "remH": 2.02, "lightH": 6.13, "awakeH": 0.28, "sleepHrv": 77.0, "bbChange": 78, "hrv": 77, "hrvWeekly": 66, "hrvStatus": "BALANCED", "hrvLow": 64, "hrvHigh": 90, "readiness": 85, "readinessLevel": "HIGH", "recoveryH": 0.0, "vo2run": 57.6, "trainingStatus": "RECOVERY_2", "acuteLoad": 28, "chronicLoad": 395, "loadRatio": 0.0, "loadAerobicLow": 829.0, "loadAerobicHigh": 390.0, "loadAnaerobic": 235.0},
@@ -140,7 +140,8 @@ window.GARMIN = {
     {"date": "2026-12-19", "rhr": 49, "stressAvg": 49, "bbHigh": 21, "bbLow": 5, "bbNow": 8, "bbCharged": 16, "steps": 11459, "bmrKcal": 1211, "activeKcal": 1233, "totalKcal": 2444, "sleepScore": 41, "sleepQuality": "POOR", "sleepH": 4.25, "deepH": 0.52, "remH": 0.0, "lightH": 3.73, "awakeH": 0.2, "sleepHrv": 54.0, "bbChange": 16, "hrv": 54, "hrvWeekly": 82, "hrvStatus": "BALANCED", "hrvLow": 62, "hrvHigh": 101, "readiness": 16, "readinessLevel": "POOR", "recoveryH": 5.0, "trainingStatus": "PRODUCTIVE_1", "acuteLoad": 245, "chronicLoad": 219, "loadRatio": 1.1, "loadStatus": "OPTIMAL", "loadAerobicLow": 185.0, "loadAerobicHigh": 0.0, "loadAnaerobic": 216.0},
     {"date": "2026-12-22", "activeKcal": 470, "totalKcal": 470},
     {"date": "2026-12-23", "trainingStatus": "NO_STATUS_2", "acuteLoad": 73, "chronicLoad": 128, "loadRatio": 0.5, "loadStatus": "LOW", "loadAerobicLow": 185.0, "loadAerobicHigh": 0.0, "loadAnaerobic": 216.0},
-    {"date": "2026-12-24", "stressAvg": 42, "bbHigh": 25, "bbLow": 25, "bbNow": 25, "bbCharged": 0, "steps": 37, "bmrKcal": 1750, "activeKcal": 1, "totalKcal": 1751, "readiness": 94, "readinessLevel": "HIGH", "recoveryH": 0.0, "vo2run": 56.5, "trainingStatus": "DETRAINING", "acuteLoad": 46, "chronicLoad": 219, "loadRatio": 0.2, "loadStatus": "LOW", "loadAerobicLow": 185.0, "loadAerobicHigh": 0.0, "loadAnaerobic": 216.0}
+    {"date": "2026-12-24", "stressAvg": 17, "bbHigh": 42, "bbLow": 25, "bbNow": 42, "bbCharged": 17, "steps": 37, "bmrKcal": 1969, "activeKcal": 1, "totalKcal": 1970, "readiness": 94, "readinessLevel": "HIGH", "recoveryH": 0.0, "vo2run": 56.5, "trainingStatus": "DETRAINING", "acuteLoad": 46, "chronicLoad": 219, "loadRatio": 0.2, "loadStatus": "LOW", "loadAerobicLow": 185.0, "loadAerobicHigh": 0.0, "loadAnaerobic": 216.0, "rhr": 49},
+    {"date": "2026-12-25", "rhr": 50, "stressAvg": 16, "bbHigh": 56, "bbLow": 43, "bbNow": 56, "bbCharged": 13, "bmrKcal": 109, "activeKcal": 0, "totalKcal": 109}
   ],
   "activities": [
     {"id": "23399475012", "start": "2026-06-27T18:55", "type": "strength_training", "name": "Krafttraining", "desc": "", "sec": 4522},
