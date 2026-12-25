@@ -198,4 +198,13 @@ test("Ausgeblendete Info bleibt weg, bis sich etwas ändert – ein neuer Sync a
   assert.notEqual(f(1).stamp, f(21).stamp, "echte Warnung kommt trotzdem");
 });
 
+test("localTimes: Uhrzeiten des Strava-Updates in der Zeit des Geräts", () => {
+  assert.deepStrictEqual(F.localTimes(["04:40", "13:40"], 60), ["05:40", "14:40"]);     // Deutschland, Winter
+  assert.deepStrictEqual(F.localTimes(["04:40", "13:40"], 120), ["06:40", "15:40"]);    // Deutschland, Sommer
+  assert.deepStrictEqual(F.localTimes(["04:40", "13:40"], 480), ["12:40", "21:40"]);    // UTC+8
+  assert.deepStrictEqual(F.localTimes(["13:40", "04:40"], 660), ["00:40", "15:40"]);    // über Mitternacht, nach Uhrzeit sortiert
+  assert.deepStrictEqual(F.localTimes(null, 60), []);
+  assert.deepStrictEqual(F.localTimes(["abends"], 60), []);
+});
+
 console.log(`\n${n} Tests bestanden.`);

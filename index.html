@@ -219,6 +219,7 @@
       <section id="zone2">
         <h2>Zone-2-Entwicklung</h2>
         <p class="section-sub" id="z2Asof">Wird ein Mal pro Tag aus den Strava-Streams berechnet.</p>
+        <p class="phase-warn" id="z2Warn" role="status" hidden></p>
         <div class="grid g4 z2-tiles" id="z2Tiles"><div class="sk-wrap sk-contents" aria-hidden="true"><div class="card kpi sk-tile"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div><div class="sk sk-line sk-w70"></div></div><div class="card kpi sk-tile"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div><div class="sk sk-line sk-w70"></div></div><div class="card kpi sk-tile"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div><div class="sk sk-line sk-w70"></div></div><div class="card kpi sk-tile"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div><div class="sk sk-line sk-w70"></div></div></div></div>
       </section>
     </div>
@@ -233,7 +234,7 @@
       </section>
       <section id="saison">
         <h2>Saisonplan bis zum Rennen</h2>
-        <p class="section-sub">Periodisierung rückwärts vom Renntag gerechnet. Stundenangaben sind Richtwerte pro Woche.</p>
+        <p class="section-sub">Deine Phasen bis zum Renntag. Die Stunden sind Richtwerte pro Woche; Einheiten und Soll jeder Woche stehen unter „Wochenplan“ und „Alle Wochen“.</p>
         <div class="card">
           <p class="phase-warn" id="phaseWarn" role="status" hidden></p>
           <div class="timeline-scroll"><div class="timeline" id="timeline"></div></div>
@@ -309,7 +310,7 @@
         <div class="card list-card sheet-list"><ul class="ios-list ic" id="copyBox"></ul></div>
         <div class="mini-title">Über die Daten</div>
         <div class="card list-card sheet-list"><ul class="ios-list" id="aboutStand"></ul></div>
-        <p class="sheet-foot">Neue Einheiten von Strava kommen mit dem nächsten Update mittags und abends (Bali-Zeit), Garmin-Werte etwa alle 3 Stunden. Sofort aktualisieren: ↻ neben „Heute“ oder in der App vom Home-Bildschirm nach unten ziehen.</p>
+        <p class="sheet-foot" id="aboutWhen"></p>
         <div class="mini-title">Quellen</div>
         <div class="card list-card sheet-list"><ul class="ios-list">
           <li class="ios-row"><span class="row-main"><span class="row-title">Strava</span><span class="row-sub">Einheiten, Bestzeiten, Zonen und Zone 2 (aus den Streams werden nur Kennzahlen gespeichert)</span></span></li>

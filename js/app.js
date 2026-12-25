@@ -210,9 +210,6 @@
   }
   const hideTip = () => { tip.style.opacity = 0; document.querySelectorAll(".chart .hit.on").forEach((h) => h.classList.remove("on")); };
   const tRow = (color, label, val) => `<div class="t-row"><span><i class="swatch" style="background:${color}"></i> ${label}</span><span>${val}</span></div>`;
-  // Einheitlicher Tooltip: Titel = Datum, Zeilen mit Farbe · Bezeichnung · Wert, optional Summe und Zusatzzeile
-  const tSum = (label, val) => `<div class="t-row t-sum"><span>${label}</span><span>${val}</span></div>`;
-  const tipBox = (title, rows, note) => `<div class="t-title">${title}</div>${rows.join("")}${note ? `<div class="t-note">${note}</div>` : ""}`;
   const tipDay = (d) => fmtDate(d, { weekday: "short", day: "2-digit", month: "2-digit", year: "2-digit" });
   const dmS = (d) => fmtDate(d, { day: "2-digit", month: "2-digit" });   // „06.09.“
 
@@ -456,7 +453,6 @@
     const allH = (arr) => sum(arr, (a) => a.sec) / 3600;
     const km = (arr, c) => sum(ofCat(arr, c), (a) => a.km);
     const n = (arr, c) => ofCat(arr, c).length;
-    const longestRun = Math.max(...ofCat(acts, "run").map((a) => a.km));
     const ftpTile = testState("ftp");
     const tiles = [
       ["activity", "Triathlon", `${nf(triH(cur) / 4, 1)}<small>h</small>`, `pro Woche<br>${delta(triH(cur) / 4, triH(prev) / 4, "h", 1)}`],
@@ -701,8 +697,9 @@
     // Schwimmen
     const swimKm = sum(swims, (a) => a.km), swimSec = sum(swims, (a) => a.sec);
     const swimPts = swims.filter((a) => a.km >= 0.9).map((a) => ({ d: a.date, v: a.sec / (a.km * 10), a })).reverse();
-    const bestSwim = Math.min(...swimPts.map((p) => p.v));
-    const longestSwim = Math.max(...swims.map((a) => a.km));
+    // ohne Einheiten „–“ statt „NaN“ oder „−∞“
+    const pace100 = (sec, km) => (km > 0 && isFinite(sec) ? `${mmss(sec / km)}` : "–"), top = (list) => (list.length ? Math.max(...list.map((a) => a.km || 0)) : 0);
+    const longestSwim = top(swims);
     // Rad
     const bikeKm = sum(bikes, (a) => a.km), bikeSec = sum(bikes, (a) => a.sec), bikeElev = sum(bikes, (a) => a.elev);
     const indoor = bikes.filter((a) => a.sport === "VirtualRide").length;
@@ -710,14 +707,14 @@
     // Laufen
     const runKm = sum(runs, (a) => a.km), runSec = sum(runs, (a) => a.sec), runElev = sum(runs, (a) => a.elev);
     const runPts = runs.filter((a) => a.km >= 4 && a.sport === "Run").map((a) => ({ d: a.date, v: a.sec / a.km, a })).reverse();
-    const longestRun = Math.max(...runs.map((a) => a.km));
+    const longestRun = top(runs);
 
     $("#disciplines").innerHTML = `
       <div class="card" id="dSwim">
         <h3><i class="swatch" style="background:var(--swim)"></i>Schwimmen</h3>
         <div class="stats">
           ${stat("Einheiten", swims.length)}${stat("Distanz", nf(swimKm, 1) + " km")}${stat("Zeit", hm(swimSec) + " h")}
-          ${stat("Ø Pace", mmss(swimSec / (swimKm * 10)) + "/100m")}${stat("Beste Pace*", mmss(bestSwim) + "/100m")}${stat("Längste", nf(longestSwim * 1000) + " m")}
+          ${stat("Ø Pace", pace100(swimSec, swimKm * 10) + "/100m")}${stat("Beste Pace*", (swimPts.length ? mmss(Math.min(...swimPts.map((p) => p.v))) : "–") + "/100m")}${stat("Längste", nf(longestSwim * 1000) + " m")}
         </div>
         <div class="mini-title">Pace pro Einheit ab 900 m, schneller ist oben</div>
         <div class="chart" id="swimChart"></div>
@@ -727,7 +724,7 @@
         <h3><i class="swatch" style="background:var(--bike)"></i>Rad</h3>
         <div class="stats">
           ${stat("Einheiten", bikes.length)}${stat("Distanz", nf(bikeKm) + " km")}${stat("Zeit", hm(bikeSec) + " h")}
-          ${stat("Höhenmeter", nf(bikeElev) + " m")}${stat("Längste", nf(Math.max(...bikes.map((a) => a.km))) + " km")}${stat("Indoor", indoor + " / " + bikes.length)}
+          ${stat("Höhenmeter", nf(bikeElev) + " m")}${stat("Längste", nf(top(bikes)) + " km")}${stat("Indoor", indoor + " / " + bikes.length)}
         </div>
         <div class="mini-title">Kilometer pro Woche</div>
         <div class="chart" id="bikeChart"></div>
@@ -737,7 +734,7 @@
         <h3><i class="swatch" style="background:var(--run)"></i>Laufen</h3>
         <div class="stats">
           ${stat("Einheiten", runs.length)}${stat("Distanz", nf(runKm) + " km")}${stat("Zeit", hm(runSec) + " h")}
-          ${stat("Ø Pace", mmss(runSec / runKm) + "/km")}${stat("Längster", nf(longestRun, 1) + " km")}${stat("Höhenmeter", nf(runElev) + " m")}
+          ${stat("Ø Pace", pace100(runSec, runKm) + "/km")}${stat("Längster", nf(longestRun, 1) + " km")}${stat("Höhenmeter", nf(runElev) + " m")}
         </div>
         <div class="mini-title">Pace pro Lauf ab 4 km${z2b ? ", Band = grobe Zone-2-Pace" : ""}</div>
         <div class="chart" id="runChart"></div>
@@ -767,11 +764,8 @@
 
   /* ---------- Rennvorbereitung ---------- */
   function raceReady() {
-    const rows = [
-      ["swim", "Schwimmen", Math.max(...ofCat(acts, "swim").map((a) => a.km)), D.race.swimKm],
-      ["bike", "Rad", Math.max(...ofCat(acts, "bike").map((a) => a.km)), D.race.bikeKm],
-      ["run", "Laufen", Math.max(...ofCat(acts, "run").map((a) => a.km)), D.race.runKm],
-    ];
+    const top = (c) => Math.max(0, ...ofCat(acts, c).map((a) => a.km || 0));
+    const rows = [["swim", "Schwimmen", top("swim"), D.race.swimKm], ["bike", "Rad", top("bike"), D.race.bikeKm], ["run", "Laufen", top("run"), D.race.runKm]];
     $("#readiness").innerHTML = rows.map(([k, l, best, goal]) => {
       const pct = Math.min(100, (best / goal) * 100);
       return `<div class="ready-row"><span>${l}</span><div class="ready-track" role="img" aria-label="${l}: ${Math.round((best / goal) * 100)} %"><div class="ready-fill" style="width:${pct}%;background:var(--${k})"></div></div><span class="num">${nf(best, 1)} / ${nf(goal, 1)} km <b>(${Math.round((best / goal) * 100)}&nbsp;%)</b></span></div>`;
@@ -885,7 +879,7 @@
     // Wer die Rad-Zielzeit fahren will, obwohl die FTP dafür nicht reicht, fährt zu hart für den Marathon danach
     const b = bikeGoal(n), tooHard = b && b.watt > b.max;
     const how = RPC && RPC.powerMeter ? `nach Watt fahren (${D.zones.im ? D.zones.im.join("–") : ""} W)` : `nach Puls in Zone 2 fahren (${PL.fill("{hr2}", D.zones)}${D.zones.im ? `, etwa ${D.zones.im.join("–")} W` : ""})`;
-    const lev = PR.levers(data, PCFG).map((x) => `${esc(x.text)} rund ${Math.round(x.sec / 60)} min`);
+    const lev = PR.levers(data, PCFG).map((x) => `${esc(x.text).replace(" /100 m", "&nbsp;/100&nbsp;m")} rund ${Math.round(x.sec / 60)}&nbsp;min`);
     return `<p class="mini-title">Was dein Ziel braucht ${infoBtn("need", "Was dein Ziel braucht")}</p>
       <ul class="ios-list ic">${rows.join("")}</ul>
       ${tooHard ? `<p class="lift-note">Am Renntag ${how}, nicht nach der Zielzeit. ${hm(n.bike.goal)} h wären heute ${b.watt} W, also ${Math.round(b.share * 100)} % deiner FTP: zu viel für den Marathon danach.</p>` : ""}
@@ -992,6 +986,10 @@
     const t4 = sh ? tile("Anteil Z1–2", `${Math.round(sh.share * 100)} <small>%</small>`, `Z3 ${Math.round((sh3 ? sh3.share : 0) * 100)} %, Z4–5 ${Math.round((1 - sh.share - (sh3 ? sh3.share : 0)) * 100)} %<br>${hm(sh.totalSec)} h Lauf & Rad in 4 Wochen, Richtwert ~80&nbsp;%`)
       : tile("Anteil Z1–2", "–", "keine Einheiten mit Herzfrequenz");
     $("#z2Tiles").innerHTML = t1 + t2 + t3 + t4;
+    // Puls-Zonen in js/data.js geändert, die gespeicherten Zeiten je Zone rechnen noch mit den alten (scripts/process_streams.js)
+    const oldZones = !!(Z2DATA.zones && JSON.stringify(Z2DATA.zones) !== JSON.stringify(window.TRAINING.zones.hr));
+    $("#z2Warn").hidden = !oldZones;
+    if (oldZones) $("#z2Warn").textContent = `Die Puls-Zonen sind neu, ältere Einheiten rechnen noch mit den alten (Zone 2 früher ${Z2DATA.zones[1].join("–")} bpm). Sag Claude Code: „Zone-2-Daten mit den neuen Zonen neu berechnen“.`;
 
     $("#z2Asof").textContent = `${all.length} Läufe & Fahrten seit ${fmtDate(parse(all[0].date))}, Stand ${fmtDate(parse(asOf))}${strapOnly ? ". Nur Brustgurt-Einheiten gewertet." : ""}. Tippe auf eine Kachel für Verlauf und Details.`;
     const withHr = all.filter((r) => r.hasHr), cnt = (k) => withHr.filter((r) => r.hrSrc === k).length;
@@ -1059,13 +1057,16 @@
   const gymExample = (split) => (split === "Legs" ? "Legs 4x10x200 + Beinstrecker 3x12x60" : split === "Pull" ? "Pull 5x20" : "Oberkörper 4x6x80");
   // 1RM-Kennzahl einer Übung ins Register (Detailansicht #training-1rm-…)
   const liftMetricOf = (ex, gp = GYM.goalProgress(GYM_SESS, ex, GCFG)) => (MX ? MX.register(MX.liftMetric(ex, gp ? gp.goal : null, isBodyweight(ex) ? BODY_KG : null)) : null);
+  const legsPlanned = (from, to) => !SEASON || !PL.legDays || !SEASON.weekFrom || from < SEASON.weekFrom || PL.legDays(SEASON, from, to).length > 0;
   function gymSection() {
     if (!GYM) { $("#gym").hidden = true; return; }
     const now = nowDate(), todayIso = ymdLocal(now), mon = ymdLocal(monday(now));
     const wk = GYM.splitCounts(GYM_SESS, mon, todayIso);
+    // Hinweise zu Legs nur, wenn es laut Plan welche gibt (nicht im Trainingslager und in der Rennwoche); ohne Plan immer
+    const legsDue = legsPlanned(mon, todayIso), legsSoon = legsPlanned(todayIso, ymdLocal(addDays(now, 6)));
     $("#gymWeek").innerHTML = htile({
       cat: "strength", label: "Gym diese Woche", time: `seit ${dmS(monday(now))}`, value: `${wk.total}<small>×</small>`,
-      sub: `<div class="ht-split">${[["Oberkörper", wk.Oberkörper], ["Legs", wk.Legs]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join("")}${wk.ohne ? `<span><b>${wk.ohne}</b>ohne Split</span>` : ""}</div>${wk.Legs ? "" : `<div class="ht-note">Noch kein Leg Day diese Woche.</div>`}`,
+      sub: `<div class="ht-split">${[["Oberkörper", wk.Oberkörper], ["Legs", wk.Legs]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join("")}${wk.ohne ? `<span><b>${wk.ohne}</b>ohne Split</span>` : ""}</div>${wk.Legs || !legsDue ? "" : `<div class="ht-note">Noch kein Leg Day diese Woche.</div>`}`,
     });
 
     // Karten: gym.lifts (Bankdrücken, Beinpresse, Beinstrecker), sonst die Hauptübungen; Kürzel = Oberkörper bzw. Legs
@@ -1120,7 +1121,7 @@
     // Split-Verteilung der letzten 4 Wochen
     const c4 = GYM.splitCounts(GYM_SESS, ymdLocal(addDays(now, -27)), todayIso);
     const maxN = Math.max(1, c4.Oberkörper, c4.Legs, c4.ohne);
-    const short = c4.Legs < c4.Oberkörper;   // die Wochenvorlage hat mehr Leg Days als Oberkörper (Hilfetext gymSplit)
+    const short = legsSoon && c4.Legs < c4.Oberkörper;   // die Wochenvorlage hat mehr Leg Days als Oberkörper (Hilfetext gymSplit)
     $("#gymSplit").innerHTML = `<h3>Split-Verteilung der letzten 4 Wochen ${infoBtn("gymSplit", "Split-Verteilung")}${short ? ` <span class="badge warn">Legs kommen zu kurz</span>` : ""}</h3>
       <div class="split-bars">${[["Oberkörper", c4.Oberkörper], ["Legs", c4.Legs], ["ohne Split", c4.ohne]].map(([k, v]) => `<div class="split-row"><span>${k}</span><div class="ready-track"><div class="ready-fill" style="width:${(v / maxN) * 100}%;background:${k === "ohne Split" ? "var(--other)" : "var(--strength)"}"></div></div><b>${v}×</b></div>`).join("")}</div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">${c4.total} Krafteinheiten seit dem ${fmtDate(addDays(now, -27), { day: "2-digit", month: "2-digit" })}</p>`;
@@ -1203,7 +1204,7 @@
       if (again) again.focus({ preventScroll: true });
     }));
     $("#calLegend").innerHTML = ["swim", "bike", "run", "strength", "winter", "other"].map((c) => `<span><i class="swatch" style="background:${CATS[c].color}"></i>${c === "other" ? "Sonstiges (Klettern, Wandern …)" : CATS[c].label}</span>`).join("")
-      + `<span class="cal-lv"><i style="background:${calColor("other", 1)}"></i><i style="background:${calColor("other", 2)}"></i><i style="background:${calColor("other", 3)}"></i> &lt; 45, 45–90, &gt; 90 min</span><span><b>Pu</b> Push, <b>Pl</b> Pull, <b>L</b> Legs</span>`;
+      + `<span class="cal-lv"><i style="background:${calColor("other", 1)}"></i><i style="background:${calColor("other", 2)}"></i><i style="background:${calColor("other", 3)}"></i> &lt; 45, 45–90, &gt; 90 min</span><span><b>O</b> Oberkörper, <b>L</b> Legs, <b>Pu</b> Push, <b>Pl</b> Pull</span>`;
   }
 
   /* ---------- Insights ---------- */
@@ -1873,6 +1874,7 @@
     acts, gymSessions: GYM_VIEW, garminDays: gDays, garminLoads: G_LOADS, today: now, weekStart,
     cfg: { weekly: WCFG, flex: FCFG, gym: GCFG, sinceLast: window.TRAINING.sinceLast || {} },
     equipment: FLEX.active ? loadEquipment() : null,
+    legsDue: legsPlanned(ymdLocal(weekStart), ymdLocal(new Date(Math.min(now, addDays(weekStart, 6))))),
   });
   const wkDm = (iso) => fmtDate(parse(iso), { day: "2-digit", month: "2-digit" });
   // Soll/Ist einer Woche (js/plan.js): Soll aus der Wochenvorlage (null = kein Soll: Reise, vor dem Wiedereinstieg),
@@ -2523,7 +2525,7 @@
       ["sleepScore", "Sleep Score", v(last("sleepScore")), a("sleepScore")],
       ["bodyBattery", "Body Battery", v(last("bbHigh"), 0, "max"), last("bbNow") != null ? `aktuell ${last("bbNow")}` : ""],
       ["stress", "Stress Ø", v(last("stressAvg")), a("stressAvg")],
-      ["load", "Trainingsstatus", st ? esc(statusDe(st.trainingStatus)) : "–", last("acuteLoad") != null ? `Belastung akut ${nf(last("acuteLoad"))}, chronisch ${nf(last("chronicLoad") || 0)}` : ""],
+      ["load", "Trainings&shy;status", st ? esc(statusDe(st.trainingStatus)).replace("sabbau", "s&shy;abbau") : "–", last("acuteLoad") != null ? `Belastung akut ${nf(last("acuteLoad"))}, chronisch ${nf(last("chronicLoad") || 0)}` : ""],
       ["vo2run", "VO2max Laufen", v(last("vo2run"), 1), ""],
       ["vo2bike", "VO2max Rad", v(last("vo2bike"), 1), ""],
       ["weight", "Gewicht", v(last("weight"), 1, "kg"), last("bodyFat") != null ? `Körperfett ${nf(last("bodyFat"), 1)} %` : ""],
@@ -2757,7 +2759,9 @@
       ["Garmin", st(f && f.garmin) || "–", f && f.garmin && f.garmin.level !== "ok" && f.garmin.level !== "unknown" ? "älter als erwartet" : ""],
     ];
     const cb = $("#copyBox"); if (cb) cb.innerHTML = copyRow();
-    $("#aboutStand").innerHTML = rows.map(([title, val, sub]) => irow({ title, sub, val: `<b>${esc(val)}</b>` })).join("");
+    const times = FR && FR.localTimes ? FR.localTimes((window.TRAINING.freshness || {}).stravaRunsUtc, -realNow().getTimezoneOffset()) : [];
+    $("#aboutWhen").textContent = `Neue Einheiten von Strava kommen zweimal am Tag${times.length ? `, etwa um ${times.join(" und ")} Uhr (deine Ortszeit)` : ""}. Garmin läuft danach und noch ein- bis viermal am Tag. Neu laden: ↻ neben „Heute“ oder in der App vom Home-Bildschirm nach unten ziehen.`;
+    $("#aboutStand").innerHTML = rows.map(([title, val, sub]) => irow({ title, sub, val: `<b>${esc(val)}</b>` })).join("") + garminRow();
   }
   $("#settingsBtn").addEventListener("click", (e) => { renderAbout(); openSheet("settingsSheet", e.currentTarget); });
   // Größenänderung (Drehen, Fenster): Diagramme mit neuer Breite zeichnen (zusätzlich zum ResizeObserver)

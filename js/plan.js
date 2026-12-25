@@ -43,6 +43,7 @@
  *     planned = was der Plan kennt (Ausdauer + Kraft + Wettkampf, ohne other).
  *   hoursWords(h) → „1 Stunde“, „1,5 Stunden“ (auf 0,1 gerundet; Einzahl nur bei genau 1) – für Vorlesetexte
  *   withGoals(season, goals) → season mit durationH "goals" als Summe der Zielzeiten (swim, t1, bike, t2, run)
+ *   legDays(season, from, to) → geplante Leg Days im Zeitraum (["2027-02-01", …])
  *   nextEvent(season, date) → { event, days, today } nächster Termin mit Datum (Trainingslager bis „to“), sonst null
  *   eventList(season, date) → alle Termine nach Datum: { ...event, days, state: past|today|future|open }
  *     Ein Termin ohne Datum (state "open") steht hinter dem Termin, nach dem er in data.js kommt.
@@ -690,5 +691,13 @@
     return c;
   }
 
-  return { dayPlan, runLimit, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
+  // Geplante Leg Days von from bis to (einschließlich), für Hinweise wie „Legs kommen zu kurz“
+  function legDays(season, from, to) {
+    const out = [], a = dn(from), b = dn(to);
+    if (!season || isNaN(a) || isNaN(b)) return out;
+    for (let n = a; n <= b; n++) if (dayPlan(season, ymd(n)).sessions.some((s) => s.sport === "strength" && /leg/i.test(s.title))) out.push(ymd(n));
+    return out;
+  }
+
+  return { dayPlan, legDays, runLimit, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
 });

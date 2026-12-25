@@ -832,4 +832,12 @@ test("Puls-Platzhalter: Zone 2 und Zone 3 aus den eigenen Zonen; lange Fahrt nen
   for (const p of T.season.phases) for (const x of Object.values(p.swap || {})) if (/\{im\}/.test(x.detail || "")) assert.ok(/draußen Puls/.test(x.detail), `${p.name}: ${x.detail}`);
 });
 
+test("legDays: geplante Leg Days im Zeitraum (Trainingslager, Taper und vor dem Plan: keine)", () => {
+  assert.deepStrictEqual(PL.legDays(T.season, "2027-02-01", "2027-02-07"), ["2027-02-01", "2027-02-04"]);   // Mo und Do
+  assert.deepStrictEqual(PL.legDays(T.season, "2027-02-22", "2027-02-28"), []);   // Trainingslager ohne Gym
+  assert.deepStrictEqual(PL.legDays(T.season, "2027-06-21", "2027-06-27"), []);   // Rennwoche
+  assert.deepStrictEqual(PL.legDays(T.season, "2026-12-21", "2026-12-27"), []);   // Reise: kein Plan
+  assert.deepStrictEqual(PL.legDays(null, "2027-02-01", "2027-02-07"), []);
+});
+
 console.log(`\n${n} Tests bestanden.`);

@@ -15,6 +15,7 @@
  *     das heutige Datum hat (Kalendertag des Geräts) und Schlaf (sleepScore, sleepH) oder Garmin-Bereitschaft
  *     (readiness) da sind. Nur dann passen sie Plan und Reise-Vorschlag an (day). shown = neuester Tag mit Schlaf oder
  *     Bereitschaft zum Anzeigen, when = „heute“, „gestern“ oder „vom 05.12.“ – ein Wert von gestern ändert nie den Plan.
+ *   localTimes(utc, offsetMin) → Uhrzeiten der Strava-Updates (freshness.stravaRunsUtc) in der Zeit des Geräts
  * Alle Zeiten werden in der lokalen Zeit des Geräts angezeigt.
  * Läuft im Browser (window.Freshness) und in Node (require("./js/freshness.js")).
  */
@@ -129,5 +130,12 @@
     return { usable, day: usable ? newest : null, shown, when };
   }
 
-  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday, watchDays };
+  // Uhrzeiten in Weltzeit → Zeit des Geräts: localTimes(["04:40", "13:40"], 60) → ["05:40", "14:40"]
+  function localTimes(utc, offsetMin) {
+    return (Array.isArray(utc) ? utc : []).map((t) => /^(\d{1,2}):(\d{2})$/.exec(String(t))).filter(Boolean)
+      .map((m) => (((+m[1] * 60 + +m[2] + (offsetMin || 0)) % 1440) + 1440) % 1440).sort((a, b) => a - b)
+      .map((x) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
+  }
+
+  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday, watchDays, localTimes };
 });

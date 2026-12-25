@@ -50,4 +50,21 @@ test("Strava-Liste aus js/strava-data.js lesen", () => {
   assert.equal(PS.stravaRows("kaputt"), null);
 });
 
+test("Puls-Zonen geändert: Warnung, bis alle alten Einheiten neu gerechnet sind", () => {
+  const OLD = [[0, 129], [130, 152], [153, 175], [176, 200], [201, null]], NEW = [[0, 134], [135, 155], [156, 175], [176, 200], [201, null]];
+  const acts = [{ id: "1", zoneSec: [1, 2, 3, 4, 5] }, { id: "2", zoneSec: [1, 2, 3, 4, 5] }, { id: "3", status: { all: "kein Stream" } }];
+  // gleich geblieben oder noch keine Daten: Zonen wie eingestellt, keine Warnung
+  assert.deepEqual(PS.zoneState({ zones: OLD, activities: acts }, OLD, new Set()), { zones: OLD, warning: null });
+  assert.deepEqual(PS.zoneState({ activities: acts }, NEW, new Set()), { zones: NEW, warning: null });
+  assert.deepEqual(PS.zoneState({ zones: OLD, activities: [] }, NEW, new Set()), { zones: NEW, warning: null });
+  // geändert: die Datei behält die alten Zonen, damit die Warnung bei jedem Lauf wiederkommt
+  const r = PS.zoneState({ zones: OLD, activities: acts }, NEW, new Set(["2"]));
+  assert.deepEqual(r.zones, OLD);
+  assert.match(r.warning, /Puls-Zonen/);
+  assert.match(r.warning, /130–152/);
+  assert.match(r.warning, /135–155/);
+  // alle Einheiten mit Zonen-Zeiten in diesem Lauf neu gerechnet: erledigt
+  assert.deepEqual(PS.zoneState({ zones: OLD, activities: acts }, NEW, new Set(["1", "2"])), { zones: NEW, warning: null });
+});
+
 console.log(`\n${n} Tests bestanden.`);
