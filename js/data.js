@@ -219,6 +219,7 @@ window.TRAINING = {
     sleepMinH: 6,                  // letzte Nacht kürzer als so viele Stunden
     legDays: 2,                    // harte Lauf- oder Radeinheit frühestens so viele Tage nach Leg Day (Mo → Mi wie im Plan)
     behindH: 2.5, behindShare: 0.35, behindFromDay: 3,   // Woche im Rückstand: ab Donnerstag (0 = Mo), so viele Stunden und Anteil
+    jumpPct: 40, jumpMinH: 6, jumpUntilDay: 2,           // Großer Sprung: geplante Ausdauer so viel % über der stärksten der letzten 4 Wochen, ab 6 h, Mo bis Mi
     restartDays: 14, restartWithin: 45,                  // Reise: letzter Lauf länger her als 14 Tage, Plan beginnt in höchstens 45 Tagen
     streakMin: 8, streakFromDay: 4,                      // Strava-Serie ab so vielen Wochen, Hinweis ab Freitag
   },

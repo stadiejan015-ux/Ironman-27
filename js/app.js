@@ -1544,7 +1544,7 @@
     const iso = ymdLocal(addDays(now, 1)), t = PV.daySummary(PL.dayPlan(SEASON, iso)), from = SEASON.weekFrom;
     const row = (label, title, sub, to) => `<li><a class="ios-row next-row" href="#heute-plan-${to}">${rowIcon("activity", "calendar")}
       <span class="row-main"><span class="row-cat c-activity">${label}</span><span class="row-title">${esc(title)}</span><span class="row-sub">${esc(sub)}</span></span>${CHEV_R}</a></li>`;
-    if (t) return row("Morgen", t.title, `${t.min ? `${t.n > 1 ? "zusammen " : ""}${fmtMin(t.min)}, ` : ""}zum Wochenplan`, iso);
+    if (t) return row("Morgen", t.title.replace(/Zone (\d)/g, "Zone\u00a0$1"), `${t.min ? `${t.n > 1 ? "zusammen " : ""}${fmtMin(t.min)}, ` : ""}zum Wochenplan`, iso);
     const first = iso < from ? PL.dayPlan(SEASON, from).phase : null;
     return first ? row("Vorschau", `Dein Plan ab ${dmS(parse(from))}`, `${first.name}, erste Woche ${hDec(weekTotal(PLAN_SPAN.first))} h`, from) : "";
   }
@@ -1580,7 +1580,10 @@
   function renderAllWeeks(body) {
     const today = ymdLocal(nowDate()), list = PL.seasonWeeks(SEASON, SEASON.weekFrom), cur = isoMon(today);
     const act = (m) => PL.weekActual(PLAN_ACTS, m, SEASON).planned;
-    body.innerHTML = `<div class="card"><div class="chart" id="wksChart"></div>${C.legend(["swim", "bike", "run", "strength"].map((k) => ({ label: CATS[k].label, color: CATS[k].color })).concat(list.some((w) => w.targets && w.targets.event > 0) ? [{ label: "Wettkampf", color: "var(--accent)" }] : []))}</div>`
+    // Zum Einordnen: größte echte Woche bisher und wie viele Wochen im Plan darüber liegen (ohne die Wettkämpfe selbst)
+    const big = PL.biggestWeek(PLAN_ACTS, SEASON), more = big ? list.filter((w) => w.targets && w.targets.total - w.targets.event > big.hours).length : 0;
+    body.innerHTML = `<div class="card"><div class="chart" id="wksChart"></div>${C.legend(["swim", "bike", "run", "strength"].map((k) => ({ label: CATS[k].label, color: CATS[k].color })).concat(list.some((w) => w.targets && w.targets.event > 0) ? [{ label: "Wettkampf", color: "var(--accent)" }] : []))}
+      ${big ? `<p class="muted wks-note">Gestrichelt: deine größte Woche bisher mit ${hDec(big.hours)}&nbsp;h (ab ${dmS(parse(big.monday))}). ${more ? `Im Plan ${more === 1 ? "liegt 1 Woche" : `liegen ${more} Wochen`} darüber. Dort zählen zuerst die langen Einheiten, lockere kurze darfst du weglassen.` : "Keine Woche im Plan liegt darüber."}</p>` : ""}</div>`
       + PV.weeksHtml(list, PV_UI, { today, href: (m) => `#plan-woche-${m}`, actual: act });
     const box = $("#wksChart"), ax = C.zeroAxis(Math.max(...list.map((w) => (w.targets ? w.targets.total : 0))));
     const top = list.reduce((a, w) => (w.targets && w.targets.total > a.targets.total ? w : a), list[0]);
@@ -1588,7 +1591,8 @@
     const colorOf = (k) => (k === "event" ? "var(--accent)" : CATS[k].color);
     const at = (w) => range(parse(w.monday), parse(w.sunday));
     mount(box, (W) => {
-      box.innerHTML = C.barChart({ width: W, height: C.LARGE, aria: `Soll-Stunden je Woche bis zum Rennen, ${list.length} Wochen, höchstens ${hDec(top.targets.total)} Stunden (${at(top)})`, y: { ...ax, fmt: tickFmt(ax, " h") },
+      box.innerHTML = C.barChart({ width: W, height: C.LARGE, aria: `Soll-Stunden je Woche bis zum Rennen, ${list.length} Wochen, höchstens ${hDec(top.targets.total)} Stunden (${at(top)})${big ? `, deine größte Woche bisher hatte ${hDec(big.hours)} Stunden` : ""}`, y: { ...ax, fmt: tickFmt(ax, " h") },
+        refs: big ? [{ v: big.hours }] : [],
         bands: list.map((w) => ({ label: dmS(parse(w.monday)), current: w.monday === cur, stacks: KEYS.map(([k]) => ({ v: w.targets ? w.targets[k] : 0, color: colorOf(k) })) })) });
       bindSel(box, { summary: { label: "Umfangreichste Woche", value: hv(hDec(top.targets.total), "h"), period: at(top) },
         select: (i) => { const w = list[i]; return { label: w.deload ? "Erholungswoche" : w.phases.map((p) => p.short || p.name).join(" → "), value: hv(hDec(w.targets.total), "h"), period: at(w),

@@ -11,6 +11,7 @@
  *     Regel wie im Plan (Plan.runLimit, season.longRun), aber mit den echten Läufen. days = Tage seit dem letzten Lauf
  * Regeln: loading (Carb-Loading), recovery (HRV, Ruhepuls, Schlaf), run-jump (Lauf-Sprung), legs (Leg Day zu nah),
  *   test (morgen Test), event (prep am Termin), open-event (Termin ohne Datum), behind (Woche im Rückstand),
+ *   jump (geplante Woche weit über den echten letzten 4 Wochen, Mo bis Mi),
  *   restart (Lauf-Einstieg auf der Reise), streak (Strava-Serie). Schwellen: hints in js/data.js.
  * Läuft im Browser (window.Hints) und in Node (require("./js/hints.js")).
  */
@@ -21,7 +22,8 @@
   "use strict";
 
   const DEFAULTS = { max: 3, runTolMin: 5, hrvDropPct: 10, rhrRise: 5, baseDays: 28, baseMinDays: 10, sleepMinH: 6,
-    legDays: 2, behindH: 2.5, behindShare: 0.35, behindFromDay: 3, restartDays: 14, restartWithin: 45, streakMin: 8, streakFromDay: 4 };
+    legDays: 2, behindH: 2.5, behindShare: 0.35, behindFromDay: 3,
+    jumpPct: 40, jumpMinH: 6, jumpUntilDay: 2, restartDays: 14, restartWithin: 45, streakMin: 8, streakFromDay: 4 };
   const dn = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
   const ymd = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
   const weekday = (n) => (((n + 3) % 7) + 7) % 7;      // 0 = Montag
@@ -69,6 +71,17 @@
     return { key: "behind", level: "info", dismiss: `behind-${ymd(mon)}`, title: `Diese Woche fehlen ${h1(miss)} h`, text: `Nichts nachholen. Am wichtigsten ${key.length > 1 ? "sind" : "ist"} jetzt: ${key.join(" und ")}.` };
   }
 
+  // Großer Sprung: geplante Ausdauer der Woche (ohne Kraft und Wettkampf) gegen die stärkste echte der letzten 4 Wochen
+  function jump(season, n, acts, c) {
+    if (weekday(n) > c.jumpUntilDay || !(acts || []).length) return null;
+    const mon = n - weekday(n), t = Plan.weekTargets(season, ymd(mon)), soll = t ? t.swim + t.bike + t.run : 0;
+    if (!(soll >= c.jumpMinH)) return null;
+    const best = Math.max(...[1, 2, 3, 4].map((k) => Plan.weekActual(acts, ymd(mon - 7 * k), season).endurance));
+    if (soll <= best * (1 + c.jumpPct / 100)) return null;
+    return { key: "jump", level: "info", dismiss: `jump-${ymd(mon)}`, title: "Großer Sprung diese Woche",
+      text: `Geplant sind ${h1(soll)} h Ausdauer, ${best >= 0.5 ? `deine stärkste der letzten 4 Wochen hatte ${h1(best)} h` : "in den letzten 4 Wochen war es fast keine"}. Kürze zuerst die lockeren Einheiten unter der Woche. Am meisten zählen der lange Lauf und die lange Fahrt.` };
+  }
+
   function hints({ season = null, date, sessions = [], acts = [], garmin = [], lastLegs = null, flex = null, streakWeeks = null, kg = null, cfg = {}, fuel = null } = {}) {
     const c = { ...DEFAULTS, ...cfg }, n = dn(date);
     if (isNaN(n)) return [];
@@ -103,6 +116,8 @@
 
     const late = flex && flex.active ? null : behind(season, n, acts, c);
     if (late) out.push(late);
+    const big = flex && flex.active ? null : jump(season, n, acts, c);
+    if (big) out.push(big);
 
     const start = dn(season && season.weekFrom), left = start - n;
     if (flex && flex.active && left > 0 && left <= c.restartWithin) {

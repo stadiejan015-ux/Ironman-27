@@ -386,6 +386,7 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; margin: 0 0 8px; }   
 .wp-note { margin: 0; padding: 8px 0 10px; border-top: .5px solid var(--separator); font-size: 13px; line-height: 18px; color: var(--text-2); }
 .wp-more { margin-top: 20px; }
 .wp-foot { margin: 12px 4px 0; font-size: 13px; line-height: 18px; }
+.wks-note { margin: 12px 0 0; font-size: 13px; line-height: 18px; }
 @media (min-width: 600px) { .wp-top .mtiles.four { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 @media (min-width: 768px) { .wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .wp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

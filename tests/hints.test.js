@@ -21,11 +21,38 @@ const get = (l, k) => l.find((h) => h.key === k);
 // Garmin-Tage: 28 normale Tage vor dem Datum, dann die Werte für gestern und heute
 const garmin = (date, yesterday = {}, today = {}) => Array.from({ length: 28 }, (_, i) => ({ date: add(date, i - 29), hrv: 60, rhr: 48, sleepH: 7.5 }))
   .concat([{ date: add(date, -1), hrv: 60, rhr: 48, sleepH: 7.5, ...yesterday }, { date, hrv: 60, rhr: 48, sleepH: 7.5, ...today }]);
-// regelmäßige Läufe, damit der Lauf-Sprung in den anderen Tests nicht dazwischenfunkt
-const runs = (date, min = 170) => [st(`${add(date, -3)}T08:00`, "Run", min)];
+// regelmäßiges Training (Lauf, volle Vorwoche), damit Lauf-Sprung und großer Sprung in den anderen Tests nicht dazwischenfunken
+const runs = (date, min = 170) => [st(`${add(date, -3)}T08:00`, "Run", min), st(`${add(date, -7)}T08:00`, "Ride", 900)];
 
 test("Normaler Tag ohne nahen Termin: kein Hinweis", () => {
   assert.deepEqual(at("2027-01-20", { acts: runs("2027-01-20"), garmin: garmin("2027-01-20") }), []);
+});
+
+test("Großer Sprung: die geplante Woche liegt weit über den echten letzten 4 Wochen (Mo bis Mi)", () => {
+  // Woche ab 08.03.: 14 h Ausdauer geplant (ohne Kraft); je Woche davor eine Fahrt mit so vielen Stunden
+  const before = (h) => [1, 2, 3, 4].map((k) => st(`${add("2027-03-08", -7 * k + 2)}T08:00`, "Ride", h * 60));
+  const t = PL.weekTargets(SEASON, "2027-03-08");
+  assert.equal(Math.round((t.swim + t.bike + t.run) * 10) / 10, 14);
+  const h = get(at("2027-03-08", { acts: before(8) }), "jump");
+  assert.ok(h, "Hinweis fehlt"); assert.equal(h.level, "info"); assert.equal(h.dismiss, "jump-2027-03-08");
+  assert.match(h.text, /Geplant sind 14 h Ausdauer/); assert.match(h.text, /hatte 8 h/);
+  assert.ok(get(at("2027-03-10", { acts: before(8) }), "jump"), "Mittwoch noch");
+  assert.equal(get(at("2027-03-11", { acts: before(8) }), "jump"), undefined, "ab Donnerstag nicht mehr");
+  assert.equal(get(at("2027-03-08", { acts: before(10.5) }), "jump"), undefined, "10,5 h → 14 h sind +33 %");
+  assert.equal(get(at("2027-03-08"), "jump"), undefined, "ohne Einheiten (Daten fehlen) kein Hinweis");
+  assert.match(get(at("2027-03-08", { acts: [st("2027-01-20T08:00", "Ride", 200)] }), "jump").text, /in den letzten 4 Wochen war es fast keine/);
+  // Kraft zählt nicht als Ausdauer
+  const gym = [1, 2, 3, 4].map((k) => st(`${add("2027-03-08", -7 * k + 2)}T18:00`, "WeightTraining", 600));
+  assert.ok(get(at("2027-03-08", { acts: before(8).concat(gym) }), "jump"));
+});
+
+test("Wer nach Plan trainiert, sieht den großen Sprung nur nach den beiden Reisen", () => {
+  const acts = [st("2026-11-19T08:00", "Run", 39)], seen = [], TYPE = { swim: "Swim", bike: "Ride", run: "Run", strength: "WeightTraining" };
+  for (let d = "2027-01-12"; d <= "2027-06-26"; d = add(d, 1)) {
+    if (get(at(d, { acts }), "jump")) seen.push(PL.weekTargets(SEASON, d).monday || add(d, -((new Date(d + "T00:00Z").getUTCDay() + 6) % 7)));
+    PL.dayPlan(SEASON, d).sessions.forEach((s, i) => { if (TYPE[s.sport] && s.min) acts.push(st(`${d}T${String(7 + i * 4).padStart(2, "0")}:00`, TYPE[s.sport], s.min)); });
+  }
+  assert.deepEqual([...new Set(seen)], ["2027-01-18", "2027-05-31"]);
 });
 
 test("Lauf zu lang: Hinweis nach derselben Regel wie im Plan (season.longRun), mit den echten Läufen", () => {
@@ -51,7 +78,7 @@ test("Nach einer Pause: höchstens 40 min. Schon gelaufen, Termin oder kurzer La
   const S = (min, sport = "run") => ({ season: SEASON, date: "2027-01-20", cfg: T.hints, sessions: [{ sport, title: "Lauf", min, type: "easy" }] });
   const h = get(H.hints({ ...S(75), acts: [st("2026-11-19T08:00", "Run", 45)] }), "run-jump");
   assert.match(h.title, /höchstens 40 min/); assert.match(h.text, /in 30 Tagen kein Lauf/i);
-  assert.deepEqual(H.hints({ ...S(35), acts: [st("2027-01-18T08:00", "Run", 15)] }), []);
+  assert.equal(get(H.hints({ ...S(35), acts: [st("2027-01-18T08:00", "Run", 15)] }), "run-jump"), undefined);
   assert.deepEqual(H.hints(S(240, "event")), []);
   assert.equal(get(at("2027-02-20", { acts: [st("2027-02-20T08:00", "Run", 80)] }), "run-jump"), undefined);
 });

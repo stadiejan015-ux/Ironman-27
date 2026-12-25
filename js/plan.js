@@ -408,6 +408,17 @@
     return t;
   }
 
+  // Größte echte Woche (Ausdauer, Kraft und Wettkampf wie „gemacht“ in weekActual) → { monday, hours } oder null
+  function biggestWeek(acts, season) {
+    const mondays = [...new Set(mergeActs(acts).map((a) => mondayOf(a.n)))].filter((m) => !isNaN(m)).sort((a, b) => a - b);
+    let best = null;
+    for (const m of mondays) {
+      const h = weekActual(acts, ymd(m), season).planned;
+      if (h > 0 && (!best || h > best.hours)) best = { monday: ymd(m), hours: h };
+    }
+    return best;
+  }
+
   // Stunden als Wort für Vorlesetexte: auf 0,1 gerundet, Einzahl nur bei genau 1
   function hoursWords(h) {
     const r = Math.round((Number(h) || 0) * 10) / 10;
@@ -699,5 +710,5 @@
     return out;
   }
 
-  return { dayPlan, legDays, runLimit, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
+  return { dayPlan, legDays, runLimit, weekGoal, weekTargets, weekActual, biggestWeek, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
 });

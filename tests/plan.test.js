@@ -840,4 +840,13 @@ test("legDays: geplante Leg Days im Zeitraum (Trainingslager, Taper und vor dem 
   assert.deepStrictEqual(PL.legDays(null, "2027-02-01", "2027-02-07"), []);
 });
 
+test("biggestWeek: größte echte Woche (Ausdauer, Kraft, Wettkampf), Strava und Garmin nicht doppelt", () => {
+  const a = (start, sport, min, src = "strava") => ({ start, sport, sec: min * 60, src });
+  const acts = [a("2026-07-07T08:00", "Ride", 300), a("2026-07-07T08:00", "road_biking", 300, "garmin"), a("2026-07-09T08:00", "WeightTraining", 60),
+    a("2026-07-14T08:00", "Run", 120), a("2026-07-15T08:00", "Hike", 900), a("2026-07-20T08:00", "Ride", 200)];
+  assert.deepStrictEqual(PL.biggestWeek(acts, T.season), { monday: "2026-07-06", hours: 6 });   // 5 h Rad + 1 h Kraft; die Wanderung zählt nicht
+  assert.strictEqual(PL.biggestWeek([], T.season), null);
+  assert.strictEqual(PL.biggestWeek([a("2026-07-15T08:00", "Hike", 900)], T.season), null);
+});
+
 console.log(`\n${n} Tests bestanden.`);
