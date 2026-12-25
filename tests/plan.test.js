@@ -137,8 +137,9 @@ test("Woche ab 15.02.: Mo–Fr nach Grundlage, Sa–So nach Trainingslager", () 
   assert.equal(sat.phase.key, "camp"); assert.equal(sat.goal, 16.5);
   assert.ok(fri.sessions.some((x) => x.sport === "strength"));
   assert.ok(!sat.sessions.some((x) => x.sport === "strength"));
-  // Samstag 20.02. wie Samstag 27.02. (beide Trainingslager, 16,5 h)
-  assert.deepEqual(sat.sessions.map((x) => x.min), day("2027-02-27").sessions.map((x) => x.min));
+  // Samstag 20.02. wie Samstag 27.02. (beide Trainingslager, 16,5 h), ohne die Regel für den langen Lauf (eigener Test)
+  const free = { ...SEASON, longRun: null }, mins = (d) => PL.dayPlan(free, d).sessions.map((x) => x.min);
+  assert.deepEqual(mins("2027-02-20"), mins("2027-02-27"));
   // Freitag wie eine ganze Grundlage-Woche mit 15 h
   assert.deepEqual(fri.sessions.map((x) => x.min), PL.scaleWeek(SEASON.week, 15, {})[4].map((x) => x.min));
 });
@@ -503,7 +504,7 @@ test("Soll der Woche ab 25.01.: 12 h + 20 min (FTP) + 15 min (CSS) = 12,6 h, Sum
   near(t.total, 755 / 60, 1e-9, "gesamt");
   assert.equal(Math.round(t.total * 10) / 10, 12.6);
   near(t.bike, (55 + 60 + 130) / 60, 1e-9, "Rad mit FTP-Test");
-  near(t.swim, (35 + 30 + 45 + 25) / 60, 1e-9, "Schwimmen mit CSS-Test");
+  near(t.swim, (35 + 30 + 45 + 40) / 60, 1e-9, "Schwimmen mit CSS-Test");      // Sa 40 statt 25: 15 min vom langen Lauf (season.longRun)
   near(t.swim + t.bike + t.run + t.strength + t.event, t.total, 1e-9, "Summe");
   // Soll bis heute (Mittwoch) enthält den FTP-Test
   near(PL.weekTargets(SEASON, "2027-01-25", { until: "2027-01-27" }).bike, (55 + 60) / 60, 1e-9, "bis Mi");
@@ -662,7 +663,7 @@ test("Rennspezifisch: lange Fahrt und Koppellauf behalten ihre volle Dauer aus d
   assert.deepEqual(wk[0].map((x) => x.min), [240, 30, 30]);
   // andere Phasen bleiben, wie sie waren
   assert.deepEqual(titles("2027-03-14"), ["Lange Ausfahrt", "Koppellauf"]);
-  assert.equal(day("2027-03-13").sessions[0].min, 120);
+  assert.equal(day("2027-03-13").sessions[0].title, "Langer Lauf");
 });
 
 test("Langer Lauf ab Mai: die Reise hält ihn lang, kein Sprung über 10 % (längster Lauf der letzten 30 Tage)", () => {
@@ -673,6 +674,36 @@ test("Langer Lauf ab Mai: die Reise hält ihn lang, kein Sprung über 10 % (län
   for (const s of days("2027-05-08", "2027-06-26").filter((x) => long(x))) {
     const before = Math.max(...days(back(s, 30), back(s, 1)).map(long));
     assert.ok(long(s) <= before * 1.1, `${s}: ${long(s)} min nach höchstens ${before} min`);
+  }
+});
+
+test("runLimit: höchstens 10 % länger als der längste Lauf, mindestens 10 min mehr, auf 5 min gerundet; nach einer Pause 40 min", () => {
+  const R = { start: 30, stepPct: 10, stepMin: 10, days: 30 };
+  // von Hand: 0 → 30 + 10 = 40 · 38 → 48, ab 45 · 95 → 105 (104,5) · 110 → 121, auf 125 · 150 → 165
+  assert.deepEqual([0, 25, 38, 40, 52, 95, 105, 110, 150].map((x) => PL.runLimit(x, R)), [40, 40, 45, 50, 60, 105, 120, 125, 165]);
+  assert.equal(PL.runLimit(60), 70, "ohne Regel gelten die Standardwerte");
+});
+
+test("Langer Lauf wächst gleichmäßig von 40 auf 165 min, in der ganzen Saison kein Sprung über der Grenze", () => {
+  const L = PL.seasonWeeks(SEASON, SEASON.weekFrom).map((w) => w.longRun || 0);
+  // von Hand mit der Regel oben: Trainingslager 90 und 100 statt 145, Erholungswochen (01.03., 29.03.) wie bisher
+  assert.deepEqual(L.slice(0, 14), [40, 50, 60, 70, 80, 90, 100, 70, 110, 125, 140, 100, 155, 165]);
+  L.forEach((m, i) => { if (m) assert.ok(m <= PL.runLimit(Math.max(0, ...L.slice(Math.max(0, i - 4), i)), SEASON.longRun), `Woche ${i + 1}: ${m} min`); });
+});
+
+test("Die Zeit vom langen Lauf geht ans Schwimmen am selben Tag, dann an die lange Ausfahrt: Tag und Woche bleiben gleich lang", () => {
+  const free = { ...SEASON, longRun: null }, min = (S, d) => PL.dayPlan(S, d).sessions.reduce((a, x) => a + (x.min || 0), 0);
+  assert.deepEqual(PL.dayPlan(free, "2027-01-16").sessions.map((x) => x.min), [55, 20], "ohne Regel wie bisher");
+  assert.deepEqual(day("2027-01-16").sessions.map((x) => x.min), [40, 35]);
+  assert.equal(min(SEASON, "2027-01-16"), min(free, "2027-01-16"));
+  // Trainingslager: Schwimmen bis max (60 min), der Rest auf die lange Ausfahrt am Sonntag
+  assert.deepEqual(PL.dayPlan(free, "2027-02-20").sessions.map((x) => x.min), [145, 45]);
+  assert.deepEqual(day("2027-02-20").sessions.map((x) => x.min), [90, 60]);
+  assert.equal(day("2027-02-21").sessions[0].min, PL.dayPlan(free, "2027-02-21").sessions[0].min + 40);
+  for (const w of PL.seasonWeeks(SEASON, SEASON.weekFrom)) {
+    near(w.targets.total, PL.weekTargets(free, w.monday).total, 1e-9, `Woche ab ${w.monday}`);
+    // unter der Woche ändert sich nichts
+    for (const d of days(w.monday, w.sunday).slice(0, 5)) assert.deepEqual(day(d).sessions.map((x) => x.min), PL.dayPlan(free, d).sessions.map((x) => x.min), d);
   }
 });
 

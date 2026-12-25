@@ -69,6 +69,11 @@ window.TRAINING = {
     weekFrom: "2027-01-12",
     // Erholungswochen (Montag): Wochenziel = factor × Wochenziel der Vorwoche. Sie zählen nicht zur Rampe.
     deload: { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 },
+    // Langer Lauf: höchstens stepPct % länger als der längste Lauf der letzten days Tage, bei kurzen Läufen stepMin Minuten
+    // mehr (auf 5 min). Größere Sprünge erhöhen das Verletzungsrisiko (Quelle: README „Langer Lauf“). Im Plan zählen die
+    // geplanten Läufe ab start (angenommener längster Lauf vor dem Plan), die übrige Zeit bekommt das Schwimmen am selben
+    // Tag, dann die lange Ausfahrt. In „Heute“ zählen die echten Läufe: Hinweis, wenn der geplante Lauf zu lang wäre.
+    longRun: { start: 30, stepPct: 10, stepMin: 10, days: 30 },
     // Heute (js/plan.js, todayPlan): Eine geplante Einheit ist erledigt, wenn heute schon eine Einheit derselben
     // Sportart da ist (Strava oder Garmin), mindestens doneShare × geplante Dauer. Wintersport (Skitour, Langlauf,
     // Rollski, Schneeschuh) ab winterReplaceMin Minuten am Tag bzw. Ski alpin/Snowboard ab alpineReplaceMin: alle noch
@@ -124,22 +129,35 @@ window.TRAINING = {
     // Zielzeiten unten (wie „Ziel vs. Prognose“). Der Heute-Kopf zählt die Tage bis zum nächsten Termin.
     // noLegsDays: in so vielen Tagen davor kein Leg Day; noGymDays: in so vielen Tagen davor gar keine Kraft. Die freie
     // Zeit bekommt die Ausdauer, das Wochenziel bleibt.
+    // prep: Vorbereitung als Hinweis in „Heute“, [ab so vielen Tagen davor, Text], absteigend. Ohne Datum: von askFrom bis
+    // askUntil fragt „Heute“ nach dem Tag.
     events: [
-      { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp" },
-      { date: null, when: "Mitte/Ende März", name: "Marathon in Zone 2, privat", type: "training", durationH: 4, noLegsDays: 4, noGymDays: 2 },
-      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25, noLegsDays: 4, noGymDays: 2 },
-      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals", noLegsDays: 10, noGymDays: 5 },
+      { date: "2027-02-20", to: "2027-02-27", name: "Trainingslager", type: "camp",
+        prep: [[21, "Sag Claude Code, welche Sportarten es dort gibt und ob ein Schwimmbad da ist. Dann passt der Plan fürs Lager."],
+          [2, "Einpacken: Lauf-, Rad- und Schwimmsachen, Pulsgurt, Ladegerät der Uhr, Verpflegung für die langen Fahrten."]] },
+      { date: null, when: "Mitte/Ende März", askFrom: "2027-02-15", askUntil: "2027-03-31", name: "Marathon in Zone 2, privat", type: "training", durationH: 4, noLegsDays: 4, noGymDays: 2,
+        prep: [[7, "Strecke und Verpflegung festlegen. Kein Rennen: von Anfang an in Zone 2 bleiben."], [1, "Schuhe, Gels und Getränke bereitlegen, nichts Neues ausprobieren."]] },
+      { date: "2027-04-24", name: "Konstanzer Triathlon, Sprint", type: "race", durationH: 1.25, noLegsDays: 4, noGymDays: 2,
+        prep: [[7, "Rad prüfen und beide Wechsel einmal durchspielen: Helm, Startnummernband, Schuhe. Startzeit beim Veranstalter nachsehen."],
+          [1, "Tasche packen, Reifen aufpumpen, früh schlafen. Frühstück 2–3 h vor dem Start, so wie du es kennst."]] },
+      { date: "2027-06-27", name: "Ironman Frankfurt", type: "main", durationH: "goals", noLegsDays: 10, noGymDays: 5,
+        prep: [[28, "Rad zur Durchsicht geben: Reifen, Kette, Bremsen. Lange Einheiten ab jetzt nur mit der Verpflegung vom Renntag."],
+          [14, "Ab jetzt nichts Neues mehr: Schuhe, Kleidung, Riegel und Gels wie in den langen Einheiten. Rennplan im Tab Plan durchgehen."],
+          [7, "Umfang runter, kurze schnelle Abschnitte bleiben. Viel schlafen. Athleten-Info lesen: Startzeit, Check-in, Beutel."],
+          [1, "Rad und Beutel abgeben, die Zeiten stehen in der Athleten-Info. Früh und bekannt essen, alles für morgen hinlegen."]] },
     ],
     // Leistungstests: Am Testtag ersetzt der Test die erste Einheit derselben Sportart (sport), mit fester Dauer
     // (min, zählt ins Soll). Eine andere harte Einheit an dem Tag wird locker; Termine gehen vor. Bei schlechter
     // Bereitschaft wird der Test locker („Test an einem frischen Tag nachholen“). Liegt ein Testtag auf einem
     // Termin, in einer Phase ohne harte Einheiten (noHard) oder an einem Tag ohne diese Sportart, zeigt der Tab Plan
     // eine Warnung. Die Ergebnisse stehen unten bei prediction (bike.ftpTests, swim.cssTests); Claude trägt sie ein.
-    // Mittwoch statt Dienstag: Montag ist Leg Day (48 h Pause wie flex.legDayHours).
+    // Mittwoch statt Dienstag: Montag ist Leg Day (48 h Pause wie flex.legDayHours). eve: Hinweis am Abend davor.
     tests: [
       { kind: "ftp", date: "2027-01-27", sport: "bike", title: "FTP-Test", min: 60,
+        eve: "Heute nichts Hartes mehr und früh schlafen. Rolle, Ventilator und Getränk bereitstellen, letzte große Mahlzeit 2–3 h vor dem Test.",
         detail: "Ramp-Test auf Zwift wie am 24.10. (gleiche Rolle, gleiche Powerquelle): 20 min einfahren, Test bis zum Abbruch, ausrollen. Danach Claude Code den Wert sagen, z. B. „FTP-Test 27.01.: 268 W“." },
       { kind: "css", date: "2027-01-29", sport: "swim", title: "CSS-Test", min: 45,
+        eve: "Heute locker. Für morgen: Uhr mitnehmen, eine freie Bahn suchen und beide Zeiten merken (400 m und 200 m).",
         detail: "10 min einschwimmen, 400 m Kraul so schnell wie gleichmäßig möglich, 5 min locker, 200 m Kraul voll, ausschwimmen – beide Zeiten merken. Danach Claude Code die Zeiten sagen, z. B. „CSS-Test 29.01.: 400 m 7:05, 200 m 3:20“. Gehen 400 m Kraul am Stück noch nicht: Test 2–3 Wochen später." },
     ],
   },
@@ -189,6 +207,20 @@ window.TRAINING = {
     loadFactor: 1.5,  // Wochenbelastung über dem 1,5-Fachen des 4-Wochen-Schnitts (Teil 2)
     maxHints: 3,      // höchstens so viele Hinweise
     weeksBack: 8,     // so viele Wochen lassen sich mit ← → durchblättern
+  },
+
+  // Hinweise des Tages (js/hints.js, Abschnitt Heute): feste Regeln, höchstens max auf einmal. Sie ändern den Plan nie.
+  hints: {
+    max: 3,
+    runTolMin: 5,                  // Lauf zu lang: erst ab so vielen Minuten über der Grenze (Regel: season.longRun)
+    hrvDropPct: 10,                // HRV zwei Nächte so viel % unter dem Schnitt der letzten 28 Tage
+    rhrRise: 5,                    // Ruhepuls so viele Schläge über dem Schnitt der letzten 28 Tage
+    baseDays: 28, baseMinDays: 10, // Vergleichszeitraum und wie viele Werte er mindestens braucht
+    sleepMinH: 6,                  // letzte Nacht kürzer als so viele Stunden
+    legDays: 2,                    // harte Lauf- oder Radeinheit frühestens so viele Tage nach Leg Day (Mo → Mi wie im Plan)
+    behindH: 2.5, behindShare: 0.35, behindFromDay: 3,   // Woche im Rückstand: ab Donnerstag (0 = Mo), so viele Stunden und Anteil
+    restartDays: 14, restartWithin: 45,                  // Reise: letzter Lauf länger her als 14 Tage, Plan beginnt in höchstens 45 Tagen
+    streakMin: 8, streakFromDay: 4,                      // Strava-Serie ab so vielen Wochen, Hinweis ab Freitag
   },
 
   // Warnung bei veralteten Daten (Banner oben): Alter in Stunden, ab dem gelb bzw. rot gewarnt wird

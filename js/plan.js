@@ -17,6 +17,10 @@
  *     phase.swap: Einheiten der Vorlage in dieser Phase anpassen, nach ihrem Titel: anderer Titel, Text oder
  *     keep: true = volle Dauer aus der Vorlage behalten (die übrigen Einheiten werden kürzer).
  *     short: [[50, "Text"], …] an einer Einheit: Text, wenn sie kürzer als 50 min ist (sonst detail).
+ *     season.longRun: Der lange Lauf (long: true) wächst gleichmäßig, höchstens bis runLimit über dem längsten geplanten
+ *     Lauf der Wochen davor. Die übrige Zeit bekommt das Schwimmen am selben Tag, dann die lange Ausfahrt (je bis max).
+ *   runLimit(longest, rule) → so viele Minuten darf ein Lauf höchstens dauern, wenn der längste der letzten Tage longest
+ *     Minuten hatte: + stepPct %, mindestens + stepMin, auf 5 min; nach einer Pause start + stepMin. Auch für js/hints.js.
  *   weekPlan(season, date, { acts, today }) → { monday, sunday, days, phases, deload, event, targets } – die ganze Woche:
  *     je Tag dayPlan mit when (past|today|future) und Status je Einheit (done, replaced, missed = vorbei und nicht gemacht)
  *   seasonWeeks(season, date) → alle Wochen ab dieser Woche (frühestens weekFrom) bis zum Saisonende:
@@ -246,6 +250,47 @@
     });
   }
 
+  // ---------- Langer Lauf: gleichmäßig länger (season.longRun) ----------
+  const RUN_RULE = { start: 30, stepPct: 10, stepMin: 10, days: 30 };
+  function runLimit(longest, rule) {
+    const r = { ...RUN_RULE, ...rule }, x = Math.max(Number(longest) || 0, r.start);
+    return Math.max(Math.floor((x + r.stepMin) / 5) * 5, Math.ceil((x * (1 + r.stepPct / 100)) / 5 - 1e-9) * 5);
+  }
+  const isLongRun = (s) => !!s.long && s.sport === "run";
+  // Langer Lauf dieser Woche nur nach Vorlage und Wochenziel, 0 = keiner (Reise, Termin, Erholung)
+  function rawLongRun(season, mon) {
+    const k = season.week.findIndex((d) => d && (d.sessions || []).some(isLongRun)), n = mon + k, i = k < 0 ? -1 : phaseIndex(season, n);
+    if (i < 0 || n < dn(season.weekFrom) || eventAround(season, n)) return 0;
+    const P = season.phases[i], rules = P.rules || {}, goal = goalFor(season, i, mon);
+    if (goal == null || (rules.arrivalDays && n - dn(P.from) < rules.arrivalDays)) return 0;
+    const s = (scaleWeek(weekTemplate(season, P, mon), goal, rules)[k] || []).find(isLongRun);
+    return s ? s.min : 0;
+  }
+  // Obergrenze je Woche, von weekFrom an gerechnet (gemerkt: season wird nach dem ersten Rechnen nicht mehr geändert)
+  const CAPS = new WeakMap();
+  function longRunCap(season, mon) {
+    const first = mondayOf(dn(season.weekFrom)), rule = { ...RUN_RULE, ...season.longRun }, back = Math.max(1, Math.floor(rule.days / 7));
+    if (isNaN(first)) return Infinity;
+    if (!CAPS.has(season)) CAPS.set(season, []);
+    const runs = CAPS.get(season), cap = (i) => runLimit(Math.max(0, ...runs.slice(Math.max(0, i - back), i)), rule);
+    const w = Math.max(0, Math.round((mon - first) / 7));
+    while (runs.length < w) runs.push(Math.min(rawLongRun(season, first + runs.length * 7), cap(runs.length)));
+    return cap(w);
+  }
+  // Woche mit gekürztem langem Lauf: Die Zeit bekommt das Schwimmen am selben Tag, dann die lange Ausfahrt, dann der Rest
+  function steadyRun(days, cap) {
+    const k = days.findIndex((d) => d.some((s) => isLongRun(s) && s.min > cap));
+    if (k < 0) return days;
+    const run = days[k].find(isLongRun), of = (list, sport) => list.filter((s) => s.sport === sport), all = days.flat();
+    let rest = run.min - cap;
+    run.min = cap;
+    for (const s of [...of(days[k], "swim"), ...of(all, "bike").sort((a, b) => !!b.long - !!a.long), ...of(all, "swim")]) {
+      const add = Math.min(rest, Math.max(0, (s.max == null ? Infinity : s.max) - s.min));
+      s.min += add; rest -= add;
+    }
+    return days;
+  }
+
   function dayPlan(season, date) {
     const n = dn(date);
     const out = { date: isNaN(n) ? null : ymd(n), kind: "none", phase: null, goal: null, sessions: [], note: null, event: null };
@@ -259,8 +304,8 @@
     if (out.goal == null || !(season.week || []).length || n < from) return { ...out, kind: "free" };
     const rules = out.phase.rules || {};
     if (rules.arrivalDays && n - dn(out.phase.from) < rules.arrivalDays) return { ...out, kind: "arrival", sessions: [{ ...ARRIVAL }] };
-    const wd = weekday(n), tpl = season.week[wd] || {};
-    let sessions = (scaleWeek(weekTemplate(season, out.phase, mondayOf(n)), out.goal, rules)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
+    const wd = weekday(n), tpl = season.week[wd] || {}, mon = mondayOf(n), week = scaleWeek(weekTemplate(season, out.phase, mon), out.goal, rules);
+    let sessions = ((season.longRun ? steadyRun(week, longRunCap(season, mon)) : week)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
     const rr = raceRule(season, n), noStrength = !rules.noGym && (tpl.sessions || []).some((s) => dropped(rr, s));
     const notes = [noStrength ? `${rr.rule === "gym" ? "Keine Kraft mehr" : "Kein Leg Day"}: noch ${rr.days === 1 ? "1 Tag" : `${rr.days} Tage`} bis „${rr.event.name}“.` : tpl.note];
     if (!rules.noHard && !campAt(season, n)) for (const t of testsOn(season, n)) {
@@ -643,5 +688,5 @@
     return c;
   }
 
-  return { dayPlan, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
+  return { dayPlan, runLimit, weekGoal, weekTargets, weekActual, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
 });
