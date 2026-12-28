@@ -11,6 +11,7 @@ const CORE = [
   "js/data.js", "js/clock.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js",
   "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/plan.js", "js/fuel.js", "js/hints.js", "js/planview.js", "js/raceplan.js", "js/summary.js", "js/energy.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js",
   "data/prediction-history.json", "data/z2-metrics.json", "data/hr-sources.json",
+  "img/hintergrund.webp",
   "icons/icon.svg", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
 ];
 

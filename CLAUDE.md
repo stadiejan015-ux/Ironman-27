@@ -112,4 +112,5 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   und dunkel, auch im Home-Bildschirm-Modus.
 - Darstellung: Farben nur über CSS-Variablen, Kontrast mindestens 4,5:1, Tippflächen mindestens 44 px. Der dunkle Modus steht
   in zwei gleichen Blöcken in `css/style.css`; `--card` ist die halbdurchsichtige Karte, `--surface` die deckende Farbe zum
-  Mischen. Bilder nur ohne Metadaten und unter 400 KB. Alles davon prüft `tests/style.test.js`.
+  Mischen. Bilder nur ohne Metadaten und unter 400 KB. Alles davon prüft `tests/style.test.js`. Nach Änderungen an
+  Hintergrundbild (`img/hintergrund.webp`), Karten oder Schriftfarben zusätzlich `node tests/browser/kontrast.mjs` (misst am Bildschirm).

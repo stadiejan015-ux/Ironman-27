@@ -126,16 +126,17 @@ Variablen am Anfang von [`css/style.css`](css/style.css).
 
 - **Hell:** Karten ohne Rahmen und Schatten, getrennt nur durch Flächenkontrast. Apple-Systemfarben, das Akzent-Rot
   entspricht dem App-Icon. Der Inhalt ist höchstens 1100 px breit.
-- **Dunkel:** Statt Schwarz ein Hintergrund, der das ganze Fenster füllt und beim Scrollen stehen bleibt: dein Foto
-  (`--photo`) oder, solange es keins gibt, ein dunkelblauer Verlauf (`--bg-fade`). Darauf halbdurchsichtige dunkelblaue
+- **Dunkel:** Statt Schwarz ein Hintergrund, der das ganze Fenster füllt und beim Scrollen stehen bleibt: dein
+  Bergbild (`img/hintergrund.webp`, `--photo`), bis es geladen ist ein dunkelblauer Verlauf (`--bg-fade`). Darauf halbdurchsichtige dunkelblaue
   Karten mit feinem hellem Rand (`--card`, `--card-edge`), der Akzent ist warmes Creme. Die Farben der Sportarten sind
-  gleich geblieben, nur die Schrift für Kraft, Herz und Warnungen ist etwas heller. Bei Training, Plan und auf den
-  Detailseiten ist der Hintergrund stark abgedunkelt (`--dim`). Detailseiten und Blätter von unten sind deckend. Weichgezeichnet werden nur
+  gleich geblieben, nur die Schrift für Kraft, Herz und Warnungen ist etwas heller. Auf „Heute“ und „Erholung“ ist das Bild unverändert zu sehen, bei Training, Plan und auf den
+  Detailseiten ist es stark abgedunkelt (`--dim`). Detailseiten und Blätter von unten sind deckend. Weichgezeichnet werden nur
   die Leisten, damit das Scrollen flüssig bleibt. Am Laptop ist der Inhalt bis 1640 px breit (`--wrap`).
-- **Foto einsetzen:** Das Bild muss kleiner als 400 KB sein und darf keine Metadaten enthalten (Standort, Kamera, Datum),
-  denn das Repo ist öffentlich. Dann `--photo` in beiden dunklen Blöcken setzen, die Datei in `CORE` in `sw.js` aufnehmen
-  und die Kontraste am Foto messen. `node tests/style.test.js` prüft Größe, Metadaten, Offline-Kopie, ob beide dunklen
-  Blöcke gleich sind, und die Kontraste auf dem Verlauf.
+- **Hintergrundbild tauschen:** Das neue Bild muss kleiner als 400 KB sein und darf keine Metadaten enthalten (Standort,
+  Kamera, Datum), denn das Repo ist öffentlich. Datei ersetzen, `--bg` auf die oberste Farbe des Bildes setzen (auch in
+  `index.html` und `scripts/make_startup.js`) und die Lesbarkeit messen: `node tests/browser/kontrast.mjs` vergleicht jeden
+  Text am fertigen Bildschirm mit den Bildpunkten dahinter (braucht Playwright). `node tests/style.test.js` prüft Größe,
+  Metadaten, Offline-Kopie, Statusleiste und ob beide dunklen Blöcke gleich sind.
 - **Schrift:** die Systemschrift (auf iPad und iPhone SF Pro), große Zahlen in SF Pro Rounded, Größen nach der
   iOS-Skala.
 - **Kontrast:** Jeder Text hat mindestens 4,5:1. Wo eine Systemfarbe als Schrift zu hell wäre, gibt es eine dunklere

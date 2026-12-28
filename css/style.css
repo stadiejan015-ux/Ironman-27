@@ -49,16 +49,18 @@
   --tip-bg: var(--surface-2);          /* Tooltip: immer deckend */
   --bar: color-mix(in srgb, var(--bg) 80%, transparent); --bar-pill: color-mix(in srgb, var(--surface) 78%, transparent);   /* Leisten */
   --backdrop: none;                    /* „block“ = eigene Hintergrundfläche unter der Seite */
-  --photo: none; --bg-fade: none; --dim: transparent;   /* Foto, Verlauf darunter, Abdunklung für Training, Plan und Detailseiten */
+  --photo: none; --photo-at: center; --bg-fade: none; --dim: transparent;   /* Foto, Verlauf darunter, Abdunklung für Training, Plan und Detailseiten */
+  --head-shadow: none;                 /* weicher Schatten für Überschriften, die direkt auf dem Bild stehen */
   --wrap: 1100px;                      /* Breite des Inhalts */
 }
 /* Dunkler Modus: zwei gleiche Blöcke (automatisch und von Hand gewählt), tests/style.test.js vergleicht sie.
-   Foto: in beiden Blöcken --photo: url("../img/…jpg") eintragen und die Datei in CORE (sw.js) aufnehmen; ohne Foto gilt der Verlauf --bg-fade.
+   Hintergrundbild: --photo in beiden Blöcken, die Datei steht in CORE (sw.js). --bg ist die oberste Farbe des Bildes (Statusleiste),
+   --bg-fade ein ähnlicher Verlauf, bis das Bild geladen ist.
    --surface ist deckend (zum Mischen von Farben), die sichtbare Kartenfläche ist --card. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #163145; --surface: #182f42; --surface-2: rgba(190, 215, 240, .08);
+    --bg: #142c42; --surface: #182f42; --surface-2: rgba(190, 215, 240, .08);
     --fill: rgba(150, 180, 210, .22); --separator: rgba(190, 212, 232, .24); --grid: rgba(190, 212, 232, .2);
     --text: #ffffff; --text-2: rgba(235, 243, 250, .76);
     --accent: #f5e6d3; --accent-ink: #f5e6d3; --accent-fill: #f5e6d3; --on-accent: #14293a;
@@ -69,15 +71,15 @@
     --heart: #ff375f; --heart-ink: #ff829b; --sleep: #40c8e0; --sleep-ink: #40c8e0; --body: #bf5af2; --body-ink: #da8fff;
     --swim-ink: #64d2ff; --bike-ink: #ff9f0a; --run-ink: #30d158; --strength-ink: #a3a1ff; --seg-thumb: #4a6478;
     --sheet-bg: #14293a; --sheet-card: #1e374b; --switch-off: rgba(150, 180, 210, .32); --tip-bg: #274359;
-    --card: rgba(16, 35, 52, .74); --card-edge: inset 0 0 0 1px rgba(205, 225, 245, .14); --radius: 20px; --radius-in: 12px;
+    --card: rgba(16, 35, 52, .8); --card-edge: inset 0 0 0 1px rgba(205, 225, 245, .14); --radius: 20px; --radius-in: 12px; --head-shadow: 0 1px 12px rgba(8, 20, 32, .6);
     --bar: rgba(16, 36, 53, .84); --bar-pill: rgba(12, 30, 47, .82);
-    --backdrop: block; --photo: none; --bg-fade: linear-gradient(#163145, #26445a 24%, #315268 48%, #234059 72%, #182f43); --dim: rgba(10, 25, 39, .64);
+    --backdrop: block; --photo: url("../img/hintergrund.webp"); --bg-fade: linear-gradient(#142c42, #254158 24%, #34566a 48%, #234059 72%, #182f43); --dim: rgba(10, 25, 39, .64);
     --wrap: clamp(1100px, 94vw, 1640px);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #163145; --surface: #182f42; --surface-2: rgba(190, 215, 240, .08);
+  --bg: #142c42; --surface: #182f42; --surface-2: rgba(190, 215, 240, .08);
   --fill: rgba(150, 180, 210, .22); --separator: rgba(190, 212, 232, .24); --grid: rgba(190, 212, 232, .2);
   --text: #ffffff; --text-2: rgba(235, 243, 250, .76);
   --accent: #f5e6d3; --accent-ink: #f5e6d3; --accent-fill: #f5e6d3; --on-accent: #14293a;
@@ -88,9 +90,9 @@
   --heart: #ff375f; --heart-ink: #ff829b; --sleep: #40c8e0; --sleep-ink: #40c8e0; --body: #bf5af2; --body-ink: #da8fff;
   --swim-ink: #64d2ff; --bike-ink: #ff9f0a; --run-ink: #30d158; --strength-ink: #a3a1ff; --seg-thumb: #4a6478;
   --sheet-bg: #14293a; --sheet-card: #1e374b; --switch-off: rgba(150, 180, 210, .32); --tip-bg: #274359;
-  --card: rgba(16, 35, 52, .74); --card-edge: inset 0 0 0 1px rgba(205, 225, 245, .14); --radius: 20px; --radius-in: 12px;
+  --card: rgba(16, 35, 52, .8); --card-edge: inset 0 0 0 1px rgba(205, 225, 245, .14); --radius: 20px; --radius-in: 12px; --head-shadow: 0 1px 12px rgba(8, 20, 32, .6);
   --bar: rgba(16, 36, 53, .84); --bar-pill: rgba(12, 30, 47, .82);
-  --backdrop: block; --photo: none; --bg-fade: linear-gradient(#163145, #26445a 24%, #315268 48%, #234059 72%, #182f43); --dim: rgba(10, 25, 39, .64);
+  --backdrop: block; --photo: url("../img/hintergrund.webp"); --bg-fade: linear-gradient(#142c42, #254158 24%, #34566a 48%, #234059 72%, #182f43); --dim: rgba(10, 25, 39, .64);
   --wrap: clamp(1100px, 94vw, 1640px);
 }
 
@@ -109,10 +111,12 @@ body {
 /* Hintergrund im dunklen Modus: eigene feste Fläche in Fenstergröße unter der Seite (bleibt beim Scrollen stehen; kein
    background-attachment, das kann iOS nicht). Darüber die Abdunklung für Training und Plan, oben ohne, damit der Rand zur Statusleiste passt. */
 body::before, body::after { content: ""; display: var(--backdrop); position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: 100vh; pointer-events: none; transform: translateZ(0); }
-body::before { background: var(--photo) center / cover no-repeat, var(--bg-fade); }
+body::before { background: var(--photo) var(--photo-at) / cover no-repeat, var(--bg-fade); }
 body::after { background: linear-gradient(transparent, var(--dim) 120px); opacity: 0; transition: opacity 200ms ease; }
+@media (max-height: 500px) { :root { --photo-at: center top; } }   /* iPhone quer: Himmel statt heller Berge hinter dem Kopf der Seite */
 html[data-tab="training"] body::after, html[data-tab="plan"] body::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { body::after { transition: none; } }
+main h1, main section > h2, main div > h2, .eyebrow, .today-line { text-shadow: var(--head-shadow); }
 /* Große Zahlen (Kennzahlen, kg, bpm, Zeiten): SF Pro Rounded, gleich breite Ziffern */
 .kpi .value, .stat b, .pbar-label b, .rl-val,
 .lift-val, .lift-goalring b, .split-row b, .pred-table .delta, .week-range {
@@ -160,7 +164,7 @@ a { color: var(--accent-ink); text-decoration: none; }
 
 /* Eigene Ansicht von rechts (wie ein iOS-Push, js/app.js): lange Listen; die Tab-Leiste bleibt darüber sichtbar */
 .push-view { position: fixed; inset: 0; z-index: 18; display: flex; flex-direction: column;
-  background: linear-gradient(transparent, var(--dim) 120px), var(--photo) center / cover no-repeat, var(--bg-fade), var(--bg);   /* eigener Hintergrund, damit nichts durchscheint */
+  background: linear-gradient(transparent, var(--dim) 120px), var(--photo) var(--photo-at) / cover no-repeat, var(--bg-fade), var(--bg);   /* eigener Hintergrund, damit nichts durchscheint */
   transform: translateX(100%); transition: transform 400ms var(--ease-drawer); box-shadow: -8px 0 28px rgba(0, 0, 0, .12); }
 .push-view.open { transform: none; }
 .push-view.dragging, main.wrap.dragging { transition: none; }

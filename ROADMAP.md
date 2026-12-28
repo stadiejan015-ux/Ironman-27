@@ -61,9 +61,9 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
 
 ## Neuer dunkler Look
 
-- [ ] **Stufe 1 · Look auf allen Seiten:** Foto oder dunkelblauer Verlauf statt Schwarz, halbdurchsichtige Karten, Creme statt
+- [ ] **Stufe 1 · Look auf allen Seiten:** Bergbild statt Schwarz, halbdurchsichtige Karten, Creme statt
   Rot, mehr Breite am Laptop. Dazu zwei Fehler im Tab Training behoben (Schwimm-Karte ragte in die Rad-Karte, „Reise“ im
-  Kalender abgeschnitten). Offen: das Hintergrundfoto.
+  Kalender abgeschnitten).
 - [ ] **Stufe 2 · „Heute“ und „Erholung“ neu aufbauen**, erst nach dem OK zu Stufe 1.
 
 ## Deine Saison
