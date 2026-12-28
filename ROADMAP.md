@@ -59,6 +59,13 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
     Fahrt (F3, Teil).
   - Absicherungen (A5, D4, S2, S9–S14, S17–S20, W7–W9) und automatische Tests bei jedem Pull Request.
 
+## Neuer dunkler Look
+
+- [ ] **Stufe 1 · Look auf allen Seiten:** Bergbild statt Schwarz, halbdurchsichtige Karten, Creme statt
+  Rot, mehr Breite am Laptop. Dazu zwei Fehler im Tab Training behoben (Schwimm-Karte ragte in die Rad-Karte, „Reise“ im
+  Kalender abgeschnitten).
+- [ ] **Stufe 2 · „Heute“ und „Erholung“ neu aufbauen**, erst nach dem OK zu Stufe 1.
+
 ## Deine Saison
 
 So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`). Ein Soll gibt es ab 12.01.2027.
