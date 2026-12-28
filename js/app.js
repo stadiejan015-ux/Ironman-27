@@ -2569,6 +2569,7 @@
     const prev = curTab;
     if (curTab) tabScroll[curTab] = window.scrollY;
     curTab = tab;
+    document.documentElement.dataset.tab = tab;   // dunkler Modus: Hintergrund bei Training und Plan stärker abgedunkelt (css/style.css)
     document.querySelectorAll(".tab-panel").forEach((p) => { p.hidden = p.dataset.tab !== tab; });
     document.querySelectorAll(".tabbar .tab").forEach((t) => t.setAttribute("aria-selected", String(t.getAttribute("href") === `#${tab}`)));
     hideTip(); if (selBox) resetSel(selBox);

@@ -110,4 +110,6 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 - Neue Logik bekommt einen Test, der vor der Änderung scheitert.
 - Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): iPhone und iPad, hoch und quer, hell
   und dunkel, auch im Home-Bildschirm-Modus.
-- Darstellung: Farben nur über CSS-Variablen, Kontrast mindestens 4,5:1, Tippflächen mindestens 44 px.
+- Darstellung: Farben nur über CSS-Variablen, Kontrast mindestens 4,5:1, Tippflächen mindestens 44 px. Der dunkle Modus steht
+  in zwei gleichen Blöcken in `css/style.css`; `--card` ist die halbdurchsichtige Karte, `--surface` die deckende Farbe zum
+  Mischen. Bilder nur ohne Metadaten und unter 400 KB. Alles davon prüft `tests/style.test.js`.

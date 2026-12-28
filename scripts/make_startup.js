@@ -2,7 +2,7 @@
 /*
  * Startbilder für den Home-Bildschirm-Modus (iOS „apple-touch-startup-image“).
  * iOS zeigt das passende Bild sofort beim Start der App, bis die Seite gezeichnet ist – so blitzt nichts weiß auf.
- * Die Bilder sind einfarbig im Seitenhintergrund (--bg in css/style.css): hell #f2f2f7, dunkel #000000.
+ * Die Bilder sind einfarbig im Seitenhintergrund (--bg in css/style.css): hell #f2f2f7, dunkel #163145.
  *   node scripts/make_startup.js
  * Schreibt icons/startup/<Breite>x<Höhe>-<light|dark>.png und die <link>-Zeilen in index.html
  * (zwischen <!-- startup:begin --> und <!-- startup:end -->). Ohne Abhängigkeiten (PNG mit zlib, 1-Bit-Palette).
@@ -15,7 +15,7 @@ const zlib = require("zlib");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "icons", "startup");
-const SCHEMES = { light: [0xf2, 0xf2, 0xf7], dark: [0x00, 0x00, 0x00] };   // wie --bg
+const SCHEMES = { light: [0xf2, 0xf2, 0xf7], dark: [0x16, 0x31, 0x45] };   // wie --bg (tests/style.test.js vergleicht)
 
 // [Name, CSS-Breite, CSS-Höhe (hochkant), Pixeldichte, auch quer?]
 const DEVICES = [
