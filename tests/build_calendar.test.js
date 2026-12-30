@@ -16,7 +16,7 @@ const noStamp = (s) => s.replace(/^DTSTAMP:.*$/gm, "");
 
 test("Einträge je Tag wie im Plan: Titel und Dauer", () => {
   const sum = (d) => on(d).filter((e) => e.kind === "session").map((e) => e.summary);
-  assert.deepStrictEqual(sum("2027-01-12"), ["Schwimmen Technik · 40 min", "Oberkörper · 50 min"]);
+  assert.deepStrictEqual(sum("2027-01-12"), ["Schwimmen Technik · 45 min", "Oberkörper · 60 min"]);
   assert.deepStrictEqual(sum("2027-01-15"), ["Ruhetag"]);
   assert.deepStrictEqual(sum("2027-01-20"), ["Lauf locker · 30 min", "Rad Zone 2 · 35 min"]);
   assert.deepStrictEqual(sum("2027-01-27"), ["Lauf locker · 35 min", "FTP-Test · 60 min"]);

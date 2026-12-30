@@ -287,7 +287,7 @@ noch die Vorwoche; dann im Wochenblatt oben einmal auf → tippen.
 
 | Tag | Erwartung |
 |-----|-----------|
-| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | Einstiegswoche: Schwimmen Technik 40 min + Oberkörper 50 min · Soll 6,5 h |
+| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | Einstiegswoche: Schwimmen Technik 45 min + Oberkörper 60 min · Soll 9 h |
 | [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 30 min + Rad Zone 2 35 min (keine Intervalle) · Soll 11 h · unter Rad Zone 2 (antippen): „FTP 286 W vom 24.10., vor der Reise gemessen – …“ · Tab Plan: „Fokus aktuell: Umfang Woche für Woche steigern“ |
 | [27.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-27#heute) | Lauf locker 35 min + FTP-Test 60 min, Satz „FTP-Test heute: Lauf-Intervalle dafür locker.“ · Soll 12,6 h |
 | [29.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-29#heute) | CSS-Test 45 min + Oberkörper 70 min · Soll 12,6 h |
@@ -503,7 +503,7 @@ Zeitleiste die gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster.
 | Grundlage 1 | 07.09.–26.10.2026 | 8–11 h |
 | Reise | 27.10.–27.12.2026 | frei |
 | Frei nach Gefühl | 28.12.2026–10.01.2027 | frei |
-| Einstiegswoche | 11.01.–17.01.2027 | 6–7 h |
+| Einstiegswoche | 11.01.–17.01.2027 | 8–10 h |
 | Wiedereinstieg | 18.01.–24.01.2027 | 10–12 h |
 | Grundlage | 25.01.–19.02.2027 | 12–15 h |
 | Trainingslager | 20.02.–28.02.2027 | 15–18 h |
@@ -560,7 +560,7 @@ Ab der Einstiegswoche (11.01.2027) kommt „Heute dran“ aus deiner echten Trai
   Erinnerung den Lauf-Anker: 2–3 lockere Läufe pro Woche, je 20–30 min, mit der Zahl der Läufe dieser Woche. Bei sehr
   niedriger Bereitschaft von heute steht dort „Heute eher Pause“. „Zuletzt gemacht“ bleibt ohne rote Punkte.
 - **Eigene Vorlage je Phase (`week` in der Phase):** ersetzt die normale Wochenvorlage, solange die Phase läuft. Die
-  Einstiegswoche hat so wenige, dafür sinnvolle Einheiten und am Freitag einen Ruhetag.
+  Einstiegswoche hat so nur lockere Einheiten (Soll 9 h), einen Leg Day statt zwei und am Freitag einen Ruhetag.
 - **Einheiten je Phase anpassen (`swap`):** Eine Phase kann einzelne Einheiten der Vorlage ändern, nach ihrem Titel:
   anderer Titel und Text (`title`, `detail`) oder eigene Dauer (`min`, mit `keep: true` bleibt sie voll, der Rest der
   Woche wird kürzer). So stehen vor Frankfurt die lange Fahrt im Renntempo, der Koppellauf und Freiwasser mit Neo im

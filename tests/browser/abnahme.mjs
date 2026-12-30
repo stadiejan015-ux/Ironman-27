@@ -32,7 +32,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 // notes (Paket 8): Hinweis zum Stand von FTP/CSS je Einheit ({} = an keiner Einheit); dayNote: Satz zum Tag;
 // focus: „Fokus aktuell“ in der Rennvorbereitung (Tab Plan) = erster Fokus-Punkt der Phase aus js/data.js
 const CASES = [
-  { date: "2027-01-12", sessions: ["Schwimmen Technik · 40 min", "Oberkörper · 50 min"], soll: "6,5", noHard: true, focus: "Leicht in den Plan starten" },
+  { date: "2027-01-12", sessions: ["Schwimmen Technik · 45 min", "Oberkörper · 60 min"], soll: "9", noHard: true, focus: "Leicht in den Plan starten" },
   { date: "2027-01-20", sessions: ["Lauf locker · 30 min", "Rad Zone 2 · 35 min"], soll: "11", noHard: true, focus: "Umfang Woche für Woche steigern",
     notes: { "Rad Zone 2": "FTP 286 W vom 24.10., vor der Reise gemessen – Watt eher zu hoch, im Zweifel nach Puls. Neuer Test Mi 27.01." } },
   { date: "2027-01-27", sessions: ["Lauf locker · 35 min", "FTP-Test · 60 min"], soll: "12,6", notes: {}, dayNote: "FTP-Test heute: Lauf-Intervalle dafür locker.", focus: "Viel Zone 2 auf Rad (Zwift) und Lauf" },

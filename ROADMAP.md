@@ -74,7 +74,7 @@ So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`)
 |---|---|---|---|
 | 27.10.–27.12. | Reise | frei | kein Soll, kein Wochen-Minimum |
 | 28.12.–10.01. | Frei nach Gefühl | frei | nur Lauf-Anker: 2–3 lockere Läufe pro Woche |
-| 11.–17.01. | Einstiegswoche | 6–7 h | wenige, lockere Einheiten, Freitag frei |
+| 11.–17.01. | Einstiegswoche | 8–10 h | alles locker, nur ein Leg Day, Freitag frei |
 | 18.–24.01. | Wiedereinstieg | 10–12 h | keine harten Einheiten |
 | 25.01.–19.02. | Grundlage | 12–15 h, steigend | FTP-Test Mi 27.01., CSS-Test Fr 29.01. |
 | 20.–28.02. | Trainingslager | 15–18 h | kein Gym; Termin „Trainingslager“ 20.–27.02. |

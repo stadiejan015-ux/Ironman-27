@@ -64,7 +64,7 @@ test("Erholungswoche 29.03. ≈ 70 % der Vorwoche, 01.03. = 70 % des Trainingsla
 test("Rampe je Phase: up steigt, down fällt, flat in der Mitte (ohne Erholungswochen)", () => {
   const g = (s) => PL.weekGoal(SEASON, s);
   assert.equal(g("2027-01-10"), null);                                    // Sonntag: noch frei nach Gefühl
-  assert.deepEqual([g("2027-01-11"), g("2027-01-18")], [6.5, 11]);          // Einstiegswoche, Wiedereinstieg (flat)
+  assert.deepEqual([g("2027-01-11"), g("2027-01-18")], [9, 11]);          // Einstiegswoche, Wiedereinstieg (flat)
   assert.deepEqual(["2027-01-25", "2027-02-01", "2027-02-08", "2027-02-15"].map(g), [12, 13, 14, 15]);   // Grundlage up
   assert.equal(g("2027-02-22"), 16.5);                                     // Trainingslager flat
   assert.deepEqual(["2027-03-08", "2027-03-15", "2027-03-22", "2027-04-05", "2027-04-12"].map(g), [17.5, 19.375, 21.25, 23.125, 25]);
@@ -367,7 +367,7 @@ test("Soll erst ab der Einstiegswoche (11.01.2027), davor null", () => {
   for (const m of ["2026-09-07", "2026-12-28", "2027-01-04"]) assert.equal(PL.weekTargets(SEASON, m), null, m);
   assert.equal(day("2026-09-08").kind, "free"); assert.deepEqual(day("2026-09-08").sessions, []);
   const w11 = PL.weekTargets(SEASON, "2027-01-11");
-  near(w11.total, 6.5, 1e-9, "Einstiegswoche"); assert.deepEqual(day("2027-01-15").sessions.map((x) => x.title), ["Ruhetag"]);
+  near(w11.total, 9, 1e-9, "Einstiegswoche"); assert.deepEqual(day("2027-01-15").sessions.map((x) => x.title), ["Ruhetag"]);
   // Mo–Fr 565 min (Do Leg Day 70 min) + Sa/So Trainingslager 475 min = 1040 min (vorher 1035, Do 60 min)
   near(PL.weekTargets(SEASON, "2027-02-15").total, 1040 / 60, 1e-9, "Woche ab 15.02. (17,3 h)");
 });
@@ -444,7 +444,7 @@ test("„Locker ankommen“ zählt nicht ins Soll, die Einheit steht trotzdem im
   const t = PL.weekTargets(ARRIVE, "2027-01-11");
   const planMin = ["2027-01-14", "2027-01-15", "2027-01-16", "2027-01-17"].reduce((a, d) => a + PL.dayPlan(ARRIVE, d).sessions.reduce((b, x) => b + (x.min || 0), 0), 0);
   near(t.total, planMin / 60, 1e-9, "nur Do–So nach Plan");
-  near(t.total, (50 + 80 + 85) / 60, 1e-9, "Do 50 + Sa 80 + So 85 min");
+  near(t.total, (100 + 85 + 115) / 60, 1e-9, "Do 100 + Sa 85 + So 115 min");
   assert.equal(t.other, undefined, "keine Zeile „Sonstiges“ im Soll");
   assert.deepEqual(PL.dayPlan(ARRIVE, "2027-01-12").sessions.map((x) => [x.title, x.min]), [["Locker ankommen", 30]]);
   // Vorabend-Lauf („Kurz locker“) gehört zum Lauf-Soll
@@ -601,7 +601,7 @@ test("Häufigkeiten und Stunden für Texte: aus Wochenvorlage und Soll (weekCoun
   // Reise: noch kein Plan → nächste Phase mit normaler Vorlage (nicht die Einstiegswoche), ohne Stunden dieser Woche
   const r = PL.weekCounts(SEASON, "2026-12-08");
   assert.equal(r.phase.name, "Wiedereinstieg"); assert.equal(r.current, false); assert.equal(r.from, "2027-01-18");
-  assert.equal(PL.weekCounts(SEASON, "2027-01-12").text.all, "2× Schwimmen, 2× Rad, 2× Laufen und 2× Kraft (1× Oberkörper, 1× Leg Day)");
+  assert.equal(PL.weekCounts(SEASON, "2027-01-12").text.all, "3× Schwimmen, 2× Rad, 3× Laufen und 2× Kraft (1× Oberkörper, 1× Leg Day)");
   assert.deepEqual([r.swim, r.strength], [4, 3]);
   assert.equal(r.week, null); assert.equal(r.text.endurance, null);
   // Trainingslager: keine Kraft; Mai: kein Rad; nach dem Trainingslager kein „keins“ mehr

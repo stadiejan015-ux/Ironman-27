@@ -38,22 +38,28 @@ window.TRAINING = {
       { from: "2026-12-28", to: "2027-01-10", key: "free", name: "Frei nach Gefühl", hours: "frei", anchor: { runs: [2, 3], min: [20, 30] },
         focus: ["Trainieren, worauf du Lust hast", "2–3 lockere Läufe pro Woche, je 20–30 min", "Kein Soll, kein Plan"] },
       // Erste Planwoche mit eigener Vorlage (week in der Phase ersetzt die Vorlage unten): wenige Einheiten statt vieler kurzer
-      { from: "2027-01-11", to: "2027-01-17", key: "startweek", name: "Einstiegswoche", short: "Einstiegswoche", hours: "6–7 h", rules: { noHard: true },
+      { from: "2027-01-11", to: "2027-01-17", key: "startweek", name: "Einstiegswoche", short: "Einstiegswoche", hours: "8–10 h", rules: { noHard: true },
         focus: ["Leicht in den Plan starten", "Alles locker, nach Puls", "Kraft mit wenig Gewicht", "Freitag ist frei"],
         week: [
-          { day: "Mo", sessions: [{ sport: "run", title: "Lauf locker", min: 30, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}). Gehpausen sind erlaubt." }] },
+          { day: "Mo", sessions: [{ sport: "run", title: "Lauf locker", min: 35, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}). Gehpausen sind erlaubt." }] },
           { day: "Di", sessions: [
-            { sport: "swim", title: "Schwimmen Technik", min: 40, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage) und lockere 50er mit viel Pause – kein Tempo." },
-            { sport: "strength", title: "Oberkörper", min: 50, type: "strength", detail: "Bankdrücken und Ziehen (Latzug, Rudern), weniger Gewicht und ein Satz weniger als früher, dazu 10 min Core. Titel in Garmin z. B. „Oberkörper 3x8x60“." },
+            { sport: "swim", title: "Schwimmen Technik", min: 45, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage) und lockere 50er mit viel Pause – kein Tempo." },
+            { sport: "strength", title: "Oberkörper", min: 60, type: "strength", detail: "Bankdrücken und Ziehen (Latzug, Rudern), weniger Gewicht und ein Satz weniger als früher, dazu 10 min Core. Titel in Garmin z. B. „Oberkörper 3x8x60“." },
           ] },
-          { day: "Mi", sessions: [{ sport: "bike", title: "Rad Zone 2", min: 60, type: "easy", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." }] },
-          { day: "Do", sessions: [{ sport: "strength", title: "Leg Day", min: 50, type: "strength", detail: "Beinpresse und Beinstrecker mit deutlich weniger Gewicht als früher, 2–3 Sätze, nicht ans Limit. Nach der langen Pause gibt es sonst starken Muskelkater. Titel in Garmin z. B. „Legs 3x10x120“." }] },
+          { day: "Mi", sessions: [
+            { sport: "run", title: "Lauf locker", min: 30, type: "easy", when: "morgens", detail: "Kurz und ganz ruhig in Zone 2 ({z2}, Puls {hr2}). Zwicken Schienbein oder Knie, lass ihn weg." },
+            { sport: "bike", title: "Rad Zone 2", min: 75, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." },
+          ] },
+          { day: "Do", sessions: [
+            { sport: "strength", title: "Leg Day", min: 60, type: "strength", detail: "Beinpresse und Beinstrecker mit deutlich weniger Gewicht als früher, 2–3 Sätze, nicht ans Limit. Nach der langen Pause gibt es sonst starken Muskelkater. Titel in Garmin z. B. „Legs 3x10x120“." },
+            { sport: "swim", title: "Schwimmen locker", min: 40, type: "easy", detail: "Ruhig ausschwimmen, das lockert die Beine nach dem Gym. Kein Tempo." },
+          ] },
           { day: "Fr", sessions: [] },
           { day: "Sa", sessions: [
             { sport: "run", title: "Langer Lauf", min: 40, keep: true, type: "easy", long: true, detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}). Lang wird er erst in den nächsten Wochen." },
-            { sport: "swim", title: "Schwimmen locker", min: 40, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 300 m, Fokus Wasserlage." },
+            { sport: "swim", title: "Schwimmen locker", min: 45, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 300 m, Fokus Wasserlage." },
           ] },
-          { day: "So", sessions: [{ sport: "bike", title: "Lange Ausfahrt locker", min: 90, type: "easy", long: true, detail: "Ruhig in Zone 2 ({p2} W, draußen Puls {hr2}), kein Sweet Spot." }] },
+          { day: "So", sessions: [{ sport: "bike", title: "Lange Ausfahrt locker", min: 120, type: "easy", long: true, detail: "Ruhig in Zone 2 ({p2} W, draußen Puls {hr2}), kein Sweet Spot." }] },
         ] },
       { from: "2027-01-18", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", rules: { noHard: true },
         focus: ["Umfang Woche für Woche steigern", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren"] },

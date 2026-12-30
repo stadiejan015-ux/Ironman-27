@@ -48,7 +48,7 @@ test("Wer nach Plan trainiert, sieht den großen Sprung nur nach den beiden Reis
     if (get(at(d, { acts }), "jump")) seen.push(PL.weekTargets(SEASON, d).monday || add(d, -((new Date(d + "T00:00Z").getUTCDay() + 6) % 7)));
     PL.dayPlan(SEASON, d).sessions.forEach((s, i) => { if (TYPE[s.sport] && s.min) acts.push(st(`${d}T${String(7 + i * 4).padStart(2, "0")}:00`, TYPE[s.sport], s.min)); });
   }
-  assert.deepEqual([...new Set(seen)], ["2027-01-18", "2027-05-31"]);
+  assert.deepEqual([...new Set(seen)], ["2027-01-11", "2027-05-31"]);
 });
 
 test("Lauf zu lang: Hinweis nach derselben Regel wie im Plan (season.longRun), mit den echten Läufen", () => {

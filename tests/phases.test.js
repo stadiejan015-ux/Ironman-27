@@ -151,7 +151,7 @@ test("Reise-Phasen: Flex-Optik; flex.until passt zum Ende der Reise; Regeln je P
   assert.equal(TRAINING.flex.from, travel.from);
   assert.equal(TRAINING.flex.label, "Reise");
   assert.equal(TRAINING.flex.minimum, null);
-  assert.deepEqual(ps.map((p) => p.hours), ["6–10 h", "8–11 h", "frei", "frei", "6–7 h", "10–12 h", "12–15 h", "15–18 h", "17,5–25 h", "~10 h", "6–10 h", "14–16 h", "6–9 h"]);
+  assert.deepEqual(ps.map((p) => p.hours), ["6–10 h", "8–11 h", "frei", "frei", "8–10 h", "10–12 h", "12–15 h", "15–18 h", "17,5–25 h", "~10 h", "6–10 h", "14–16 h", "6–9 h"]);
   // scale gibt es nicht mehr (js/plan.js rechnet mit Wochenziel, ramp und rules)
   SEASON.phases.forEach((p) => assert.ok(!("scale" in p), `${p.name}: scale`));
   ps.forEach((p) => assert.ok(!("scale" in p), `${p.short}: scale`));
