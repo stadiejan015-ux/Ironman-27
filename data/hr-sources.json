@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T09:54+00:00",
+  "updated": "2026-12-30T13:05+00:00",
   "version": 2,
   "activities": [
     {"id": "23439888775", "start": "2026-07-01T10:58", "type": "cycling", "source": "strap", "sensors": ["GARMIN ANTPLUS"]},
@@ -82,6 +82,7 @@
     {"id": "25406629915", "start": "2026-12-16T01:46", "type": "virtual_ride", "source": "unknown", "sensors": []},
     {"id": "25442593107", "start": "2026-12-19T17:19", "type": "virtual_ride", "source": "unknown", "sensors": []},
     {"id": "25465640130", "start": "2026-12-22T01:03", "type": "virtual_ride", "source": "unknown", "sensors": []},
-    {"id": "25465861704", "start": "2026-12-22T01:45", "type": "virtual_ride", "source": "unknown", "sensors": []}
+    {"id": "25465861704", "start": "2026-12-22T01:45", "type": "virtual_ride", "source": "unknown", "sensors": []},
+    {"id": "25554579203", "start": "2026-12-30T11:08", "type": "road_biking", "source": "strap", "sensors": ["GARMIN ANTPLUS"]}
   ]
 }
