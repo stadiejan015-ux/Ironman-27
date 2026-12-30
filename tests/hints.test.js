@@ -44,7 +44,7 @@ test("Großer Sprung: die geplante Woche liegt weit über den echten letzten 4 W
 
 test("Wer nach Plan trainiert, sieht den großen Sprung nur nach den beiden Reisen", () => {
   const acts = [st("2026-11-19T08:00", "Run", 39)], seen = [], TYPE = { swim: "Swim", bike: "Ride", run: "Run", strength: "WeightTraining" };
-  for (let d = "2027-01-12"; d <= "2027-06-26"; d = add(d, 1)) {
+  for (let d = "2027-01-11"; d <= "2027-06-26"; d = add(d, 1)) {
     if (get(at(d, { acts }), "jump")) seen.push(PL.weekTargets(SEASON, d).monday || add(d, -((new Date(d + "T00:00Z").getUTCDay() + 6) % 7)));
     PL.dayPlan(SEASON, d).sessions.forEach((s, i) => { if (TYPE[s.sport] && s.min) acts.push(st(`${d}T${String(7 + i * 4).padStart(2, "0")}:00`, TYPE[s.sport], s.min)); });
   }
@@ -63,7 +63,7 @@ test("Lauf zu lang: Hinweis nach derselben Regel wie im Plan (season.longRun), m
 
 test("Wer nach Plan läuft, sieht nie einen Lauf-Hinweis – auch nicht nach einer langen Pause", () => {
   const acts = [st("2026-11-19T08:00", "Run", 39)];
-  for (let d = "2027-01-12"; d <= "2027-06-26"; d = add(d, 1)) {
+  for (let d = "2027-01-11"; d <= "2027-06-26"; d = add(d, 1)) {
     const l = at(d, { acts });
     assert.equal(get(l, "run-jump"), undefined, `${d}: ${JSON.stringify(get(l, "run-jump"))}`);
     for (const s of PL.dayPlan(SEASON, d).sessions) if (s.sport === "run") acts.push(st(`${d}T08:00`, "Run", s.min));
@@ -171,7 +171,7 @@ test("Reise: höchstens ein ruhiger Hinweis zum Lauf-Einstieg, nur wenn der letz
   const flex = { active: true }, last = (d) => [st(`${d}T08:00`, "Run", 45)];
   const l = at("2026-12-25", { acts: last("2026-11-19"), flex });
   assert.deepEqual(keys(l), ["restart"]); assert.equal(l[0].level, "info"); assert.ok(l[0].dismiss, "lässt sich ausblenden");
-  assert.match(l[0].text, /36 Tage/); assert.match(l[0].text, /12\.01\./); assert.match(l[0].text, /18 Tage/);
+  assert.match(l[0].text, /36 Tage/); assert.match(l[0].text, /11\.01\./); assert.match(l[0].text, /17 Tage/);
   assert.deepEqual(at("2026-12-25", { acts: last("2026-12-20"), flex }), []);
   assert.deepEqual(at("2026-11-10", { acts: last("2026-10-20"), flex }), [], "noch weit weg");
   // ausgeblendet gilt für diese Woche, nächste Woche wieder

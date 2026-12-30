@@ -16,7 +16,7 @@ Geplante Weiterentwicklung in einzelnen Schritten: [`ROADMAP.md`](ROADMAP.md). R
 - **Rennplan** – Zwischenzeiten, Verpflegung und Packliste für den Renntag
 - **Plan im Kalender** – jede Einheit im Kalender von iPhone und iPad, als Abo
 - **Frage an Claude** – „Zusammenfassung kopieren“ macht aus deinem Stand einen kurzen Text zum Einfügen
-- **Ist / Soll** – je Woche Schwimmen, Rad, Laufen, Kraft, Wettkampf und gesamt gegen die Wochenvorlage (ab 12.01.2027)
+- **Ist / Soll** – je Woche Schwimmen, Rad, Laufen, Kraft, Wettkampf und gesamt gegen die Wochenvorlage (ab 11.01.2027)
 - **Testansicht** – mit `?heute=JJJJ-MM-TT` im Link zeigt die Seite einen anderen Tag (zum Prüfen, nichts wird gespeichert)
 - **Termine** – Countdown im Kopf von „Heute“, Markierungen auf der Zeitleiste und eine Liste im Tab Plan
 - **Disziplinen** – Kennzahlen, Pace-Verlauf und Wochenkilometer
@@ -167,8 +167,8 @@ Startbildschirm „Heute“ wie in Apple Fitness:
   Schwimm-Ring kommt nur dazu, wenn Schwimmen im Minimum verlangt ist. Die Ringe sind 160 px groß auf dem iPhone und
   200 px auf dem iPad. Daneben stehen die Werte in
   Ringfarbe, darunter, was tatsächlich noch fehlt.
-- **Heute dran:** Während der Reise zwei kompakte Zeilen für Gym-Split und Ausdauer. Ab dem Wiedereinstieg
-  (12.01.2027) eine Zeile je Einheit aus der Wochenvorlage, an Doppeltagen also zwei, darunter die Phase (siehe
+- **Heute dran:** Während der Reise zwei kompakte Zeilen für Gym-Split und Ausdauer. Ab der Einstiegswoche
+  (11.01.2027) eine Zeile je Einheit aus der Wochenvorlage, an Doppeltagen also zwei, darunter die Phase (siehe
   „Tagesvorschlag“). Schon Erledigtes steht mit grünem Haken „erledigt“ unten, Offenes rückt nach oben; nach
   langem Wintersport steht „ersetzt durch Skitour“ (bzw. Langlauf …). Antippen klappt die Details auf. Unter einer
   offenen Gym-Einheit stehen dort die Ziele: beim Leg Day für Beinpresse und Beinstrecker, beim Oberkörper für
@@ -261,7 +261,7 @@ derselben Stelle eine rote Meldung mit dem nächsten Schritt statt dauerhaft gra
 
 Mit `?heute=JJJJ-MM-TT` im Link öffnet sich die Seite so, als wäre ein anderer Tag, z. B.
 [`…/Ironman-27/?heute=2027-02-22#heute`](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-22#heute).
-Der Teil nach `#` wählt wie immer den Tab. Damit lässt sich vor dem 12.01. prüfen, was an einem Tag im Plan steht.
+Der Teil nach `#` wählt wie immer den Tab. Damit lässt sich vor dem 11.01. prüfen, was an einem Tag im Plan steht.
 
 - Oben steht ein Streifen „Testansicht: Mo., 22.02.2027“ mit „Beenden“. „Beenden“ öffnet dieselbe Seite und
   denselben Tab ohne Test-Datum. Ohne `?heute=` ist alles wie immer; gespeichert wird nichts. Häkchen in der
@@ -279,7 +279,7 @@ Der Teil nach `#` wählt wie immer den Tab. Damit lässt sich vor dem 12.01. pr�
 
 Tests: `node tests/clock.test.js`.
 
-## Abnahme vor dem 12.01.
+## Abnahme vor dem 11.01.
 
 Diese Liste reicht bis zum Rennen und lässt sich jederzeit durchgehen. Jeden Link am iPad in Safari öffnen (antippen genügt). Werte ohne Bereitschafts-Anpassung und ohne Angaben, die du erst noch nennst (Testwerte, Marathon-Datum, neue Zielzeit). „Soll“ ist das
 Gesamt-Soll der Woche im Wochenblatt: in „Heute“ die Karte „Woche“ antippen. Montags und dienstags zeigt die Karte
@@ -287,8 +287,8 @@ noch die Vorwoche; dann im Wochenblatt oben einmal auf → tippen.
 
 | Tag | Erwartung |
 |-----|-----------|
-| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | „Locker ankommen · 30 min“ · Woche Soll 4,8 h |
-| [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 35 min + Rad Zone 2 40 min (keine Intervalle) · Soll 12 h · unter Rad Zone 2 (antippen): „FTP 286 W vom 24.10., vor der Reise gemessen – …“ · Tab Plan: „Fokus aktuell: Umfang Woche für Woche steigern“ |
+| [12.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-12#heute) | Einstiegswoche: Schwimmen Technik 40 min + Oberkörper 50 min · Soll 6,5 h |
+| [20.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-20#heute) | Lauf locker 30 min + Rad Zone 2 35 min (keine Intervalle) · Soll 11 h · unter Rad Zone 2 (antippen): „FTP 286 W vom 24.10., vor der Reise gemessen – …“ · Tab Plan: „Fokus aktuell: Umfang Woche für Woche steigern“ |
 | [27.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-27#heute) | Lauf locker 35 min + FTP-Test 60 min, Satz „FTP-Test heute: Lauf-Intervalle dafür locker.“ · Soll 12,6 h |
 | [29.01.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-01-29#heute) | CSS-Test 45 min + Oberkörper 70 min · Soll 12,6 h |
 | [02.02.](https://stadiejan015-ux.github.io/Ironman-27/?heute=2027-02-02#heute) | Schwimmen Serie 35 min + Rad Zone 2 65 min · Soll 13 h · beide Hinweise „… noch nicht eingetragen“ (ohne Testergebnis) |
@@ -470,7 +470,7 @@ Ski alpin und Snowboard zählen dort nicht (siehe „Wochenzusammenfassung“).
 
 ## Reise (Flex-Modus)
 
-Bis zum Datum `flex.until` in `js/data.js` (aktuell 11.01.2027, Landung am 12.01.) läuft die Seite im Reise-Modus
+Bis zum Datum `flex.until` in `js/data.js` (27.12.2026, die Reise endete früher als geplant) lief die Seite im Reise-Modus
 ([`js/flex.js`](js/flex.js), im Code weiter „Flex“). Sichtbar heißt er überall „Reise“ (`flex.label`).
 „Heute“ zeigt den nächsten Gym-Split (Rotation Push → Pull → Legs) und eine optionale lockere Ausdauereinheit
 passend zur gewählten Ausstattung vor Ort.
@@ -501,8 +501,10 @@ Zeitleiste die gestreifte Optik. Die Daten gelten genau so, ohne Montags-Raster.
 |-------|----------|---------------|
 | Einstieg & Sommer | 27.06.–06.09.2026 | 6–10 h |
 | Grundlage 1 | 07.09.–26.10.2026 | 8–11 h |
-| Reise | 27.10.2026–11.01.2027 | frei |
-| Wiedereinstieg | 12.01.–24.01.2027 | 10–12 h |
+| Reise | 27.10.–27.12.2026 | frei |
+| Frei nach Gefühl | 28.12.2026–10.01.2027 | frei |
+| Einstiegswoche | 11.01.–17.01.2027 | 6–7 h |
+| Wiedereinstieg | 18.01.–24.01.2027 | 10–12 h |
 | Grundlage | 25.01.–19.02.2027 | 12–15 h |
 | Trainingslager | 20.02.–28.02.2027 | 15–18 h |
 | Aufbau | 01.03.–18.04.2027 | 17,5–25 h |
@@ -530,9 +532,9 @@ herum (Wochenzahlen: `plan`). Tests: `node tests/phases.test.js`.
 
 ## Tagesvorschlag
 
-Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trainingswoche. Das Rechenmodul ist
+Ab der Einstiegswoche (11.01.2027) kommt „Heute dran“ aus deiner echten Trainingswoche. Das Rechenmodul ist
 [`js/plan.js`](js/plan.js), die Einstellungen stehen in `js/data.js` unter `season`. Während der Reise bis
-11.01. gilt weiter der Reise-Vorschlag (siehe „Reise“).
+10.01. gilt „Frei nach Gefühl“ (unten).
 
 - **Wochenvorlage (`season.week`):** Mo–So mit je bis zu zwei Einheiten. Jede Einheit hat Sportart, Titel, Dauer
   (`min`, Minuten in einer vollen Woche), optional eine Obergrenze (`max`), die Art (`hard` intensiv, `easy` locker,
@@ -544,7 +546,7 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   Vorlage hat 19 h (Lauf 4,75, Rad 7, Schwimmen 3,75, Kraft 3,5: Mo und Do Leg Day, Fr Oberkörper, je 70 min).
   Jede Gym-Einheit nennt ein Titelbeispiel für Garmin (siehe „Gym-Tracker“).
 - **Wochenziel:** Aus dem Stundenziel der Phase (`hours`). `ramp: "up"` steigt Woche für Woche von der unteren zur
-  oberen Zahl (Wiedereinstieg, Grundlage, Aufbau), `"down"` fällt (Taper), sonst gilt die Mitte. Beispiele: Woche
+  oberen Zahl (Grundlage, Aufbau), `"down"` fällt (Taper), sonst gilt die Mitte. Beispiele: Woche
   ab 25.01. 12 h (Soll 12,6 h, weil die Testtage feste Dauern haben), ab 01.02. 13 h, ab 08.03. 17,5 h, ab 12.04. 25 h.
 - **Erholungswochen (`season.deload`):** In den Wochen ab 01.03. und 29.03. gilt 70 % der Vorwoche. Sie zählen
   nicht zur Steigerung.
@@ -552,8 +554,13 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
   bleibt zwischen 20 min und ihrem `max`, in 5-min-Schritten. Was eine Einheit über ihr `max` bräuchte, bekommen
   die anderen.
 - **Regeln je Phase (`rules`):** Wiedereinstieg `noHard` (harte Einheiten werden zu lockerer Zone 2) und
-  `arrivalDays: 3` (12.–14.01. nur „Locker ankommen“), Trainingslager `noGym` (kein Gym), Reise (Mai) `noBike`
-  (kein Rad). Ohne Rad wird der Koppellauf (`brick: true`) zum normalen „Lauf locker“, z. B. am 16.05.
+  `arrivalDays: 3` (so viele Tage nur „Locker ankommen“, zurzeit nicht genutzt), Trainingslager `noGym` (kein Gym),
+  Reise (Mai) `noBike` (kein Rad). Ohne Rad wird der Koppellauf (`brick: true`) zum normalen „Lauf locker“, z. B. am 16.05.
+- **Frei nach Gefühl (`anchor`, 28.12.–10.01.):** Kein Plan und kein Soll. „Heute“ zeigt „Nach Gefühl“ und als einzige
+  Erinnerung den Lauf-Anker: 2–3 lockere Läufe pro Woche, je 20–30 min, mit der Zahl der Läufe dieser Woche. Bei sehr
+  niedriger Bereitschaft von heute steht dort „Heute eher Pause“. „Zuletzt gemacht“ bleibt ohne rote Punkte.
+- **Eigene Vorlage je Phase (`week` in der Phase):** ersetzt die normale Wochenvorlage, solange die Phase läuft. Die
+  Einstiegswoche hat so wenige, dafür sinnvolle Einheiten und am Freitag einen Ruhetag.
 - **Einheiten je Phase anpassen (`swap`):** Eine Phase kann einzelne Einheiten der Vorlage ändern, nach ihrem Titel:
   anderer Titel und Text (`title`, `detail`) oder eigene Dauer (`min`, mit `keep: true` bleibt sie voll, der Rest der
   Woche wird kürzer). So stehen vor Frankfurt die lange Fahrt im Renntempo, der Koppellauf und Freiwasser mit Neo im
@@ -601,7 +608,7 @@ Ab dem Wiedereinstieg (12.01.2027) kommt „Heute dran“ aus deiner echten Trai
 - **Soll je Woche:** `weekTargets(season, montag)` rechnet das Soll in Stunden je Disziplin (Schwimmen, Rad, Laufen,
   Kraft), Termine (`event`, Zeile „Wettkampf“) und gesamt, Tag für Tag aus dem Vorschlag oben. Gesamt ist immer die
   Summe dieser Zeilen. „Locker ankommen“, Ruhetage und Erholungstage sind kein Training nach Plan und zählen nicht
-  (Woche ab 11.01.: 4,8 h, nur Fr–So). Ein Soll gibt es erst ab `season.weekFrom` (12.01.2027, Wiedereinstieg);
+  (Woche ab 11.01.: 4,8 h, nur Fr–So). Ein Soll gibt es erst ab `season.weekFrom` (11.01.2027, Einstiegswoche);
   davor und in Wochen ganz ohne Plan (Reise) ist es `null`. Beispiele: Woche ab 15.02. 17,33 h (angezeigt 17,3),
   ab 19.04. 6,9 h inkl. 1,25 h Triathlon, ab 21.06. 15,2 h inkl. 11:40 h Ironman. Mit `{ until: heute }` rechnet es
   das Soll bis einschließlich heute.
@@ -616,8 +623,8 @@ Tests: `node tests/plan.test.js`.
 
 ## Morgen, Wochenplan, Alle Wochen
 
-- **Morgen:** Unter „Heute dran“ steht, was morgen kommt, mit der Dauer. Antippen öffnet den Wochenplan. Vor dem 12.01.
-  steht dort „Dein Plan ab 12.01.“.
+- **Morgen:** Unter „Heute dran“ steht, was morgen kommt, mit der Dauer. Antippen öffnet den Wochenplan. Vor dem 11.01.
+  steht dort „Dein Plan ab 11.01.“.
 - **Wochenplan** (Tab Plan, erste Karte; Adresse `#plan-woche`, mit Datum `#plan-woche-2027-02-20`): Montag bis Sonntag mit
   allen Einheiten, oben das Soll je Sportart, mit ← → durch alle Wochen. Eine Einheit antippen zeigt, was zu tun ist,
   dazu Watt, Puls, Verpflegung und Gym-Ziele. In laufenden und vergangenen Wochen steht bei jeder Einheit, ob sie
@@ -715,7 +722,7 @@ Code: [`js/raceplan.js`](js/raceplan.js), Einstellungen: `racePlan` in `js/data.
 
 ## Plan im Kalender
 
-Der ganze Plan steht als Kalender-Datei bereit: [`plan.ics`](plan.ics), ein ganztägiger Eintrag je Einheit vom 12.01. bis
+Der ganze Plan steht als Kalender-Datei bereit: [`plan.ics`](plan.ics), ein ganztägiger Eintrag je Einheit vom 11.01. bis
 zum Rennen, dazu die Vorbereitung auf Termine. Als **Abo** hält sich der Kalender selbst aktuell, wenn sich der Plan
 ändert.
 
@@ -783,7 +790,7 @@ Hinweis, Beispiel 268 W).
 
 ## Gym-Tracker
 
-**Ab 12.01.2027:** 1× Oberkörper und 2× Legs pro Woche, beide Leg Days hart (Wochenvorlage: Mo und Do Leg Day,
+**Ab 18.01.2027** (davor in der Einstiegswoche je 1×, leichter)**:** 1× Oberkörper und 2× Legs pro Woche, beide Leg Days hart (Wochenvorlage: Mo und Do Leg Day,
 Fr Oberkörper). Gemessen wird der Fortschritt bei Bankdrücken (Oberkörper), Beinpresse und Beinstrecker (Leg Days).
 
 **Titel der Krafteinheit in Garmin Connect** (Beispiele):
@@ -792,7 +799,7 @@ Fr Oberkörper). Gemessen wird der Fortschritt bei Bankdrücken (Oberkörper), B
 |---|---|---|
 | Leg Day | `Legs 4x10x200 + Beinstrecker 3x12x60` | Beinpresse 4 Sätze × 10 Wdh. × 200 kg, Beinstrecker 3 × 12 × 60 kg |
 | Oberkörper | `Oberkörper 4x6x80` | Bankdrücken 4 Sätze × 6 Wdh. × 80 kg |
-| unterwegs | `Legs 4x10x200 @Hotel Gym` | mit Gym-Ort (unterwegs nötig; ohne @Ort gilt ab 12.01. Konstanz) |
+| unterwegs | `Legs 4x10x200 @Hotel Gym` | mit Gym-Ort (unterwegs nötig; ohne @Ort gilt ab 28.12. Konstanz) |
 | ohne Zahlen | `Legs` oder `Oberkörper` | Einheit ohne Eintrag (zählt nur im Split) |
 
 So liest der Tracker den Titel ([`js/gym.js`](js/gym.js), `Gym.parseGym`): Titel und Beschreibung werden an `+`,
@@ -807,9 +814,9 @@ beide. Erkannt werden „Oberkörper“, „Oberkoerper“, „Upper body“ und
 `scripts/update_strava.py` nur Gym-Zeilen (Split, Übung, Zahlen, @Ort – jetzt auch „Oberkörper“ und „Beinstrecker“).
 Aus jedem Eintrag rechnet der Tracker das 1RM nach Epley.
 
-**Ort:** Ohne @Ort gilt ab 12.01.2027 „Konstanz“ (`gym.defaultPlace`), aber nicht in der Reise (Mai) und im
+**Ort:** Ohne @Ort gilt ab 28.12.2026 „Konstanz“ (`gym.defaultPlace`), aber nicht in der Reise (Mai) und im
 Trainingslager (aus `season.phases`); dort heißt es ohne @Ort „unbekannt“. Ältere Einträge behalten ihren Ort (Bali).
-**Maschinen** (`gym.perPlace`: Beinpresse, Beinstrecker) werden nur an einem Ort verglichen: ab 12.01. nur in
+**Maschinen** (`gym.perPlace`: Beinpresse, Beinstrecker) werden nur an einem Ort verglichen: ab 28.12. nur in
 Konstanz (bester Wert, nächstes Ziel, Stagnation, Fortschritt zum Ziel, in der Detailansicht „Bestes 1RM in
 Konstanz“; das Diagramm dort zeigt weiter alle Orte, Punkte nach Ort gefärbt), vorher am aktuellen Ort (letzte
 Einheit mit @Ort). Bankdrücken und Klimmzüge werden ortsübergreifend verglichen (PRs, bestes
@@ -892,7 +899,7 @@ Karte „Woche“ in „Heute“ unter „Zuletzt gemacht“, nur aus festen Reg
 Browser berechnet ([`js/weekly.js`](js/weekly.js)). Mo/Di zeigt sie die abgeschlossene Vorwoche, sonst die
 laufende. In „Heute“ ist sie kompakt: eine Highlight-Zeile in Kurzform (z. B. „Neuer PR: Bankdrücken“) und drei
 große Werte (Ist / Soll, Einheiten, Belastung). „Ist / Soll“ (z. B. „9,5 / 14 h“) vergleicht die Stunden im Plan mit
-dem Soll genau dieser Woche; ohne Soll (Reise, Wochen vor dem 12.01.2027) steht dort wie früher „Stunden“. Antippen öffnet das Blatt „Woche“ (`#heute-woche`) mit dem kompletten
+dem Soll genau dieser Woche; ohne Soll (Reise, Wochen vor dem 11.01.2027) steht dort wie früher „Stunden“. Antippen öffnet das Blatt „Woche“ (`#heute-woche`) mit dem kompletten
 Rückblick; dort lassen sich mit ← → 8 Wochen durchblättern. Ein „Wochen-Minimum erfüllt“ als Highlight entfällt in
 der kompakten Karte, wenn sie dieselbe Woche zeigt wie die Ringe. Inhalt des Blatts: Highlight (neuer PR > Wochen-Minimum erfüllt >
 längste Einheit), Gesamtstunden gegenüber dem Schnitt der 4 Wochen davor, **Ist / Soll** (je Zeile Schwimmen, Rad,

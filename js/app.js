@@ -439,11 +439,14 @@
   }
   // Hilfetext Split-Verteilung: Krafteinheiten der Wochenvorlage ab season.weekFrom (js/plan.js, weekCounts)
   function gymPlanText() {
-    const wc = PL && PL.weekCounts && SEASON && SEASON.weekFrom ? PL.weekCounts(SEASON, SEASON.weekFrom) : null;
+    const wc = PL && PL.weekCounts && SEASON && SEASON.weekFrom ? PL.weekCounts(SEASON, ymdLocal(addDays(parse(SEASON.weekFrom), -1))) : null;
     if (!wc || !wc.strengthBy.length) return "";
     const parts = wc.strengthBy.map(([t, k]) => `${k}× ${t}`);
-    return ` Der Plan ab ${dmS(parse(SEASON.weekFrom))} sieht pro Woche ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]}` : parts[0]} vor.`;
+    return ` Der Plan ab ${dmS(parse(wc.from))} sieht pro Woche ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]}` : parts[0]} vor.`;
   }
+
+  // Freie Phase mit Lauf-Anker (phases[].anchor): kein Soll, darum keine roten Punkte und keine Minus-Pfeile
+  const freePhase = () => { const cp = currentPhase(nowDate()); return cp && PL && SEASON && PL.runAnchor(SEASON, ymdLocal(nowDate()), []) ? cp : null; };
 
   /* ---------- KPIs ---------- */
   function kpis() {
@@ -452,7 +455,7 @@
     $("#kpiSub").textContent = `${fmtDate(from)} – ${fmtDate(snap)}, verglichen mit den 4 Wochen davor.`;
     const delta = (a, b, unit, d = 0) => {
       const diff = a - b; if (Math.abs(diff) < 0.05) return "± 0 zur Vorperiode";
-      if (FLEX.active && diff < 0) return `<span class="neutral-delta">−${nf(Math.abs(diff), d)} ${unit}, ${esc(FLEX.label)} ohne Soll</span>`;
+      if ((FLEX.active || freePhase()) && diff < 0) return `<span class="neutral-delta">−${nf(Math.abs(diff), d)} ${unit}, ${esc(FLEX.active ? FLEX.label : freePhase().short)} ohne Soll</span>`;
       return `${diff > 0 ? "▲ +" : "▼ −"}${nf(Math.abs(diff), d)} ${unit} zur Vorperiode`;
     };
     const triCats = ["swim", "bike", "run"];
@@ -1090,7 +1093,7 @@
       const last = h[h.length - 1];
       const machine = (GCFG.perPlace || []).includes(ex);
       const plan = GYM.liftPlan(GYM_SESS, ex, GCFG), pr = plan.prog;
-      // Maschinen: Bestwert und Verlauf nur am Vergleichsort (ab 12.01. Konstanz), wie Ziel und Stagnation (Gym.liftPlan)
+      // Maschinen: Bestwert und Verlauf nur am Vergleichsort (ab 28.12. Konstanz), wie Ziel und Stagnation (Gym.liftPlan)
       const scope = machine ? h.filter((e) => e.place === plan.place) : h;
       const best = scope.length ? scope.reduce((m, e) => (e.e1rm > m.e1rm ? e : m), scope[0]) : null;
       const tag = lm ? "a" : "div", at = machine && plan.place ? ` (${esc(plan.place)})` : "";
@@ -1835,6 +1838,15 @@
           line: [kind, s.when, s.changed ? "angepasst" : "", f && !isEvent ? f.short : ""].filter(Boolean).join(", "),
           detail: sessionDetail(s, { note }) };
       });
+      // freie Phase mit Lauf-Anker (phases[].anchor): eine Erinnerung ohne Soll, an schlechten Tagen Pause
+      const anchor = PL && !rows.length ? PL.runAnchor(SEASON, ymdLocal(now), PLAN_ACTS) : null;
+      if (anchor) {
+        const tired = planLevel(rd) >= 3, z = D.zones.hr[1];
+        rows.push({ key: "session0", cat: "other", label: "Training", value: tired ? "Heute eher Pause" : "Nach Gefühl", line: tired ? "deine Bereitschaft ist niedrig" : "worauf du Lust hast",
+          detail: `<p>${tired ? "Dein Körper ist heute noch müde. Eine Pause oder ein Spaziergang bringt jetzt mehr als Training." : "Kein Plan und kein Soll. Trainiere, was dir Spaß macht, und hör auf, bevor es zäh wird."}</p>` });
+        rows.push({ key: "anchor", cat: "run", label: "Anker", value: esc(anchor.title), line: anchor.line,
+          detail: `<p>Ganz locker in Zone 2 (${z[0]}–${z[1]} bpm), nach Puls, nicht nach Tempo. An welchem Tag, ist egal.</p><p>Sehnen und Gelenke brauchen am längsten, bis sie sich wieder ans Laufen gewöhnt haben. Mit ein paar kurzen Läufen wird der Planstart am ${dmS(parse(SEASON.weekFrom))} leichter.</p>` });
+      }
       if (!rows.length) rows.push({ key: "session0", cat: "other", label: "Training", value: seasonOver(now) ? "Saison abgeschlossen" : "Kein Plan für heute", line: "frei",
         detail: seasonOver(now) ? "<p>Der Plan ging bis zum Renntag. Trainiere nach Gefühl. Für ein neues Ziel sag Claude Code Rennen und Datum.</p>"
           : "<p>Für heute steht in der Wochenvorlage nichts (außerhalb der Saison oder Phase ohne Stundenziel). Trainiere nach Gefühl.</p>" });
@@ -2037,14 +2049,14 @@
   /* ---------- Zuletzt gemacht (Flex.sinceLast) ---------- */
   let sinceSel = null;
   const SINCE_DOT = { good: "good", warn: "ok", bad: "bad", na: "na", info: "na" };
-  const SINCE_STATE = { good: "im grünen Bereich", warn: "bald wieder dran", bad: "lange her", na: "nicht verfügbar", info: "nur Info während der Reise" };
+  const SINCE_STATE = { good: "im grünen Bereich", warn: "bald wieder dran", bad: "lange her", na: "nicht verfügbar", info: "nur Info, kein Soll" };
   function renderSince(now) {
     const box = $("#sinceBox");
     if (!box || !FX || !FX.sinceLast) return;
     const items = FX.sinceLast({
       now, acts: flexActs, cfg: window.TRAINING.sinceLast || {}, splitCfg: FCFG,
       flexActive: FLEX.active, equipment: FLEX.active ? loadEquipment() : null,
-    });
+    }).map((x) => (freePhase() && x.state !== "good" ? { ...x, state: "info" } : x));
     const detail = (x) => {
       if (!x.last) return `<b>${esc(x.label)}</b>: seit der Anmeldung (${fmtDate(commit, { day: "2-digit", month: "2-digit", year: "numeric" })}) noch keine Einheit${x.minMinutes ? ` ab ${fmtMin(x.minMinutes)}` : ""}.`;
       const a = x.last;

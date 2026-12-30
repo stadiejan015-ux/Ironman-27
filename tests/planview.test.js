@@ -46,7 +46,7 @@ test("Wochenplan: Kopf mit Phase, Soll und bisher; 7 Tage; heute markiert; Statu
 test("Wochenplan: erste und letzte Woche ohne Pfeil weiter, Erholungswoche, Termin, Hinweis zum Tag", () => {
   const first = PV.weekHtml(week("2027-01-12"), ui, { today: "2026-12-25", prev: null, next: "2027-01-18" });
   assert.match(first, /aria-label="Woche davor" disabled/); assert.ok(!/aria-label="Woche danach" disabled/.test(first));
-  assert.match(text(first), /in 3 Wochen/); assert.match(text(first), /Montag 11\.01\. Reise, kein Plan/);
+  assert.match(text(first), /in 3 Wochen/); assert.match(text(first), /Freitag 15\.01\.[^·]*Ruhetag/); assert.match(text(first), /Montag 11\.01\. 30 min \[run\] Lauf locker/);
   assert.match(text(PV.weekHtml(week("2027-03-29"), ui, { today: "2027-03-29" })), /Erholungswoche/);
   // vergangene Woche: „gemacht“ wie in „Alle Wochen“; am Sonntag der Woche noch „bisher“
   const done = (today) => text(PV.weekHtml(week("2027-03-08"), ui, { today, actual: 9.2 }));

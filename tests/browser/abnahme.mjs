@@ -9,7 +9,7 @@
  *   node tests/browser/abnahme.mjs <Ordner>     → zusätzlich Bildschirmfotos (iPhone) in <Ordner>
  *   ABNAHME_NUR=2027-01-12,2027-06-27 node tests/browser/abnahme.mjs  → nur diese Stichtage (plus die Prüfungen am Ende);
  *     mit aufgeteilten Tagen in mehreren Aufrufen nebeneinander geht es schneller
- * Die Erwartungen stehen auch in README.md („Abnahme vor dem 12.01.“). Weicht etwas ab: Ursache suchen, nicht die
+ * Die Erwartungen stehen auch in README.md („Abnahme vor dem 11.01.“). Weicht etwas ab: Ursache suchen, nicht die
  * Erwartung anpassen. Angaben, die erst später dazukommen (Testwerte, Marathon-Datum, Startzeit, Zielzeiten), bleiben hier
  * außen vor (tests/stand.js), sonst würde jede davon die erwarteten Zahlen verschieben.
  */
@@ -32,8 +32,8 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 // notes (Paket 8): Hinweis zum Stand von FTP/CSS je Einheit ({} = an keiner Einheit); dayNote: Satz zum Tag;
 // focus: „Fokus aktuell“ in der Rennvorbereitung (Tab Plan) = erster Fokus-Punkt der Phase aus js/data.js
 const CASES = [
-  { date: "2027-01-12", sessions: ["Locker ankommen · 30 min"], soll: "4,8" },
-  { date: "2027-01-20", sessions: ["Lauf locker · 35 min", "Rad Zone 2 · 40 min"], soll: "12", noHard: true, focus: "Umfang Woche für Woche steigern",
+  { date: "2027-01-12", sessions: ["Schwimmen Technik · 40 min", "Oberkörper · 50 min"], soll: "6,5", noHard: true, focus: "Leicht in den Plan starten" },
+  { date: "2027-01-20", sessions: ["Lauf locker · 30 min", "Rad Zone 2 · 35 min"], soll: "11", noHard: true, focus: "Umfang Woche für Woche steigern",
     notes: { "Rad Zone 2": "FTP 286 W vom 24.10., vor der Reise gemessen – Watt eher zu hoch, im Zweifel nach Puls. Neuer Test Mi 27.01." } },
   { date: "2027-01-27", sessions: ["Lauf locker · 35 min", "FTP-Test · 60 min"], soll: "12,6", notes: {}, dayNote: "FTP-Test heute: Lauf-Intervalle dafür locker.", focus: "Viel Zone 2 auf Rad (Zwift) und Lauf" },
   { date: "2027-01-29", sessions: ["CSS-Test · 45 min", "Oberkörper · 70 min"], soll: "12,6", notes: {} },

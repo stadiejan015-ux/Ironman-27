@@ -5,7 +5,7 @@ Stand: 25.12.2026 (Pakete 1–9 fertig). Ziel: Ironman Frankfurt am 27.06.2027. 
 Die App soll drei Dinge können: alle Daten aus Strava und Garmin im Überblick zeigen, deinen Trainingsstand
 ehrlich einordnen und eine realistische Zielzeit nennen. Ohne KI-Coach und ohne laufende Kosten.
 
-## Reihenfolge bis 12.01.2027 (Landung)
+## Reihenfolge bis 11.01.2027 (Planstart)
 
 Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. Alle neun sind fertig.
 
@@ -61,19 +61,21 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
 
 ## Neuer dunkler Look
 
-- [ ] **Stufe 1 · Look auf allen Seiten:** Bergbild statt Schwarz, halbdurchsichtige Karten, Creme statt
+- [x] **Stufe 1 · Look auf allen Seiten:** Bergbild statt Schwarz, halbdurchsichtige Karten, Creme statt
   Rot, mehr Breite am Laptop. Dazu zwei Fehler im Tab Training behoben (Schwimm-Karte ragte in die Rad-Karte, „Reise“ im
   Kalender abgeschnitten).
 - [ ] **Stufe 2 · „Heute“ und „Erholung“ neu aufbauen**, erst nach dem OK zu Stufe 1.
 
 ## Deine Saison
 
-So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`). Ein Soll gibt es ab 12.01.2027.
+So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`). Ein Soll gibt es ab 11.01.2027.
 
 | Zeitraum | Phase | Stunden pro Woche | Besonderheiten |
 |---|---|---|---|
-| 27.10.–11.01. | Reise | frei | kein Soll, kein Wochen-Minimum |
-| 12.–24.01. | Wiedereinstieg | 10–12 h, steigend | 12.–14.01. nur „Locker ankommen“ (zählt nicht ins Soll), keine harten Einheiten |
+| 27.10.–27.12. | Reise | frei | kein Soll, kein Wochen-Minimum |
+| 28.12.–10.01. | Frei nach Gefühl | frei | nur Lauf-Anker: 2–3 lockere Läufe pro Woche |
+| 11.–17.01. | Einstiegswoche | 6–7 h | wenige, lockere Einheiten, Freitag frei |
+| 18.–24.01. | Wiedereinstieg | 10–12 h | keine harten Einheiten |
 | 25.01.–19.02. | Grundlage | 12–15 h, steigend | FTP-Test Mi 27.01., CSS-Test Fr 29.01. |
 | 20.–28.02. | Trainingslager | 15–18 h | kein Gym; Termin „Trainingslager“ 20.–27.02. |
 | 01.03.–18.04. | Aufbau | 17,5–25 h, steigend | Erholungswochen ab 01.03. und 29.03. (70 % der Vorwoche); Marathon in Zone 2 Mitte/Ende März (Datum offen, 4 h) |
@@ -217,7 +219,7 @@ dich an den Marathon und das Trainingslager, wenn es Zeit wird.
 1. **Marathon:** Welches Datum? Am besten passt Sa 27.03., danach kommt die Erholungswoche.
 2. **Trainingsreise im Februar:** Welche Sportarten, und gibt es dort ein Schwimmbad?
 3. ~~**Mai:** Was kannst du unterwegs trainieren?~~ Beantwortet: Laufen, Schwimmen, Gym, kein Rad.
-4. ~~**Winter bis 19.02.:** Soll-Stunden oder nur Richtwerte?~~ Beantwortet: Soll ab 12.01.2027.
+4. ~~**Winter bis 19.02.:** Soll-Stunden oder nur Richtwerte?~~ Beantwortet: Soll ab 11.01.2027.
 5. **Konstanzer Triathlon:** Voll auf Zeit oder als Trainingsrennen?
 6. **Bezeichnungen:** Die Zeiträume stehen öffentlich im Repo. Sollen sie neutral heißen („Flex-Block“) statt
    „Reise“?

@@ -16,15 +16,16 @@ const noStamp = (s) => s.replace(/^DTSTAMP:.*$/gm, "");
 
 test("Einträge je Tag wie im Plan: Titel und Dauer", () => {
   const sum = (d) => on(d).filter((e) => e.kind === "session").map((e) => e.summary);
-  assert.deepStrictEqual(sum("2027-01-12"), ["Locker ankommen · 30 min"]);
-  assert.deepStrictEqual(sum("2027-01-20"), ["Lauf locker · 35 min", "Rad Zone 2 · 40 min"]);
+  assert.deepStrictEqual(sum("2027-01-12"), ["Schwimmen Technik · 40 min", "Oberkörper · 50 min"]);
+  assert.deepStrictEqual(sum("2027-01-15"), ["Ruhetag"]);
+  assert.deepStrictEqual(sum("2027-01-20"), ["Lauf locker · 30 min", "Rad Zone 2 · 35 min"]);
   assert.deepStrictEqual(sum("2027-01-27"), ["Lauf locker · 35 min", "FTP-Test · 60 min"]);
   assert.deepStrictEqual(sum("2027-04-24"), ["Konstanzer Triathlon, Sprint"]);
   assert.deepStrictEqual(sum("2027-06-27"), ["Ironman Frankfurt"]);
-  assert.deepStrictEqual(sum("2027-01-05"), []);                                          // Reise: kein Plan
+  assert.deepStrictEqual(sum("2027-01-05"), []);                                          // frei nach Gefühl: kein Plan
   assert.deepStrictEqual(LIST.filter((e) => e.date < "2027-01-11" && e.kind === "session"), []);
   assert.deepStrictEqual(sum("2027-04-25"), ["Erholung"]);
-  for (let d = "2027-01-12"; d <= "2027-06-27"; d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10)) assert.ok(sum(d).length, `${d}: kein Eintrag`);
+  for (let d = "2027-01-11"; d <= "2027-06-27"; d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10)) assert.ok(sum(d).length, `${d}: kein Eintrag`);
   assert.deepStrictEqual(on("2027-06-28"), []);
   // Minuten der Einheiten in einer Woche = Soll der Woche (2. Weg: Plan.weekTargets)
   const S = B.season(T), min = LIST.filter((e) => e.kind === "session" && e.date >= "2027-02-01" && e.date <= "2027-02-07").reduce((a, e) => a + e.min, 0);

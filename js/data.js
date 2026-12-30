@@ -31,10 +31,32 @@ window.TRAINING = {
         focus: ["Lange Ausfahrten & Alpenpässe", "Anmeldung Ironman Frankfurt ✔", "Krafttraining etablieren", "Laufbasis aufbauen"] },
       { from: "2026-09-07", to: "2026-10-26", key: "base1", name: "Grundlage 1", hours: "8–11 h",
         focus: ["Viel lockere Zone 2 auf Rad & Lauf", "Schwimmtechnik (3×/Woche, Drills, Wasserlage)", "2–3× Krafttraining (Beine, Rumpf)", "FTP- und Laufbasis stabilisieren"] },
-      { from: "2026-10-27", to: "2027-01-11", key: "travel", name: "Reise", hours: "frei", travel: true,
+      { from: "2026-10-27", to: "2026-12-27", key: "travel", name: "Reise", hours: "frei", travel: true,
         focus: ["Gym nach Lust", "Ausdauer, wenn es passt", "Kein Soll"] },
-      { from: "2027-01-12", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", ramp: "up", rules: { noHard: true, arrivalDays: 3 },
-        focus: ["Umfang Woche für Woche steigern", "Nach dem Rückflug die ersten 2–3 Tage nur locker", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren"] },
+      // Reise früher beendet: wieder zu Hause, bis zum Plan frei. anchor = einziger Anker: lockere Läufe pro Woche und
+      // Minuten, in „Heute“ als Erinnerung ohne Soll (js/plan.js, runAnchor).
+      { from: "2026-12-28", to: "2027-01-10", key: "free", name: "Frei nach Gefühl", hours: "frei", anchor: { runs: [2, 3], min: [20, 30] },
+        focus: ["Trainieren, worauf du Lust hast", "2–3 lockere Läufe pro Woche, je 20–30 min", "Kein Soll, kein Plan"] },
+      // Erste Planwoche mit eigener Vorlage (week in der Phase ersetzt die Vorlage unten): wenige Einheiten statt vieler kurzer
+      { from: "2027-01-11", to: "2027-01-17", key: "startweek", name: "Einstiegswoche", short: "Einstiegswoche", hours: "6–7 h", rules: { noHard: true },
+        focus: ["Leicht in den Plan starten", "Alles locker, nach Puls", "Kraft mit wenig Gewicht", "Freitag ist frei"],
+        week: [
+          { day: "Mo", sessions: [{ sport: "run", title: "Lauf locker", min: 30, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}). Gehpausen sind erlaubt." }] },
+          { day: "Di", sessions: [
+            { sport: "swim", title: "Schwimmen Technik", min: 40, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage) und lockere 50er mit viel Pause – kein Tempo." },
+            { sport: "strength", title: "Oberkörper", min: 50, type: "strength", detail: "Bankdrücken und Ziehen (Latzug, Rudern), weniger Gewicht und ein Satz weniger als früher, dazu 10 min Core. Titel in Garmin z. B. „Oberkörper 3x8x60“." },
+          ] },
+          { day: "Mi", sessions: [{ sport: "bike", title: "Rad Zone 2", min: 60, type: "easy", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." }] },
+          { day: "Do", sessions: [{ sport: "strength", title: "Leg Day", min: 50, type: "strength", detail: "Beinpresse und Beinstrecker mit deutlich weniger Gewicht als früher, 2–3 Sätze, nicht ans Limit. Nach der langen Pause gibt es sonst starken Muskelkater. Titel in Garmin z. B. „Legs 3x10x120“." }] },
+          { day: "Fr", sessions: [] },
+          { day: "Sa", sessions: [
+            { sport: "run", title: "Langer Lauf", min: 40, keep: true, type: "easy", long: true, detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}). Lang wird er erst in den nächsten Wochen." },
+            { sport: "swim", title: "Schwimmen locker", min: 40, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 300 m, Fokus Wasserlage." },
+          ] },
+          { day: "So", sessions: [{ sport: "bike", title: "Lange Ausfahrt locker", min: 90, type: "easy", long: true, detail: "Ruhig in Zone 2 ({p2} W, draußen Puls {hr2}), kein Sweet Spot." }] },
+        ] },
+      { from: "2027-01-18", to: "2027-01-24", key: "reentry", name: "Wiedereinstieg", hours: "10–12 h", rules: { noHard: true },
+        focus: ["Umfang Woche für Woche steigern", "Rad und Lauf nur Zone 2 nach Puls", "3–4× Schwimmen, Technik", "Gym auf 2–3× pro Woche reduzieren"] },
       { from: "2027-01-25", to: "2027-02-19", key: "base", name: "Grundlage", hours: "12–15 h", ramp: "up",
         focus: ["Viel Zone 2 auf Rad (Zwift) und Lauf", "4× Schwimmen", "2–3× Kraft, davon 2 Leg Days", "FTP-Test in der ersten Woche", "Langlauf ersetzt gern eine lockere Einheit"] },
       { from: "2027-02-20", to: "2027-02-28", key: "camp", name: "Trainingslager", hours: "15–18 h", rules: { noGym: true },
@@ -66,7 +88,7 @@ window.TRAINING = {
         focus: ["Umfang −40–60 %, Intensität kurz halten", "Schlaf, Carb-Loading, Check-in"] },
     ],
     // Ab diesem Tag gibt es die Wochenvorlage (Soll/Ist, Tagesvorschlag). Davor kein Soll, auch nicht rückwirkend.
-    weekFrom: "2027-01-12",
+    weekFrom: "2027-01-11",
     // Erholungswochen (Montag): Wochenziel = factor × Wochenziel der Vorwoche. Sie zählen nicht zur Rampe.
     deload: { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 },
     // Langer Lauf: höchstens stepPct % länger als der längste Lauf der letzten days Tage, bei kurzen Läufen stepMin Minuten
@@ -171,7 +193,7 @@ window.TRAINING = {
   flex: {
     active: true,
     from: "2026-10-27",
-    until: "2027-01-11",        // Landung am 12.01. um 7 Uhr
+    until: "2026-12-27",        // Reise früher beendet; ab 28.12. zählen Zwift-Fahrten wieder
     label: "Reise",
     ignoreVirtualRides: true,   // Zwift-Fahrten in der Reisezeit nicht werten (fährt jemand anderes über den Account); nur mit „Zwift“ im Namen
     // Wochen-Minimum pro Woche (Mo–So), z. B. { gym: 4, endurance: 2, enduranceMinMinutes: 20, swim: 0 }.
@@ -249,7 +271,7 @@ window.TRAINING = {
   // Gym-Tracker: Titel der Krafteinheit in Garmin Connect, z. B. „Push 6x100“, „Pull 5x20“ (Klimmzüge, 20 kg Zusatz),
   // „Legs 3x10x180“, „Push 6x100 @Bali“. Nur „Push“ = Einheit ohne Eintrag.
   gym: {
-    // Hauptübung je Split (Eintrag ohne Übungsnamen). Ab 12.01.: 1× Oberkörper (Bankdrücken), 2× Legs (Beinpresse und
+    // Hauptübung je Split (Eintrag ohne Übungsnamen). Ab 11.01.: 1× Oberkörper (Bankdrücken), 2× Legs (Beinpresse und
     // Beinstrecker). Push und Pull bleiben für alte Einträge erkannt und zählen zum Oberkörper.
     // Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“ oder „Oberkörper 4x6x80“ (Teile trennen mit + ; | ·)
     mainExercise: { Push: "Bankdrücken", Pull: "Weighted Pull-ups", Legs: "Beinpresse", Oberkörper: "Bankdrücken" },
@@ -273,7 +295,7 @@ window.TRAINING = {
     perPlace: ["Beinpresse", "Beinstrecker"],   // Maschinen: nur am selben Gym-Ort vergleichen; leer = alle ortsübergreifend
     // Ort einer Einheit ohne @Ort ab from – nicht in der Reise und im Trainingslager (aus season.phases). Ab from werden
     // die Maschinen nur noch hier verglichen (Bestwert, nächstes Ziel, Stagnation).
-    defaultPlace: { place: "Konstanz", from: "2027-01-12" },
+    defaultPlace: { place: "Konstanz", from: "2026-12-28" },
     // Nächstes Ziel nach doppelter Progression: Wiederholungsbereich [unten, oben] und Gewichtsschritt in kg
     progression: {
       "Bankdrücken": { reps: [6, 8], step: 2.5 },

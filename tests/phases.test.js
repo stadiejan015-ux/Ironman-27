@@ -102,7 +102,7 @@ const fromData = () => P.buildPhases({ race: TRAINING.race.date, planStart: TRAI
 const nextDay = (s) => ymd(new Date(d(s).getFullYear(), d(s).getMonth(), d(s).getDate() + 1));
 
 test("Saison aus data.js: lückenlos, ohne Überschneidung, vom Anmeldetag bis zum Renntag", () => {
-  assert.ok(SEASON && Array.isArray(SEASON.phases) && SEASON.phases.length === 11, "season.phases fehlt");
+  assert.ok(SEASON && Array.isArray(SEASON.phases) && SEASON.phases.length === 13, "season.phases fehlt");
   const list = SEASON.phases;
   assert.equal(list[0].from, TRAINING.commitDate);
   assert.equal(list[list.length - 1].to, TRAINING.race.date);
@@ -110,35 +110,37 @@ test("Saison aus data.js: lückenlos, ohne Überschneidung, vom Anmeldetag bis z
   const r = fromData();
   assert.equal(r.warning, null);
   contiguous(r);
-  assert.equal(r.phases.length, 11);
+  assert.equal(r.phases.length, 13);
 });
 
 test("Saison aus der Liste: Daten genau so, ohne Montags-Raster", () => {
   assert.deepEqual(table(fromData()), [
-    "Einstieg 2026-06-27–2026-09-06", "Grundlage 1 2026-09-07–2026-10-26", "Reise 2026-10-27–2027-01-11",
-    "Wiedereinstieg 2027-01-12–2027-01-24", "Grundlage 2027-01-25–2027-02-19", "Trainingslager 2027-02-20–2027-02-28",
+    "Einstieg 2026-06-27–2026-09-06", "Grundlage 1 2026-09-07–2026-10-26", "Reise 2026-10-27–2026-12-27",
+    "Frei nach Gefühl 2026-12-28–2027-01-10", "Einstiegswoche 2027-01-11–2027-01-17", "Wiedereinstieg 2027-01-18–2027-01-24", "Grundlage 2027-01-25–2027-02-19", "Trainingslager 2027-02-20–2027-02-28",
     "Aufbau 2027-03-01–2027-04-18", "Wettkampf 2027-04-19–2027-04-30", "Reise (Mai) 2027-05-01–2027-05-31",
     "Rennspezifisch 2027-06-01–2027-06-13", "Taper & Rennen 2027-06-14–2027-06-27",
   ]);
-  const re = fromData().phases.find((p) => p.key === "reentry");
-  assert.equal(re.start.getDay(), 2);   // Dienstag 12.01. – kein Montags-Raster
+  const re = fromData().phases.find((p) => p.key === "camp");
+  assert.equal(re.start.getDay(), 6);   // Samstag 20.02. – kein Montags-Raster
 });
 
 test("„Aktuelle Phase“ aus der Liste", () => {
   const ps = fromData().phases;
   const cur = (s) => (P.currentPhase(ps, d(s)) || {}).short;
   assert.equal(cur("2026-12-05"), "Reise");
-  assert.equal(cur("2027-01-11"), "Reise");
-  assert.equal(cur("2027-01-12"), "Wiedereinstieg");
+  assert.equal(cur("2026-12-27"), "Reise");
+  assert.equal(cur("2027-01-10"), "Frei nach Gefühl");
+  assert.equal(cur("2027-01-11"), "Einstiegswoche");
+  assert.equal(cur("2027-01-18"), "Wiedereinstieg");
   assert.equal(cur("2027-02-22"), "Trainingslager");
   assert.equal(cur("2027-03-15"), "Aufbau");
   assert.equal(cur("2027-04-24"), "Wettkampf");
   assert.equal(cur("2027-05-10"), "Reise (Mai)");
   assert.equal(cur("2027-06-27"), "Taper & Rennen");
   assert.equal(P.currentPhase(ps, d("2027-06-28")), null);
-  // Uhrzeit spielt keine Rolle: 11.01. kurz vor Mitternacht noch Reise, 12.01. kurz nach Mitternacht Wiedereinstieg
-  assert.equal(P.currentPhase(ps, new Date(2027, 0, 11, 23, 59)).short, "Reise");
-  assert.equal(P.currentPhase(ps, new Date(2027, 0, 12, 0, 1)).short, "Wiedereinstieg");
+  // Uhrzeit spielt keine Rolle: 10.01. kurz vor Mitternacht noch frei, 11.01. kurz nach Mitternacht Einstiegswoche
+  assert.equal(P.currentPhase(ps, new Date(2027, 0, 10, 23, 59)).short, "Frei nach Gefühl");
+  assert.equal(P.currentPhase(ps, new Date(2027, 0, 11, 0, 1)).short, "Einstiegswoche");
 });
 
 test("Reise-Phasen: Flex-Optik; flex.until passt zum Ende der Reise; Regeln je Phase statt scale", () => {
@@ -149,13 +151,13 @@ test("Reise-Phasen: Flex-Optik; flex.until passt zum Ende der Reise; Regeln je P
   assert.equal(TRAINING.flex.from, travel.from);
   assert.equal(TRAINING.flex.label, "Reise");
   assert.equal(TRAINING.flex.minimum, null);
-  assert.deepEqual(ps.map((p) => p.hours), ["6–10 h", "8–11 h", "frei", "10–12 h", "12–15 h", "15–18 h", "17,5–25 h", "~10 h", "6–10 h", "14–16 h", "6–9 h"]);
+  assert.deepEqual(ps.map((p) => p.hours), ["6–10 h", "8–11 h", "frei", "frei", "6–7 h", "10–12 h", "12–15 h", "15–18 h", "17,5–25 h", "~10 h", "6–10 h", "14–16 h", "6–9 h"]);
   // scale gibt es nicht mehr (js/plan.js rechnet mit Wochenziel, ramp und rules)
   SEASON.phases.forEach((p) => assert.ok(!("scale" in p), `${p.name}: scale`));
   ps.forEach((p) => assert.ok(!("scale" in p), `${p.short}: scale`));
-  assert.deepEqual(SEASON.phases.map((p) => p.ramp || "flat"), ["flat", "flat", "flat", "up", "up", "flat", "up", "flat", "flat", "flat", "down"]);
+  assert.deepEqual(SEASON.phases.map((p) => p.ramp || "flat"), ["flat", "flat", "flat", "flat", "flat", "flat", "up", "flat", "up", "flat", "flat", "flat", "down"]);
   const rules = Object.fromEntries(SEASON.phases.filter((p) => p.rules).map((p) => [p.key, p.rules]));
-  assert.deepEqual(rules, { reentry: { noHard: true, arrivalDays: 3 }, camp: { noGym: true }, travel2: { noBike: true } });
+  assert.deepEqual(rules, { startweek: { noHard: true }, reentry: { noHard: true }, camp: { noGym: true }, travel2: { noBike: true } });
   assert.deepEqual(SEASON.deload, { weeks: ["2027-03-01", "2027-03-29"], factor: 0.7 });
 });
 
@@ -167,7 +169,7 @@ test("Fokuspunkte: Einstieg, Grundlage 1, Taper wie bisher; Wiedereinstieg mit 3
   same(by("einstieg").focus, base.einstieg, "Einstieg");
   same(by("base1").focus, base.base1, "Grundlage 1");
   assert.deepEqual(by("taper").focus, base.taper);
-  same(by("reentry").focus, P.REENTRY.focus.map((f) => (f === "3× Schwimmtechnik pro Woche" ? "3–4× Schwimmen, Technik" : f)), "Wiedereinstieg");
+  same(by("reentry").focus, P.REENTRY.focus.filter((f) => !/Rückflug/.test(f)).map((f) => (f === "3× Schwimmtechnik pro Woche" ? "3–4× Schwimmen, Technik" : f)), "Wiedereinstieg");
   assert.equal(by("einstieg").focus[0], "Lange Ausfahrten & Alpenpässe");
   assert.equal(by("base1").focus[0], "Viel lockere Zone 2 auf Rad & Lauf");
   assert.equal(by("reentry").focus[0], "Umfang Woche für Woche steigern");

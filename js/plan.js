@@ -14,6 +14,7 @@
  *     Kraft vor einem Termin (noLegsDays, noGymDays am Termin in season.events): In den letzten noLegsDays Tagen vor dem
  *     Termin fällt der Leg Day aus, in den letzten noGymDays Tagen jede Kraft (Grund in note). Die Zeit bekommt die
  *     Ausdauer, das Wochenziel bleibt.
+ *     phase.week: eigene Wochenvorlage nur für diese Phase (Mo–So, ein Tag ohne Einheiten = Ruhetag)
  *     phase.swap: Einheiten der Vorlage in dieser Phase anpassen, nach ihrem Titel: anderer Titel, Text oder
  *     keep: true = volle Dauer aus der Vorlage behalten (die übrigen Einheiten werden kürzer).
  *     short: [[50, "Text"], …] an einer Einheit: Text, wenn sie kürzer als 50 min ist (sonst detail).
@@ -29,6 +30,8 @@
  *   weekCounts(season, date) → Häufigkeiten und Stunden für Texte: Einheiten je Sportart aus der Wochenvorlage der
  *     Phase (heute, sonst die nächste Phase mit Plan), Kraft nach Titel, Phasen ohne Gym, Ausdauer-Soll dieser Woche.
  *     { phase, current, from, swim, bike, run, strength, strengthBy, noGym, week, enduranceH, text } oder null
+ *   runAnchor(season, date, acts) → Lauf-Anker einer freien Phase (phases[].anchor): { done, enough, title, line } mit den
+ *     Läufen dieser Woche bis heute, ohne Soll. null = Phase ohne Anker
  *   weekGoal(season, date) → Stundenziel der Woche für die Phase an diesem Tag (null = keins)
  *     ramp "up": von der unteren zur oberen Zahl über die Wochen der Phase, "down" umgekehrt, sonst die Mitte.
  *     Erholungswochen (deload.weeks) zählen nicht zur Rampe: Ziel = factor × Ziel der Vorwoche.
@@ -206,6 +209,9 @@
     return x ? { ...s, ...(x.detail ? { short: undefined } : {}), ...x } : s;
   }) });
 
+  // Wochenvorlage einer Phase: ihre eigene (phase.week), sonst season.week
+  const weekOf = (season, phase) => (phase && phase.week) || season.week || [];
+
   const ARRIVAL = { sport: "other", title: "Locker ankommen", min: 30, type: "easy",
     detail: "Nach dem Rückflug: 30 min ganz locker (Spaziergang, lockeres Rad oder Schwimmen), Mobility, viel trinken und früh schlafen. Kein Training nach Plan." };
   const REST = { sport: "other", title: "Ruhetag", min: null, type: "rest",
@@ -261,7 +267,7 @@
   // Vorlage für genau diese Woche: Einheiten der Phase (swap), ohne die Kraft, die vor einem Termin ausfällt. Vor einem Termin
   // mit calm zählt sie für die Dauer noch mit und fällt erst in dayPlan weg: Die freie Zeit soll nicht in die Ausdauer gehen.
   function weekTemplate(season, phase, mon, forMinutes = true) {
-    return (season.week || []).map((d, i) => {
+    return weekOf(season, phase).map((d, i) => {
       const x = swapDay(d, phase && phase.swap), r = raceRule(season, mon + i);
       return r && !(forMinutes && r.event.calm) && x && x.sessions ? { ...x, sessions: x.sessions.filter((s) => !dropped(r, s)) } : x;
     });
@@ -321,7 +327,7 @@
     if (out.goal == null || !(season.week || []).length || n < from) return { ...out, kind: "free" };
     const rules = out.phase.rules || {};
     if (rules.arrivalDays && n - dn(out.phase.from) < rules.arrivalDays) return { ...out, kind: "arrival", sessions: [{ ...ARRIVAL }] };
-    const wd = weekday(n), tpl = season.week[wd] || {}, mon = mondayOf(n), week = scaleWeek(weekTemplate(season, out.phase, mon), out.goal, rules);
+    const wd = weekday(n), tpl = weekOf(season, out.phase)[wd] || {}, mon = mondayOf(n), week = scaleWeek(weekTemplate(season, out.phase, mon), out.goal, rules);
     let sessions = ((season.longRun ? steadyRun(week, longRunCap(season, mon)) : week)[wd] || []).map((s) => (rules.noHard && s.type === "hard" ? easyVersion(s) : s));
     const rr = raceRule(season, n), noStrength = !rules.noGym && (tpl.sessions || []).some((s) => dropped(rr, s));
     const notes = [noStrength ? `${rr.rule === "gym" ? "Keine Kraft mehr" : "Kein Leg Day"}: noch ${rr.days === 1 ? "1 Tag" : `${rr.days} Tage`} bis „${rr.event.name}“.` : tpl.note];
@@ -567,6 +573,15 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(x || ""));
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : NaN;
   };
+  function runAnchor(season, date, acts) {
+    const n = dn(date), i = phaseIndex(season, n), a = i >= 0 ? season.phases[i].anchor : null;
+    if (!a) return null;
+    const span = ([lo, hi]) => (lo === hi ? `${lo}` : `${lo}–${hi}`);
+    const done = mergeActs(acts).filter((x) => x.g && x.g.group === "run" && x.n >= mondayOf(n) && x.n <= n).length, enough = done >= a.runs[0];
+    return { done, enough, title: `Lockerer Lauf · ${span(a.min)} min`,
+      line: `${span(a.runs)} pro Woche, diese Woche ${done ? `schon ${done}${enough ? ", das reicht" : ""}` : "noch keiner"}` };
+  }
+
   function mergeActs(acts, { twins = false } = {}) {
     const list = (acts || []).filter(Boolean)
       .map((a) => ({ ...a, sec: Number(a.sec) || 0, g: sportGroup(a.sport), n: dn(String(a.start || "").slice(0, 10)), t: minOf(a.start) }))
@@ -698,8 +713,8 @@
   function weekCounts(season, date) {
     const n = dn(date), from = dn(season && season.weekFrom);
     if (!season || isNaN(n) || !(season.week || []).length) return null;
-    // Phase mit Plan: heute, sonst die nächste (Stundenziel und ab weekFrom)
-    const p = (season.phases || []).find((x) => x && dn(x.to) >= n && parseHours(x.hours) && !(dn(x.to) < from));
+    // Phase mit Plan: heute, sonst die nächste (Stundenziel und ab weekFrom, ohne Phasen mit eigener Vorlage: die gilt nur kurz)
+    const p = (season.phases || []).find((x) => x && dn(x.to) >= n && parseHours(x.hours) && !(dn(x.to) < from) && !(x.week && dn(x.from) > n));
     if (!p) return null;
     const start = Math.max(n, dn(p.from), isNaN(from) ? -Infinity : from);
     const rules = p.rules || {};
@@ -733,5 +748,5 @@
     return out;
   }
 
-  return { dayPlan, legDays, runLimit, weekGoal, weekTargets, weekActual, biggestWeek, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts };
+  return { dayPlan, legDays, runLimit, weekGoal, weekTargets, weekActual, biggestWeek, hoursWords, withGoals, nextEvent, eventList, scaleWeek, allocate, adjust, fill, loadCheck, templateHours, parseHours, todayPlan, weekPlan, seasonWeeks, sportGroup, mergeActs, testIssues, weekCounts, runAnchor };
 });
