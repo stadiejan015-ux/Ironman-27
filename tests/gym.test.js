@@ -333,11 +333,11 @@ test("Bisherige Formate: gleiches Ergebnis, je genau ein Eintrag", () => {
   assert.deepEqual(G.parseGym("Legs 4x10x200 @Bali", "Legs 4x10x200").entries, [LEGS2[0]]);
 });
 
-test("Ort: ohne @Ort ab 12.01.2027 Konstanz, nicht in Reise-Phasen und im Trainingslager; alte Bali-Werte bleiben", () => {
+test("Ort: ohne @Ort ab 28.12.2026 (wieder zu Hause) Konstanz, nicht in Reise-Phasen und im Trainingslager; alte Bali-Werte bleiben", () => {
   const c = dataCfg();
   const s = G.gymSessions([
     { start: "2026-11-05T09:32", name: "Legs 8×200kg @Bali" },
-    { start: "2027-01-11T10:00", name: "Legs 4x10x150" },                          // letzter Reisetag, vor dem 12.01.
+    { start: "2026-12-27T10:00", name: "Legs 4x10x150" },                          // letzter Reisetag
     { start: "2027-01-15T09:00", name: "Legs 4x10x200 + Beinstrecker 3x12x60" },
     { start: "2027-01-22T09:00", name: "Oberkörper 4x6x80 @Fitnesspark" },          // eigener Ort bleibt
     { start: "2027-02-22T09:00", name: "Legs 4x10x180" },                          // Trainingslager
@@ -408,7 +408,7 @@ test("Einstellungen in data.js: Karten, Maschinen, Standard-Ort, Progression Bei
   const c = dataCfg();
   assert.deepEqual(c.lifts, ["Bankdrücken", "Beinpresse", "Beinstrecker"]);
   assert.deepEqual(c.perPlace, ["Beinpresse", "Beinstrecker"]);
-  assert.deepEqual(c.defaultPlace, { place: "Konstanz", from: "2027-01-12" });
+  assert.deepEqual(c.defaultPlace, { place: "Konstanz", from: "2026-12-28" });
   assert.deepEqual(c.goals, { "Bankdrücken": 100, "Weighted Pull-ups": 50, "Beinpresse": 300 });   // unverändert, Beinstrecker ohne Ziel
   const p = G.progOf("Beinstrecker", c);
   assert.deepEqual([p.reps, p.step], [[10, 15], 5]);

@@ -41,7 +41,7 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   Termine stehen in `season.events` (`durationH` zählt ins Soll, `"goals"` = Summe der Zielzeiten; `prep` = Hinweise davor,
   `noLegsDays`/`noGymDays` = keine Kraft kurz davor, `calm` = Tage rund um den Marathon kürzer und locker, `sport: "run"` =
   vor zu großem Sprung warnen, `askFrom`/`askUntil` = an ein offenes Datum erinnern), ein Soll gibt es
-  erst ab `season.weekFrom`. `phase.swap` ändert Einheiten der Vorlage in einer Phase, `season.longRun` lässt den langen Lauf
+  erst ab `season.weekFrom`. `phase.swap` ändert Einheiten der Vorlage in einer Phase, `phase.week` ersetzt die Vorlage dort ganz, `phase.anchor` = Lauf-Erinnerung ohne Soll (`Plan.runAnchor`), `season.longRun` lässt den langen Lauf
   gleichmäßig wachsen (`Plan.runLimit`, dieselbe Regel in `js/hints.js` mit den echten Läufen). Testtage stehen in `season.tests` (FTP Mi 27.01., CSS Fr 29.01.), die Ergebnisse mit Datum
   in `prediction.bike.ftpTests` und `prediction.swim.cssTests`. Es gilt das neueste bis heute (`Prediction.currentFtp`,
   `currentCss`); `js/app.js` setzt `D.zones.ftp` beim Start, `scripts/save_prediction.js` rechnet mit derselben Zahl. Soll/Ist je Woche: `weekTargets` und `weekActual` in `js/plan.js`; Gesamt-Soll = Summe
@@ -102,7 +102,7 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 - Dieselben Tests laufen bei jedem Pull Request auf GitHub (`.github/workflows/tests.yml`, Name „Alle Tests“). Vor dem
   Bericht an den Besitzer nachsehen, ob der Haken grün ist.
 - Abnahme im Browser (nicht im normalen Testlauf, braucht Playwright): `node tests/browser/abnahme.mjs` öffnet jeden
-  Stichtag aus README „Abnahme vor dem 12.01.“ nur über den Link `?heute=…`, dazu Wochenplan, Alle Wochen, Rennplan und
+  Stichtag aus README „Abnahme vor dem 11.01.“ nur über den Link `?heute=…`, dazu Wochenplan, Alle Wochen, Rennplan und
   Kalender-Abo. Schneller mit aufgeteilten Tagen nebeneinander (`ABNAHME_NUR=2027-01-12,2027-06-27`). Bei Abweichung die
   Ursache suchen, nicht die Erwartung ändern.
 - Tests mit festen Zahlen laden `js/data.js` über `tests/stand.js` (ohne spätere Testwerte, Marathon-Datum, Startzeit,
