@@ -68,7 +68,7 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
 
 ## Muskel-Anzeige
 
-- [ ] **Muskeln im Tab Training:** zwei Figuren, Heute oder 7 Tage, geschätzt aus Sportart, Dauer, Belastung und Gym-Sätzen.
+- [x] **Muskeln im Tab Training:** zwei Figuren, Heute oder 7 Tage, geschätzt aus Sportart, Dauer, Belastung und Gym-Sätzen.
 - [ ] **Deine Übungsliste eintragen:** Leg Day und Oberkörper mit Arbeitssätzen (`muscles.routine` in `js/data.js`), bis dahin gelten
   die Übungen aus der Wochenvorlage.
 

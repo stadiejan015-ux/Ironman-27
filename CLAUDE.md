@@ -4,7 +4,7 @@ Statische Website (GitHub Pages) für die Vorbereitung auf den Ironman Frankfurt
 aus Strava und Garmin, den Trainingsstand und eine Zielzeit-Prognose. Kein Server, kein Build-Schritt, keine
 Abhängigkeiten im Repo.
 
-Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und schreibt Deutsch.
+Der Besitzer ist Anfänger. Er nutzt die App am iPad, am iPhone und inzwischen viel am Windows-Laptop. Er liest und schreibt Deutsch.
 
 ## Feste Regeln
 
@@ -12,7 +12,7 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
    oder einem Protokoll. Das Repo ist öffentlich. Zugangsdaten liegen nur als GitHub-Secrets vor.
 2. **Keine Rohdaten ins Repo.** Strava-Streams und GPS-Strecken werden nie committet, nur berechnete Kennzahlen.
 3. **Erklären für Anfänger.** Antworte auf Deutsch, in ganzen Sätzen, ohne Fachbegriffe oder mit kurzer
-   Erklärung. Sag nach jeder Änderung, wie er sie am iPad prüft: welcher Tab, was antippen, was zu sehen ist.
+   Erklärung. Sag nach jeder Änderung, wie er sie am iPad oder Laptop prüft: welcher Tab, was antippen oder anklicken, was zu sehen ist.
    Braucht es einen Handgriff von ihm, gib eine nummerierte Anleitung mit den genauen Tipp-Schritten.
 4. **Erst der Plan, dann die Arbeit.** Nenne vor größeren Änderungen kurz das Ziel und woran man erkennt, dass es
    stimmt. Bei gründlichen Aufgaben gilt der Skill `arbeite-wie-fable`.
@@ -110,7 +110,7 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
 - Tests mit festen Zahlen laden `js/data.js` über `tests/stand.js` (ohne spätere Testwerte, Marathon-Datum, Startzeit,
   Zielzeiten). Solche Einträge brauchen deshalb keine neuen Erwartungen; ob sie plausibel sind, prüft `tests/data.test.js`.
 - Neue Logik bekommt einen Test, der vor der Änderung scheitert.
-- Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): iPhone und iPad, hoch und quer, hell
+- Sichtbare Änderungen im Browser ansehen (Playwright ist vorinstalliert): Laptop (1366, 1536 und 1920 px breit, mit Maus und Tastatur), iPhone und iPad, hoch und quer, hell
   und dunkel, auch im Home-Bildschirm-Modus.
 - Darstellung: Farben nur über CSS-Variablen, Kontrast mindestens 4,5:1, Tippflächen mindestens 44 px. Der dunkle Modus steht
   in zwei gleichen Blöcken in `css/style.css`; `--card` ist die halbdurchsichtige Karte, `--surface` die deckende Farbe zum

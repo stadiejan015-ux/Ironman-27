@@ -463,6 +463,7 @@ h2 { font-size: 22px; line-height: 28px; font-weight: 700; margin: 0 0 4px; }   
 .mu-detail { padding: 0 0 12px 24px; font-size: 15px; line-height: 20px; }
 .mu-detail ul { margin: 0; padding: 0; list-style: none; }
 .mu-detail p { margin: 2px 0 0; color: var(--text-2); }
+.mu-list .ios-row:focus-visible { outline-offset: -2px; }
 .btn-text.mu-more { padding: 0; }
 .mu-note { margin: 4px 0 0; font-size: 13px; line-height: 18px; }
 @media (min-width: 700px) { .mu-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
