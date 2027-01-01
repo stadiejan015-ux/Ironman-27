@@ -1085,7 +1085,7 @@
   GYM_SESS.forEach((x) => { const p = x.parsed && x.parsed.entry && x.parsed.place; if (p && !GYM_PLACES.includes(p)) GYM_PLACES.push(p); });
   const placeColor = (p) => (p === "unbekannt" || !p ? "var(--other)" : PLACE_COLORS[GYM_PLACES.indexOf(p) % PLACE_COLORS.length]);
   // Titelbeispiel für Garmin (wie in der Wochenvorlage js/data.js); Klimmzüge wie bisher
-  const gymExample = (split) => (split === "Legs" ? "Legs 4x10x200 + Beinstrecker 3x12x60" : split === "Pull" ? "Pull 5x20" : "Oberkörper 4x6x80");
+  const gymExample = (split) => (split === "Legs" ? "Legs 3x8x200 + Beinstrecker 3x12x60" : split === "Pull" ? "Pull 5x20" : "Oberkörper 3x6x80");
   // 1RM-Kennzahl einer Übung ins Register (Detailansicht #training-1rm-…)
   const liftMetricOf = (ex, gp = GYM.goalProgress(GYM_SESS, ex, GCFG)) => (MX ? MX.register(MX.liftMetric(ex, gp ? gp.goal : null, isBodyweight(ex) ? BODY_KG : null)) : null);
   const legsPlanned = (from, to) => !SEASON || !PL.legDays || !SEASON.weekFrom || from < SEASON.weekFrom || PL.legDays(SEASON, from, to).length > 0;

@@ -44,14 +44,14 @@ window.TRAINING = {
           { day: "Mo", sessions: [{ sport: "run", title: "Lauf locker", min: 35, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}). Gehpausen sind erlaubt." }] },
           { day: "Di", sessions: [
             { sport: "swim", title: "Schwimmen Technik", min: 45, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage) und lockere 50er mit viel Pause – kein Tempo." },
-            { sport: "strength", title: "Oberkörper", min: 60, type: "strength", detail: "Bankdrücken und Ziehen (Latzug, Rudern), weniger Gewicht und ein Satz weniger als früher, dazu 10 min Core. Titel in Garmin z. B. „Oberkörper 3x8x60“." },
+            { sport: "strength", title: "Oberkörper", min: 60, type: "strength", detail: "Deine sieben Übungen mit weniger Gewicht als früher und je 2 statt 3 Sätzen, dazu 10 min Core. Titel in Garmin z. B. „Oberkörper 2x8x60“." },
           ] },
           { day: "Mi", sessions: [
             { sport: "run", title: "Lauf locker", min: 30, type: "easy", when: "morgens", detail: "Kurz und ganz ruhig in Zone 2 ({z2}, Puls {hr2}). Zwicken Schienbein oder Knie, lass ihn weg." },
             { sport: "bike", title: "Rad Zone 2", min: 75, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2}), Trittfrequenz 85–95." },
           ] },
           { day: "Do", sessions: [
-            { sport: "strength", title: "Leg Day", min: 60, type: "strength", detail: "Beinpresse und Beinstrecker mit deutlich weniger Gewicht als früher, 2–3 Sätze, nicht ans Limit. Nach der langen Pause gibt es sonst starken Muskelkater. Titel in Garmin z. B. „Legs 3x10x120“." },
+            { sport: "strength", title: "Leg Day", min: 60, type: "strength", detail: "Deine sechs Übungen mit deutlich weniger Gewicht als früher, je 2 Sätze, nicht ans Limit. Nach der langen Pause gibt es sonst starken Muskelkater. Titel in Garmin z. B. „Legs 2x8x120“." },
             { sport: "swim", title: "Schwimmen locker", min: 40, type: "easy", detail: "Ruhig ausschwimmen, das lockert die Beine nach dem Gym. Kein Tempo." },
           ] },
           { day: "Fr", sessions: [] },
@@ -121,7 +121,7 @@ window.TRAINING = {
     week: [
       { day: "Mo", note: "Puffertag – bei schlechter HRV Lauf 30 min, Leg Day nur Hauptübungen.", sessions: [
         { sport: "run", title: "Lauf locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2})." },
-        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
+        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Beinpresse 3 × 5–8, RDL mit Kurzhanteln 3 × 6–10, Bulgarian Split Squats 3 × 6–10 pro Bein, Beinbeuger sitzend 3 × 8–12, Beinstrecker 3 × 10–15 (Lehne weit hinten), Wadenheben stehend 3 × 8–12. Bei wenig Zeit je 2 Sätze. Danach 10 min Mobility. Titel in Garmin z. B. „Legs 3x8x200 + Beinstrecker 3x12x60“." },
       ] },
       { day: "Di", sessions: [
         { sport: "swim", title: "Schwimmen Serie", min: 60, max: 75, type: "hard", easy: "Schwimmen locker", detail: "Einschwimmen 300 m, z. B. 6 × 200 m {css} (20 s Pause), 200 m locker.",
@@ -134,13 +134,13 @@ window.TRAINING = {
         { sport: "bike", title: "Rad Zone 2", min: 75, max: 120, type: "easy", when: "abends", detail: "Ruhig in Zone 2 ({p2} W, Puls {hr2})." },
       ] },
       { day: "Do", sessions: [
-        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Kniebeuge, Kreuzheben, Beinpresse, Beinstrecker, Ausfallschritte; danach 10 min Mobility. Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“." },
+        { sport: "strength", title: "Leg Day", min: 70, type: "strength", detail: "Beinpresse 3 × 5–8, RDL mit Kurzhanteln 3 × 6–10, Bulgarian Split Squats 3 × 6–10 pro Bein, Beinbeuger sitzend 3 × 8–12, Beinstrecker 3 × 10–15 (Lehne weit hinten), Wadenheben stehend 3 × 8–12. Bei wenig Zeit je 2 Sätze. Danach 10 min Mobility. Titel in Garmin z. B. „Legs 3x8x200 + Beinstrecker 3x12x60“." },
         { sport: "swim", title: "Schwimmen Technik", min: 60, max: 75, type: "easy", detail: "Drills (Abschlag, Catch-up, Seitlage), 8 × 50 m sauber, ruhige Atmung – kein Tempo." },
       ] },
       { day: "Fr", sessions: [
         { sport: "swim", title: "Schwimmen locker", min: 60, max: 75, type: "easy", detail: "Gleichmäßig locker, z. B. 3 × 400 m mit Pull-Buoy, Fokus Wasserlage.",
           short: [[30, "Gleichmäßig locker, z. B. 2 × 300 m mit Pull-Buoy, Fokus Wasserlage."]] },
-        { sport: "strength", title: "Oberkörper", min: 70, type: "strength", detail: "Bankdrücken als Hauptübung, dazu Ziehen (Latzug, Rudern) und 15 min Core. Titel in Garmin z. B. „Oberkörper 4x6x80“." },
+        { sport: "strength", title: "Oberkörper", min: 70, type: "strength", detail: "Bankdrücken 3 × 6–8, Latzug 3 × 6–10, Schulterpresse (Maschine) 3 × 6–10, T-Bar-Rudern mit Brustauflage 3 × 6–10, Seitheben (Maschine) 3 × 10–15, Trizeps über Kopf (Kabel) 3 × 8–12, Bizepscurls (Kurzhanteln) 3 × 8–12. Bei wenig Zeit je 2 Sätze. Dazu 15 min Core. Titel in Garmin z. B. „Oberkörper 3x6x80“." },
       ] },
       { day: "Sa", sessions: [
         { sport: "run", title: "Langer Lauf", min: 135, max: 165, type: "easy", long: true, detail: "Gleichmäßig in Zone 2 ({z2}, Puls {hr2}), letzte 10 min etwas zügiger." },
@@ -279,7 +279,7 @@ window.TRAINING = {
   gym: {
     // Hauptübung je Split (Eintrag ohne Übungsnamen). Ab 11.01.: 1× Oberkörper (Bankdrücken), 2× Legs (Beinpresse und
     // Beinstrecker). Push und Pull bleiben für alte Einträge erkannt und zählen zum Oberkörper.
-    // Titel in Garmin z. B. „Legs 4x10x200 + Beinstrecker 3x12x60“ oder „Oberkörper 4x6x80“ (Teile trennen mit + ; | ·)
+    // Titel in Garmin z. B. „Legs 3x8x200 + Beinstrecker 3x12x60“ oder „Oberkörper 3x6x80“ (Teile trennen mit + ; | ·)
     mainExercise: { Push: "Bankdrücken", Pull: "Weighted Pull-ups", Legs: "Beinpresse", Oberkörper: "Bankdrücken" },
     aliases: {
       "Bankdrücken": ["bankdrücken", "bankdruecken", "bench press", "bench"],
@@ -287,6 +287,16 @@ window.TRAINING = {
       "Latzug": ["latzug", "lat pulldown", "pulldown", "lat"],   // keine Hauptübung mehr, aber erkannt: Latzug-Sätze zählen so nicht als Klimmzüge
       "Beinpresse": ["beinpresse", "leg press"],
       "Beinstrecker": ["beinstrecker", "beinstrecken", "leg extension", "leg extensions", "leg ext."],   // zählt zum Leg Day
+      // übrige feste Übungen (muscles.routine): erkannt, damit ihre Gewichte nie bei Beinpresse oder Bankdrücken landen
+      "RDL": ["rdl", "rdls", "rumänisches kreuzheben", "romanian deadlift"],
+      "Bulgarian Split Squats": ["bulgarian split squats", "bulgarian split squat", "split squats", "split squat", "bulgarians"],
+      "Beinbeuger": ["beinbeuger", "beinbeugen", "leg curl", "leg curls"],
+      "Wadenheben": ["wadenheben", "waden", "calf raise", "calf raises"],
+      "Schulterpresse": ["schulterpresse", "schulterdrücken", "shoulder press"],
+      "T-Bar-Rudern": ["t-bar-rudern", "t-bar rudern", "t-bar row", "t-bar"],
+      "Seitheben": ["seitheben", "lateral raise", "lateral raises"],
+      "Trizeps über Kopf": ["trizeps über kopf", "trizeps"],
+      "Bizepscurls": ["bizepscurls", "bizeps curls", "bizeps", "curls"],
     },
     splitKeywords: {
       Push: ["push"], Pull: ["pull"], Legs: ["leg day", "legday", "legs", "leg", "beine"],
@@ -320,21 +330,30 @@ window.TRAINING = {
   muscles: {
     // Deine festen Übungen je Gym-Tag mit Arbeitssätzen: [Übung, Sätze]. Gilt für jede Einheit mit diesem Split. Stehen im Titel
     // selbst 2 oder mehr Sätze einer Übung, zählen diese; Übungen nur im Titel kommen dazu. Jede Übung braucht eine Zeile in exercises.
-    // ANNAHME bis zu deiner eigenen Liste: aus den Texten der Wochenvorlage übernommen.
+    // Deine Liste vom 01.01.2027 (Wiederholungen stehen im Wochenplan, season.week). 3 Sätze sind die Regel, bei wenig Zeit 2.
     routine: {
-      Legs: [["Beinpresse", 4], ["Beinstrecker", 3]],
-      Oberkörper: [["Bankdrücken", 4], ["Latzug", 3], ["Rudern", 3], ["Rumpf", 3]],
+      Legs: [["Beinpresse", 3], ["RDL", 3], ["Bulgarian Split Squats", 3], ["Beinbeuger", 3], ["Beinstrecker", 3], ["Wadenheben", 3]],
+      Oberkörper: [["Bankdrücken", 3], ["Latzug", 3], ["Schulterpresse", 3], ["T-Bar-Rudern", 3], ["Seitheben", 3], ["Trizeps über Kopf", 3], ["Bizepscurls", 3]],
       Push: [["Bankdrücken", 4]],                       // alte Einträge aus der Reise
       Pull: [["Weighted Pull-ups", 4], ["Rudern", 3]],
     },
     // Anteil je Muskel: 1 = Hauptmuskel der Übung
     exercises: {
       "Beinpresse": { quads: 1, glutes: .6, hams: .3 },
+      "RDL": { hams: 1, glutes: .8, lower: .5, forearms: .3 },
+      "Bulgarian Split Squats": { quads: .9, glutes: .9, hams: .3, core: .2 },
+      "Beinbeuger": { hams: 1, calves: .2 },
       "Beinstrecker": { quads: 1 },
+      "Wadenheben": { calves: 1 },
       "Bankdrücken": { chest: 1, triceps: .6, shoulders: .5 },
       "Weighted Pull-ups": { back: 1, biceps: .6, forearms: .4, core: .2 },
       "Latzug": { back: 1, biceps: .5, forearms: .3 },
       "Rudern": { back: .9, biceps: .5, shoulders: .3, forearms: .3, lower: .3 },
+      "T-Bar-Rudern": { back: 1, biceps: .5, shoulders: .3, forearms: .3 },   // mit Brustauflage: unterer Rücken entlastet
+      "Schulterpresse": { shoulders: 1, triceps: .6 },
+      "Seitheben": { shoulders: 1 },
+      "Trizeps über Kopf": { triceps: 1 },
+      "Bizepscurls": { biceps: 1, forearms: .4 },
       "Rumpf": { core: 1, lower: .4 },
     },
     // Anteil je Muskel und Minute. Klettern ist niedrig angesetzt, weil die Aufzeichnung viele Pausen enthält.
