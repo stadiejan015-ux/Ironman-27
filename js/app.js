@@ -1257,17 +1257,18 @@
       const f = focus && document.getElementById(focus);
       if (f) f.focus({ preventScroll: true });
     };
-    const pick = (key) => {
+    // Fokus nach dem Neuzeichnen nur bei der Tastatur zurücksetzen (detail 0), sonst zeigt der Laptop nach jedem Mausklick einen Rahmen
+    const pick = (key, keys) => {
       muSel = muSel === key ? null : key;
       const r = R[muRange || (R.day.muscles[0].level ? "day" : "week")];
       if (muSel && !r.muscles.filter((m) => m.level).slice(0, 5).some((m) => m.key === muSel)) muAll = true;
-      draw(`mu-${key}`);
+      draw(keys && `mu-${key}`);
     };
     box.addEventListener("click", (e) => {
-      const b = e.target.closest("button"), m = e.target.closest("[data-m]");
-      if (b && b.dataset.range) { muRange = b.dataset.range; draw(b.id); }
-      else if (b && b.dataset.mu) pick(b.dataset.mu);
-      else if (b && b.id === "mu-more") { muAll = !muAll; if (!muAll) muSel = null; draw(b.id); }
+      const b = e.target.closest("button"), m = e.target.closest("[data-m]"), keys = e.detail === 0;
+      if (b && b.dataset.range) { muRange = b.dataset.range; draw(keys && b.id); }
+      else if (b && b.dataset.mu) pick(b.dataset.mu, keys);
+      else if (b && b.id === "mu-more") { muAll = !muAll; if (!muAll) muSel = null; draw(keys && b.id); }
       else if (m) pick(m.dataset.m);
     });
     draw();
