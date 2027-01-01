@@ -60,8 +60,10 @@ Der Besitzer ist Anfänger und arbeitet nur am iPad und iPhone. Er liest und sch
   `parseGym` liest je Einheit mehrere Einträge (`entries`; Teile an `+ ; | ·` und Zeilenumbruch, nie am Komma).
   `gym.lifts` = Karten im Tab Training, `gym.perPlace` = Maschinen, nur am selben Ort verglichen, `gym.defaultPlace` =
   Ort ohne @Ort ab Datum (nicht in Reise und Trainingslager). Titelbeispiele: README „Gym-Tracker“.
+- Muskeln (`js/muscles.js`, Einstellungen `muscles` in `js/data.js`): zwei Figuren im Tab Training, Heute oder 7 Tage, alles
+  geschätzt. `routine` = feste Übungen je Split mit Sätzen (nennt der Besitzer neue, hier eintragen, dazu eine Zeile in `exercises`).
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
-  `phases`, `plan`, `planview`, `energy`, `fuel`, `hints`, `raceplan`, `summary`, `charts`, `metrics`, `native`, `clock`.
+  `phases`, `plan`, `planview`, `energy`, `muscles`, `fuel`, `hints`, `raceplan`, `summary`, `charts`, `metrics`, `native`, `clock`.
   Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - Hinweise des Tages (`js/hints.js`, Schwellen `hints`) ändern den Plan nie, höchstens `hints.max` auf einmal. Verpflegung
   (`js/fuel.js`, `fuel`) und Rennplan (`js/raceplan.js`, `racePlan`; `start` erst eintragen, wenn die Startzeit in der

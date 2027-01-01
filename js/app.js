@@ -1219,6 +1219,60 @@
       + `<span class="cal-lv"><i style="background:${calColor("other", 1)}"></i><i style="background:${calColor("other", 2)}"></i><i style="background:${calColor("other", 3)}"></i> &lt; 45, 45–90, &gt; 90 min</span><span><b>O</b> Oberkörper, <b>L</b> Legs, <b>Pu</b> Push, <b>Pl</b> Pull</span>`;
   }
 
+  /* ---------- Muskeln (js/muscles.js): zwei Figuren, Heute oder 7 Tage ---------- */
+  const MU = window.Muscles, MUCFG = window.TRAINING.muscles || null;
+  let muRange = null, muSel = null, muAll = false;   // muRange null = Heute, wenn es heute schon etwas einzufärben gibt, sonst 7 Tage
+  function muscleSection() {
+    if (!MU || !MUCFG || !PL) { $("#muskeln").hidden = true; return; }
+    const now = nowDate(), today = ymdLocal(now), list = {
+      acts: acts.map((a) => ({ start: startIso(a.date), sport: a.sport, name: a.name, sec: a.sec, src: "strava" }))
+        .concat((G_LOADS || []).map((l) => ({ start: l.start, sport: l.type, sec: l.sec, load: l.load, src: "garmin" }))),
+      gym: GYM_SESS, cfg: MUCFG,
+    };
+    const R = { day: MU.load({ ...list, from: today, to: today }), week: MU.load({ ...list, from: ymdLocal(addDays(now, -6)), to: today }) };
+    const last = MU.lastUsed({ ...list, today }), box = $("#muscles");
+    const wd = (iso) => fmtDate(parse(iso), { weekday: "short", day: "2-digit", month: "2-digit" });
+    $("#muRoutine").innerHTML = `<b>Diese Übungen nimmt die App an</b>, auch wenn im Titel nur „Legs“ oder „Oberkörper“ steht: ${[["Leg Day", "Legs"], ["Oberkörper", "Oberkörper"]].map(([l, k]) => `${l}: ${((MUCFG.routine || {})[k] || []).map(([ex, n]) => `${esc(ex)} ${n}×`).join(", ")}`).join(". ")}. Ändert sich deine Liste, sag Claude Bescheid.`;
+
+    const draw = (focus) => {
+      const range = muRange || (R.day.muscles[0].level ? "day" : "week"), r = R[range];
+      const active = r.muscles.filter((m) => m.level), rows = muAll ? r.muscles : active.slice(0, 5);
+      const detail = (m) => {
+        const it = m.items.slice(0, 5).map((i) => `<li>${esc(i.title)}, ${durTxt(i.min * 60)}${range === "week" ? ` <span class="muted">(${i.start.slice(0, 10) === today ? "heute" : wd(i.start.slice(0, 10))})</span>` : ""}</li>`).join("");
+        const l = last[m.key], ago = l && `${FX ? FX.agoText(l.days) : wd(l.date)} (${esc(l.title)})`;
+        return `${it ? `<ul>${it}</ul>${m.items.length > 5 ? `<p>und ${m.items.length - 5} weitere</p>` : ""}` : ""}${it && l && l.days === 0 ? "" : `<p>${l ? `Zuletzt spürbar beansprucht: ${ago}` : "In den letzten 60 Tagen nicht spürbar beansprucht"}</p>`}`;
+      };
+      const head = MU.summary(r) || (r.any ? "Trainiert, aber unklar, welche Muskeln." : range === "day" ? "Heute noch keine Einheit." : "In den letzten 7 Tagen keine Einheit.");
+      box.innerHTML = `<div class="segmented seg-wide" role="group" aria-label="Zeitraum">${[["day", "Heute"], ["week", "7 Tage"]].map(([k, l]) => `<button type="button" id="mu-${k}" data-range="${k}" aria-pressed="${k === range}">${l}</button>`).join("")}</div>
+        <div class="mu-grid"><div class="mu-fig">
+          <div class="mu-pair">${MU.figure(Object.fromEntries(r.muscles.map((m) => [m.key, m.level])), muSel)}</div>
+          <div class="mu-side" aria-hidden="true"><span>vorn</span><span>hinten</span></div>
+          <div class="legend mu-legend">${[1, 2, 3].map((n) => `<span><i class="mu-dot l${n}"></i>${MU.LEVELS[n]}</span>`).join("")}</div>
+        </div><div class="mu-list">
+          <p class="mu-sum" role="status">${head}</p>
+          <ul class="ios-list dots">${rows.map((m) => `<li><button type="button" class="ios-row" id="mu-${m.key}" data-mu="${m.key}" aria-expanded="${muSel === m.key}" aria-controls="mud-${m.key}"><i class="mu-dot l${m.level}" aria-hidden="true"></i><span class="row-main"><span class="row-title">${m.label}</span></span><span class="row-val">${m.level ? MU.LEVELS[m.level] : "–"}</span>${CHEV_R}</button><div class="mu-detail" id="mud-${m.key}"${muSel === m.key ? "" : " hidden"}>${detail(m)}</div></li>`).join("")}</ul>
+          ${active.length > 5 || active.length < 12 ? `<button type="button" class="btn-text mu-more" id="mu-more" aria-expanded="${muAll}">${muAll ? "Weniger zeigen" : "Alle Muskeln zeigen"}</button>` : ""}
+          ${r.unknown.length ? `<p class="muted mu-note">Nicht eingefärbt: ${r.unknown.map(esc).join(", ")}</p>` : ""}
+        </div></div>`;
+      const f = focus && document.getElementById(focus);
+      if (f) f.focus({ preventScroll: true });
+    };
+    const pick = (key) => {
+      muSel = muSel === key ? null : key;
+      const r = R[muRange || (R.day.muscles[0].level ? "day" : "week")];
+      if (muSel && !r.muscles.filter((m) => m.level).slice(0, 5).some((m) => m.key === muSel)) muAll = true;
+      draw(`mu-${key}`);
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("button"), m = e.target.closest("[data-m]");
+      if (b && b.dataset.range) { muRange = b.dataset.range; draw(b.id); }
+      else if (b && b.dataset.mu) pick(b.dataset.mu);
+      else if (b && b.id === "mu-more") { muAll = !muAll; if (!muAll) muSel = null; draw(b.id); }
+      else if (m) pick(m.dataset.m);
+    });
+    draw();
+  }
+
   /* ---------- Insights ---------- */
   /* ---------- Wo du gerade stehst: Highlights wie in Apple Health ---------- */
   // Oben Symbol und Titel in der Sportfarbe, ein kurzer Satz und eine Kennzahl; der ausführliche Text steht im Blatt (wie ⓘ)
@@ -2564,7 +2618,7 @@
   /* ---------- Init ---------- */
   setupHelp();
   testBanner();
-  today(); recovery(); gymSection(); calendarSection();
+  today(); recovery(); gymSection(); muscleSection(); calendarSection();
   freshBanner();
   hero(); kpis(); insights(); planLinks(); season(); volumeChart(); disciplines(); raceReady(); predictionHistory(); zone2(); activities();
   /* ---------- Tabs: #heute, #training, #erholung, #plan; alte Anker (#zone2 …) öffnen den passenden Tab ---------- */

@@ -161,6 +161,11 @@
 
     <div class="tab-panel" id="tab-training" data-tab="training" role="tabpanel" aria-labelledby="tabbtn-training" hidden>
       <header class="tab-head"><h1>Training</h1></header>
+      <section id="muskeln">
+        <h2>Muskeln</h2>
+        <div class="section-sub"><p>Je heller oder kräftiger ein Muskel leuchtet, desto mehr haben ihn deine Einheiten beansprucht. Tippe auf einen Muskel oder eine Zeile, dann siehst du, woher es kommt.</p><p><b>Geschätzt, nicht gemessen:</b> Bei Ausdauer zählen Sportart, Dauer und bei Rad und Lauf die Belastung aus Garmin. Beim Krafttraining zählen die Sätze je Übung. Ob ein Muskel schon wieder erholt ist, zeigt die Karte nicht.</p><p id="muRoutine"></p></div>
+        <div class="card" id="muscles"></div>
+      </section>
       <section id="gym">
         <h2>Gym</h2>
         <p class="section-sub">Split und Hauptübung kommen aus dem Titel deiner Krafteinheit in Garmin Connect, z.&nbsp;B. „Push 6x100“, „Pull 5x20“ (Klimmzüge mit 20&nbsp;kg Zusatzgewicht), „Legs 3x10x180“ oder „Push 6x100 @Bali“.</p>
@@ -368,7 +373,7 @@
     /* Skripte der Reihe nach laden. Kommt eine Datei nicht an oder bricht der Start ab (js/app.js setzt am Ende
        window.__appReady), steht oben eine klare Meldung statt dauerhaft grauer Platzhalter. */
     (function () {
-      var files = ["js/data.js", "js/clock.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js", "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/plan.js", "js/fuel.js", "js/hints.js", "js/planview.js", "js/raceplan.js", "js/summary.js", "js/energy.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js"];
+      var files = ["js/data.js", "js/clock.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js", "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/plan.js", "js/fuel.js", "js/hints.js", "js/planview.js", "js/raceplan.js", "js/summary.js", "js/energy.js", "js/muscles.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js"];
       var missing = [];
       function check() {
         if (window.__appReady) return;

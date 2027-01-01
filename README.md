@@ -19,6 +19,7 @@ Geplante Weiterentwicklung in einzelnen Schritten: [`ROADMAP.md`](ROADMAP.md). R
 - **Ist / Soll** – je Woche Schwimmen, Rad, Laufen, Kraft, Wettkampf und gesamt gegen die Wochenvorlage (ab 11.01.2027)
 - **Testansicht** – mit `?heute=JJJJ-MM-TT` im Link zeigt die Seite einen anderen Tag (zum Prüfen, nichts wird gespeichert)
 - **Termine** – Countdown im Kopf von „Heute“, Markierungen auf der Zeitleiste und eine Liste im Tab Plan
+- **Muskeln** – zwei Figuren zeigen, welche Muskeln heute oder in den letzten 7 Tagen beansprucht wurden (geschätzt)
 - **Disziplinen** – Kennzahlen, Pace-Verlauf und Wochenkilometer
 - **Rennvorbereitung** – längste Einheit vs. Renndistanz und Zielzeiten
 - **Aktivitäten** – die neuesten 5, „Alle anzeigen ›“ öffnet die ganze Liste mit Filter
@@ -100,7 +101,7 @@ Die Seite ist in vier Tabs aufgeteilt, wie eine iOS-App:
 | Tab | Inhalt |
 |---|---|
 | **Heute** | Heute dran, Morgen, Essen heute, Hinweise, Zuletzt gemacht, Woche |
-| **Training** | Gym, Kalender, Die letzten 4 Wochen, Umfang, Disziplinen, Aktivitäten |
+| **Training** | Muskeln, Gym, Kalender, Die letzten 4 Wochen, Umfang, Disziplinen, Aktivitäten |
 | **Erholung** | Erholung & Form, Zone 2 |
 | **Plan** | Wochenplan, Alle Wochen, Rennplan, Wo du gerade stehst, Saisonplan, Rennvorbereitung |
 
@@ -846,6 +847,28 @@ Detailansicht mit dem kompletten 1RM-Verlauf und allen Einträgen.
 wenn er als Gym-Titel erkannt wird (z. B. „Push 5×70kg @Bali“). Sonst steht dort der Strava-Name, etwa wenn Garmin
 nur „Krafttraining“ heißt (`Gym.displayName`).
 Tests: `node tests/gym.test.js`.
+
+## Muskeln
+
+Im Tab Training zeigen zwei Figuren (vorn und hinten), welche Muskeln deine Einheiten beansprucht haben, umschaltbar
+zwischen „Heute“ und „7 Tage“ (heute und die 6 Tage davor). Gibt es heute noch nichts einzufärben, startet die Karte mit
+„7 Tage“. Ein Tipp auf einen Muskel oder eine Zeile zeigt, welche Einheiten ihn beansprucht haben und wann zuletzt.
+
+**Alles ist geschätzt.** Garmin und Strava messen keine Muskeln. Die Anteile je Sportart und Übung sind grobe Annahmen, die
+Karte sagt nichts über die Erholung eines Muskels. Rechenmodul: [`js/muscles.js`](js/muscles.js), Einstellungen `muscles` in
+[`js/data.js`](js/data.js):
+
+- **Ausdauer:** Minuten × Anteil des Muskels (`sports`). Bei Rad und Lauf kommt die Härte dazu: Garmins Belastung pro Stunde
+  gegen deine übliche (`loadPerHour`), begrenzt durch `hardness`. Skitour, Langlauf, Ski alpin, Klettern und Wandern zählen mit.
+- **Gym:** Sätze × Anteil (`exercises`) × `setPoints`. Welche Übungen du machst, steht einmal fest in `routine`, je
+  Split mit der Zahl der Arbeitssätze. So reicht „Legs“ oder „Oberkörper“ als Titel. Nennt der Titel selbst 2 oder mehr Sätze
+  einer Übung, zählen diese. Ein einzelner Satz („Legs 8x235“) gilt als Top-Satz, dann zählt die Liste.
+- **Stufen:** wenig, mittel, viel ab festen Punkten (`levels`, eigene für Tag und Woche). So leuchtet ein kurzer Lauf nicht
+  so stark wie ein Leg Day.
+- **Nicht eingefärbt:** Krafteinheiten ohne „Legs“ oder „Oberkörper“ im Titel, Yoga und andere Sportarten werden genannt, nicht geraten.
+
+**Übungen ändern:** in `routine` eintragen, z. B. `["Beinbeuger", 3]`. Jede Übung braucht eine Zeile in `exercises` (1 = Hauptmuskel).
+Tests: `node tests/muscles.test.js`.
 
 ## Kalorien
 
