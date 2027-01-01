@@ -217,6 +217,9 @@ Animation, die Claude in jeder Session für dieses Projekt nutzen kann. Dazu geh
 (Hauptskill), `apple-design`, `mobile-native`, `animate`, `gestures` und `review-animations`. Quelle, Stand und
 Lizenz stehen in [`.claude/skills/QUELLE.md`](.claude/skills/QUELLE.md).
 
+Dazu kommt `refactoring-ui` von Wondel.ai ([wondelai/skills](https://github.com/wondelai/skills), MIT-Lizenz) für Aufbau,
+Abstände, Farben und Diagramme. Der Skill ändert die App nicht von selbst, er hilft Claude erst bei einem Design-Auftrag.
+
 ## Diagramme
 
 Alle Diagramme nutzen einen gemeinsamen Baukasten, [`js/charts.js`](js/charts.js). Darin stecken Achsen,
