@@ -1,11 +1,12 @@
 /* Automatisch erzeugt von scripts/update_strava.py – nicht von Hand bearbeiten. */
 window.STRAVA = {
   "snapshotDate": "2027-01-01",
-  "snapshotAt": "2027-01-01T04:40+00:00",
+  "snapshotAt": "2027-01-01T13:40+00:00",
   "athlete": {"weightKg": 73, "focus": "Build – Zone 2 verbessern und schneller am berg werden", "streakWeeks": 73},
   "zones": {"ftp": 286, "hr": [[0, 134], [135, 155], [156, 175], [176, 200], [201, null]], "power": [[0, 157], [158, 215], [216, 257], [258, 300], [301, 343], [344, 429], [430, null]], "run": [[0, 2.808], [2.808, 3.262], [3.262, 3.634], [3.634, 3.881], [3.881, 4.129], [4.129, null]]},
   "bests": {"run": [["1 Meile", 380, "2026-04-02"], ["5 km", 1288, "2026-03-27"], ["10 km", 2945, "2026-07-19"], ["Halbmarathon", 9805, "2026-03-07"]], "bike": [["5 s", "646 W", "2024-12-25"], ["1 min", "336 W", "2024-12-25"], ["5 min", "281 W", "2025-07-22"], ["20 min", "240 W", "2026-04-14"], ["1 h", "157 W", "2026-03-31"], ["Längste Fahrt", "206 km", "2023-09-05"], ["Größter Anstieg", "1.861 m", "2025-08-15"]]},
   "activities": [
+    ["2026-12-31T23:19", "Walk", "Silvester", 5.52, 4522, 43],
     ["2026-12-30T11:08", "Ride", "Groupride🥶", 44.16, 5926, 356, "26,8 km/h"],
     ["2026-12-29T09:31", "BackcountrySki", "Bissle früher zurück als geplant", 11.27, 9513, 1025],
     ["2026-12-26T11:57", "RockClimbing", "Die Schwerkraft war heute definitiv zu schwer", 0.0, 4817, 0],
