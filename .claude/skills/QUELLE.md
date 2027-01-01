@@ -29,3 +29,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+# Design-Skill refactoring-ui von Wondel.ai
+
+Quelle: https://github.com/wondelai/skills, Ordner `refactoring-ui` (Commit `b42b7c3fe20682c33d7153d81cfb7eb880394479`,
+übernommen am 01.01.2027). Regeln für Aufbau, Abstände, Farben, Diagramme und Dark Mode.
+
+Geändert gegenüber dem Original: zwei bezahlte Amazon-Links und der Hinweis dazu sind entfernt.
+Lizenz: MIT, Copyright (c) 2025 Wondel.ai sp. z o.o., Text in [`refactoring-ui/LICENSE`](refactoring-ui/LICENSE).
