@@ -63,7 +63,7 @@ Der Besitzer ist Anfänger. Er nutzt die App am iPad, am iPhone und inzwischen v
 - Muskeln (`js/muscles.js`, Einstellungen `muscles` in `js/data.js`): zwei Figuren im Tab Training, Heute oder 7 Tage, alles
   geschätzt. `routine` = feste Übungen je Split mit Sätzen (nennt der Besitzer neue, hier eintragen, dazu eine Zeile in `exercises`).
 - Rechenmodule ohne DOM, je mit Test: `prediction`, `z2`, `flex`, `gym`, `calendar`, `weekly`, `freshness`,
-  `phases`, `plan`, `planview`, `energy`, `muscles`, `fuel`, `hints`, `raceplan`, `summary`, `charts`, `metrics`, `native`, `clock`.
+  `phases`, `plan`, `planview`, `energy`, `muscles`, `headline` (Satz oben auf „Heute“), `fuel`, `hints`, `raceplan`, `summary`, `charts`, `metrics`, `native`, `clock`.
   Neue Rechenlogik gehört in ein solches Modul, nicht in `js/app.js`.
 - Hinweise des Tages (`js/hints.js`, Schwellen `hints`) ändern den Plan nie, höchstens `hints.max` auf einmal. Verpflegung
   (`js/fuel.js`, `fuel`) und Rennplan (`js/raceplan.js`, `racePlan`; `start` erst eintragen, wenn die Startzeit in der
