@@ -50,8 +50,8 @@ test("Wochenvorlage Gym: Do Leg Day wie Mo (70 min, hart), Fr Oberkörper, Titel
   assert.deepEqual([mo.title, dO.title, fr.title], ["Leg Day", "Leg Day", "Oberkörper"]);
   assert.deepEqual([mo.min, dO.min], [70, 70]);
   assert.ok(!/leichter|Versagen/i.test(`${dO.title} ${dO.detail}`), dO.detail);
-  for (const x of [mo, dO]) assert.ok(x.detail.includes("„Legs 4x10x200 + Beinstrecker 3x12x60“"), x.detail);
-  assert.ok(fr.detail.includes("„Oberkörper 4x6x80“") && /Bankdrücken/.test(fr.detail) && /Core/.test(fr.detail), fr.detail);
+  for (const x of [mo, dO]) assert.ok(x.detail.includes("„Legs 3x8x200 + Beinstrecker 3x12x60“"), x.detail);
+  assert.ok(fr.detail.includes("„Oberkörper 3x6x80“") && /Bankdrücken/.test(fr.detail) && /Core/.test(fr.detail), fr.detail);
   assert.equal(day("2027-01-21").sessions.find((x) => x.sport === "strength").title, "Leg Day");   // Do im Wiedereinstieg
 });
 

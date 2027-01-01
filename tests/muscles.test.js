@@ -28,6 +28,27 @@ test("Einstellungen: nur bekannte Muskeln, jede Übung der Listen ist beschriebe
   Object.keys(T.gym.aliases).forEach((ex) => assert.ok(CFG.exercises[ex], ex));
 });
 
+test("Feste Übungsliste vom Besitzer (01.01.2027): je 3 Sätze, und der Wochenplan nennt dieselben Übungen", () => {
+  const G = require("../js/gym.js"), names = (split) => CFG.routine[split].map(([ex]) => ex);
+  assert.deepEqual(names("Legs"), ["Beinpresse", "RDL", "Bulgarian Split Squats", "Beinbeuger", "Beinstrecker", "Wadenheben"]);
+  assert.deepEqual(names("Oberkörper"), ["Bankdrücken", "Latzug", "Schulterpresse", "T-Bar-Rudern", "Seitheben", "Trizeps über Kopf", "Bizepscurls"]);
+  for (const [split, title] of [["Legs", "Leg Day"], ["Oberkörper", "Oberkörper"]]) {
+    assert.ok(CFG.routine[split].every(([, n]) => n === 3), split);
+    const list = T.season.week.flatMap((d) => d.sessions).filter((s) => s.title === title);
+    assert.equal(list.length, split === "Legs" ? 2 : 1);
+    for (const s of list) for (const ex of names(split)) assert.ok(s.detail.includes(ex), `${title}: ${ex} fehlt im Plan`);
+    // im Titel genannt: dieselbe Übung, auch klein geschrieben und ohne Trenner hinter „Legs“ bzw. „Oberkörper“
+    for (const ex of names(split)) assert.deepEqual(G.parseGym(`${split} ${ex.toLowerCase()} 2x8x20`, "", T.gym).entries, [{ exercise: ex, sets: 2, reps: 8, weight: 20 }]);
+  }
+});
+
+test("Leg Day trifft auch Oberschenkel hinten, Po und Waden; Oberkörper auch Trizeps und Bizeps", () => {
+  const l = day("2027-01-14", [], [gym("2027-01-14T18:00", "Legs")]), o = day("2027-01-15", [], [gym("2027-01-15T18:00", "Oberkörper")]);
+  for (const k of ["quads", "hams", "glutes", "calves"]) assert.ok(lvl(l, k) >= 2, k);
+  for (const k of ["chest", "back", "shoulders", "triceps", "biceps"]) assert.ok(lvl(o, k) >= 2, k);
+  for (const k of ["quads", "hams", "calves"]) assert.equal(lvl(o, k), 0, k);
+});
+
 test("Rad: Oberschenkel vorn leuchten am stärksten, die Brust bleibt dunkel", () => {
   const r = day("2027-01-13", [st("2027-01-13T18:00", "Ride", 70)]);
   assert.equal(r.muscles[0].key, "quads");

@@ -808,9 +808,9 @@ Fr Oberkörper). Gemessen wird der Fortschritt bei Bankdrücken (Oberkörper), B
 
 | Einheit | Titel | bedeutet |
 |---|---|---|
-| Leg Day | `Legs 4x10x200 + Beinstrecker 3x12x60` | Beinpresse 4 Sätze × 10 Wdh. × 200 kg, Beinstrecker 3 × 12 × 60 kg |
-| Oberkörper | `Oberkörper 4x6x80` | Bankdrücken 4 Sätze × 6 Wdh. × 80 kg |
-| unterwegs | `Legs 4x10x200 @Hotel Gym` | mit Gym-Ort (unterwegs nötig; ohne @Ort gilt ab 28.12. Konstanz) |
+| Leg Day | `Legs 3x8x200 + Beinstrecker 3x12x60` | Beinpresse 3 Sätze × 8 Wdh. × 200 kg, Beinstrecker 3 × 12 × 60 kg |
+| Oberkörper | `Oberkörper 3x6x80` | Bankdrücken 3 Sätze × 6 Wdh. × 80 kg |
+| unterwegs | `Legs 3x8x200 @Hotel Gym` | mit Gym-Ort (unterwegs nötig; ohne @Ort gilt ab 28.12. Konstanz) |
 | ohne Zahlen | `Legs` oder `Oberkörper` | Einheit ohne Eintrag (zählt nur im Split) |
 
 So liest der Tracker den Titel ([`js/gym.js`](js/gym.js), `Gym.parseGym`): Titel und Beschreibung werden an `+`,
@@ -877,7 +877,7 @@ Karte sagt nichts über die Erholung eines Muskels. Rechenmodul: [`js/muscles.js
   so stark wie ein Leg Day.
 - **Nicht eingefärbt:** Krafteinheiten ohne „Legs“ oder „Oberkörper“ im Titel, Yoga und andere Sportarten werden genannt, nicht geraten.
 
-**Übungen ändern:** in `routine` eintragen, z. B. `["Beinbeuger", 3]`. Jede Übung braucht eine Zeile in `exercises` (1 = Hauptmuskel).
+**Übungen ändern:** in `routine` eintragen, z. B. `["Beinbeuger", 3]`, dazu im Text der Wochenvorlage (`season.week`; ein Test vergleicht beides). Jede Übung braucht eine Zeile in `exercises` (1 = Hauptmuskel).
 Tests: `node tests/muscles.test.js`.
 
 ## Kalorien
