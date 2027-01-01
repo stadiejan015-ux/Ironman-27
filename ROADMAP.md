@@ -66,6 +66,12 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
   Kalender abgeschnitten).
 - [ ] **Stufe 2 · „Heute“ und „Erholung“ neu aufbauen**, erst nach dem OK zu Stufe 1.
 
+## Muskel-Anzeige
+
+- [ ] **Muskeln im Tab Training:** zwei Figuren, Heute oder 7 Tage, geschätzt aus Sportart, Dauer, Belastung und Gym-Sätzen.
+- [ ] **Deine Übungsliste eintragen:** Leg Day und Oberkörper mit Arbeitssätzen (`muscles.routine` in `js/data.js`), bis dahin gelten
+  die Übungen aus der Wochenvorlage.
+
 ## Deine Saison
 
 So steht sie in `js/data.js` (`season.phases`, `season.events`, `season.deload`). Ein Soll gibt es ab 11.01.2027.

@@ -314,6 +314,45 @@ window.TRAINING = {
     goals: { "Bankdrücken": 100, "Weighted Pull-ups": 50, "Beinpresse": 300 },   // Klimmzüge: 1RM-Zusatzgewicht
   },
 
+  // Muskel-Anzeige im Tab Training (js/muscles.js). Alles geschätzt: Garmin und Strava messen keine Muskeln.
+  // Muskeln: chest Brust, shoulders Schultern, biceps, triceps, forearms Unterarme, core Rumpf, back Rücken, lower unterer
+  // Rücken, glutes Po, quads Oberschenkel vorn, hams Oberschenkel hinten, calves Waden.
+  muscles: {
+    // Deine festen Übungen je Gym-Tag mit Arbeitssätzen: [Übung, Sätze]. Gilt für jede Einheit mit diesem Split. Stehen im Titel
+    // selbst 2 oder mehr Sätze einer Übung, zählen diese; Übungen nur im Titel kommen dazu. Jede Übung braucht eine Zeile in exercises.
+    // ANNAHME bis zu deiner eigenen Liste: aus den Texten der Wochenvorlage übernommen.
+    routine: {
+      Legs: [["Beinpresse", 4], ["Beinstrecker", 3]],
+      Oberkörper: [["Bankdrücken", 4], ["Latzug", 3], ["Rudern", 3], ["Rumpf", 3]],
+      Push: [["Bankdrücken", 4]],                       // alte Einträge aus der Reise
+      Pull: [["Weighted Pull-ups", 4], ["Rudern", 3]],
+    },
+    // Anteil je Muskel: 1 = Hauptmuskel der Übung
+    exercises: {
+      "Beinpresse": { quads: 1, glutes: .6, hams: .3 },
+      "Beinstrecker": { quads: 1 },
+      "Bankdrücken": { chest: 1, triceps: .6, shoulders: .5 },
+      "Weighted Pull-ups": { back: 1, biceps: .6, forearms: .4, core: .2 },
+      "Latzug": { back: 1, biceps: .5, forearms: .3 },
+      "Rudern": { back: .9, biceps: .5, shoulders: .3, forearms: .3, lower: .3 },
+      "Rumpf": { core: 1, lower: .4 },
+    },
+    // Anteil je Muskel und Minute. Klettern ist niedrig angesetzt, weil die Aufzeichnung viele Pausen enthält.
+    sports: {
+      run: { calves: 1, quads: .8, hams: .7, glutes: .7, core: .3 },
+      bike: { quads: 1, glutes: .8, hams: .5, calves: .5, lower: .3, core: .2 },
+      swim: { back: 1, shoulders: .9, triceps: .6, core: .5, chest: .4, biceps: .3, forearms: .3, quads: .2, glutes: .2 },
+      winter: { quads: .8, glutes: .8, calves: .6, hams: .5, core: .3, shoulders: .3, triceps: .2, back: .2 },
+      alpine: { quads: .6, glutes: .4, core: .2, calves: .2 },
+      climb: { forearms: .5, back: .4, biceps: .35, shoulders: .25, core: .25 },
+      hike: { calves: .4, quads: .4, glutes: .4, hams: .2 },
+    },
+    setPoints: 10,                          // ein Arbeitssatz zählt für den Hauptmuskel wie 10 lockere Minuten
+    loadPerHour: { run: 130, bike: 70 },    // deine übliche Garmin-Belastung pro Stunde (Mitte deiner Einheiten seit August 2026)
+    hardness: [.75, 1.4],                   // härter oder lockerer als üblich: höchstens so viel weniger oder mehr
+    levels: { day: [5, 25, 60], week: [20, 100, 250] },   // Punkte ab „wenig“, „mittel“, „viel“
+  },
+
   // Kalorienziel pro Tag (js/energy.js, Abschnitt Heute: „Essen heute: mindestens ca. … kcal“). Grobe Untergrenze:
   // Grundumsatz (Garmin, Median 7 Tage) + Alltag (Garmin aktiv minus Einheiten, Median 28 Tage) + Training heute
   // + Zuschlag, wenn das Gewicht sinkt. kcal einer Einheit ohne Garmin-Wert = Minuten × MET × 3,5 × kg / 200.

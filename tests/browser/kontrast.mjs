@@ -60,7 +60,8 @@ async function measure({ png, list }) {
   const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0);
   const lum = (c) => { const f = c.map((x) => { const s = x / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   return list.map((t) => {
-    const d = cx.getImageData(Math.floor(t.x), Math.floor(t.y), Math.max(1, Math.floor(t.w)), Math.max(1, Math.floor(t.h))).data, ks = [];
+    // oben runden, nicht abschneiden: Der Browser zeichnet Flächen ab dem nächsten ganzen Bildpunkt (sonst zählt die Zeile darüber)
+    const d = cx.getImageData(Math.floor(t.x), Math.round(t.y), Math.max(1, Math.floor(t.w)), Math.max(1, Math.floor(t.h))).data, ks = [];
     for (let i = 0; i < d.length; i += 12) {
       const bg = [d[i], d[i + 1], d[i + 2]], ink = bg.map((x, j) => t.ink[j] * t.ink[3] + x * (1 - t.ink[3])), a = lum(ink), b = lum(bg);
       ks.push((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
