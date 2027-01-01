@@ -64,7 +64,8 @@ Diese neun Pakete kamen vor allen anderen Schritten, je Paket ein Pull Request. 
 - [x] **Stufe 1 · Look auf allen Seiten:** Bergbild statt Schwarz, halbdurchsichtige Karten, Creme statt
   Rot, mehr Breite am Laptop. Dazu zwei Fehler im Tab Training behoben (Schwimm-Karte ragte in die Rad-Karte, „Reise“ im
   Kalender abgeschnitten).
-- [ ] **Stufe 2 · „Heute“ und „Erholung“ neu aufbauen**, erst nach dem OK zu Stufe 1.
+- [x] **Stufe 2a · „Heute“ neu aufgebaut** (Idee B): Satz des Tages, drei gleich hohe Spalten, schmale Leiste darunter.
+- [ ] **Stufe 2b · „Erholung“ im selben Stil**, erst nach dem OK zu „Heute“.
 
 ## Muskel-Anzeige
 

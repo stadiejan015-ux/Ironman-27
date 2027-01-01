@@ -136,7 +136,7 @@
         <header class="today-head">
           <p class="eyebrow" id="todayDate"><span class="sk sk-text sk-w40 sk-wrap" aria-hidden="true"></span></p>
           <div class="title-row">
-            <h1>Heute</h1>
+            <h1 id="todayTitle" data-nav="Heute">Heute</h1>
             <div class="title-actions">
               <button class="icon-btn" id="refreshBtn" type="button" aria-label="Aktualisieren" title="Aktualisieren"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12.6 1.6v3.1H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button class="icon-btn" id="settingsBtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog" aria-controls="settingsSheet"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.6 1.8h2.8l.4 2.3 1.6.9 2.2-.8 1.4 2.4-1.8 1.5v1.8l1.8 1.5-1.4 2.4-2.2-.8-1.6.9-.4 2.3H8.6l-.4-2.3-1.6-.9-2.2.8L3 13.4l1.8-1.5v-1.8L3 8.6 4.4 6.2l2.2.8 1.6-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
@@ -146,15 +146,10 @@
           <p class="today-note" id="todayNote" role="status" hidden></p>
         </header>
         <div class="grid today-grid" id="today">
-          <div class="today-col sk-wrap" aria-hidden="true">
-            <div class="card today-main-card"><div class="sk sk-line sk-w40"></div>
-              <div class="sk-rings"><div class="sk sk-ring"></div><div class="sk-stack"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div></div></div>
-              <div class="sk sk-line sk-w30 sk-gap"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
-            <div class="card"><div class="sk sk-line sk-w40"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
-          </div>
-          <div class="today-col sk-wrap" aria-hidden="true">
-            <div class="card"><div class="sk sk-line sk-w30"></div><div class="sk sk-num sk-w50"></div><div class="sk sk-chart"></div></div>
-          </div>
+          <div class="card t-ready sk-wrap" aria-hidden="true"><div class="sk sk-line sk-w40"></div>
+            <div class="t-ready-body"><div class="t-ring"><div class="sk sk-ring"></div></div><div class="sk-stack"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div></div></div>
+          <div class="t-main sk-wrap" aria-hidden="true"><div class="card today-main-card"><div class="sk sk-line sk-w40"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div></div>
+          <div class="t-side sk-wrap" aria-hidden="true"><div class="card"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div></div><div class="card"><div class="sk sk-line sk-w50"></div><div class="sk sk-num"></div></div></div>
         </div>
       </section>
     </div>
@@ -373,7 +368,7 @@
     /* Skripte der Reihe nach laden. Kommt eine Datei nicht an oder bricht der Start ab (js/app.js setzt am Ende
        window.__appReady), steht oben eine klare Meldung statt dauerhaft grauer Platzhalter. */
     (function () {
-      var files = ["js/data.js", "js/clock.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js", "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/plan.js", "js/fuel.js", "js/hints.js", "js/planview.js", "js/raceplan.js", "js/summary.js", "js/energy.js", "js/muscles.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js"];
+      var files = ["js/data.js", "js/clock.js", "js/strava-data.js", "js/garmin-data.js", "js/prediction.js", "js/z2.js", "js/flex.js", "js/gym.js", "js/calendar.js", "js/weekly.js", "js/freshness.js", "js/phases.js", "js/plan.js", "js/fuel.js", "js/hints.js", "js/planview.js", "js/raceplan.js", "js/summary.js", "js/energy.js", "js/muscles.js", "js/headline.js", "js/charts.js", "js/metrics.js", "js/native.js", "js/app.js", "js/pwa.js"];
       var missing = [];
       function check() {
         if (window.__appReady) return;

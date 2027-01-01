@@ -100,7 +100,7 @@ Die Seite ist in vier Tabs aufgeteilt, wie eine iOS-App:
 
 | Tab | Inhalt |
 |---|---|
-| **Heute** | Heute dran, Morgen, Essen heute, Hinweise, Zuletzt gemacht, Woche |
+| **Heute** | Satz des Tages, Bereitschaft, Heute dran, Morgen, Essen heute, Hinweise, Countdown, Prognose, Woche, Zuletzt gemacht |
 | **Training** | Muskeln, Gym, Kalender, Die letzten 4 Wochen, Umfang, Disziplinen, Aktivitäten |
 | **Erholung** | Erholung & Form, Zone 2 |
 | **Plan** | Wochenplan, Alle Wochen, Rennplan, Wo du gerade stehst, Saisonplan, Rennvorbereitung |
@@ -157,12 +157,22 @@ Wiederkehrende Bausteine:
 - **Kapseln mit Häkchen** für Auswahl.
 - **Text-Knöpfe** in Akzentfarbe.
 
-Startbildschirm „Heute“ wie in Apple Fitness:
+Startbildschirm „Heute“:
 
-- **Kopf:** oben die Datumszeile, darunter der große Titel und eine ruhige Zeile mit dem nächsten Termin, z. B.
-  „Noch 77 Tage bis Trainingslager · 204 bis Frankfurt“. Am Termin selbst „Heute: Konstanzer Triathlon · 64 Tage
-  bis Frankfurt“ (während des Trainingslagers jeden Tag „Heute: Trainingslager“). Ist Frankfurt der nächste Termin,
-  steht wie früher „Noch 42 Tage bis Frankfurt · Phase Reise (Mai)“. Termine ohne Datum (Marathon) zählen nicht.
+- **Aufteilung:** Am Laptop und iPad quer drei gleich hohe Spalten (Bereitschaft, „Heute dran“ mit Hinweisen, Countdown
+  und Prognose), darunter die Woche und „Zuletzt gemacht“ als schmale Leiste (ab 1150 px Breite, sonst zwei Karten). Am
+  iPhone und iPad hochkant eine Spalte: Satz, Bereitschaft, „Heute dran“, Countdown und Prognose nebeneinander, Woche,
+  „Zuletzt gemacht“.
+- **Satz des Tages:** oben die Datumszeile, darunter ein Satz aus festen Regeln ([`js/headline.js`](js/headline.js), Test:
+  `node tests/headline.test.js`). Mit Garmin-Werten von heute je nach Stufe „Gut erholt.“, „Ordentlich erholt.“, „Noch nicht
+  ganz erholt.“ oder „Heute eher Pause.“, dazu „Bereitschaft 96.“ und eine Zeile mit HRV und Schlaf von heute. Der HRV-Schnitt
+  zählt die 7 Tage davor (mindestens 3 Nächte). Fehlt etwas, steht das da („HRV und Schlaf von heute fehlen noch.“).
+  Ist der Wert nicht von heute, heißt es „Noch kein Wert von heute. Bereitschaft gestern 96.“, ohne Garmin-Daten „Keine
+  Garmin-Werte.“, nie „Gut erholt“. Am Wettkampftag steht dort der Termin.
+- **Countdown:** Tage bis Frankfurt, darunter der nächste Termin, z. B. „50 Tage bis Trainingslager“. Termine ohne Datum
+  (Marathon) zählen nicht. Antippen öffnet den Rennplan. In der Testansicht und ohne Garmin-Werte steht beides auch oben:
+  „Noch 50 Tage bis Trainingslager · 177 bis Frankfurt“, am Termin „Heute: Konstanzer Triathlon · 64 Tage bis Frankfurt“.
+- **Prognose:** dieselbe Zahl, Spanne und Zielzeit wie im Tab Plan. Antippen springt zur großen Karte dort.
 - **Haupt-Karte:** Während der Reise ohne Wochen-Minimum (`flex.minimum: null`, aktuell so) gibt es keine Ringe,
   die Karte beginnt direkt mit „Heute dran“. Ist ein Wochen-Minimum eingetragen, zeigt sie es als Ringe, außen Gym, innen Ausdauer. Ein
   Schwimm-Ring kommt nur dazu, wenn Schwimmen im Minimum verlangt ist. Die Ringe sind 160 px groß auf dem iPhone und
@@ -175,12 +185,12 @@ Startbildschirm „Heute“ wie in Apple Fitness:
   offenen Gym-Einheit stehen dort die Ziele: beim Leg Day für Beinpresse und Beinstrecker, beim Oberkörper für
   Bankdrücken (während der Reise für den nächsten Split).
 - **Vor Ort:** Die Zeile öffnet ein Blatt mit Schaltern für die Ausstattung.
-- **Darunter:** „Zuletzt gemacht“, die kompakte Wochenkarte und eine Zeile „Bereitschaft 88 · Bereit ›“, die die
-  Detailansicht öffnet. Ist die Garmin-Belastung hoch, steht darunter „Belastung hoch (Verhältnis 2,00) – im Plan
-  eingeplant“. Die Einzelwerte (Sleep Score, HRV usw.) stehen nur im Erholung-Tab. Kein Wert kommt im
-  Heute-Tab doppelt vor; Erledigtes zeigen „Heute dran“ und „Zuletzt gemacht“. Auf dem iPad quer stehen Haupt-Karte
-  und Woche nebeneinander.
-- **Renninfos:** Countdown, Distanzen und Fortschritt stehen im Tab Plan unter „Rennvorbereitung“.
+- **Bereitschaft:** großer Ring mit dem Garmin-Wert und der Stufe, daneben (Laptop: darunter) HRV, Ruhepuls und Schlaf, jeweils
+  der neueste Wert. Ist er nicht von heute, steht „gestern“ oder das Datum dabei. Jeder Wert öffnet seinen Verlauf im Tab
+  Erholung. Ist die Garmin-Belastung hoch, steht darunter „Belastung hoch (Verhältnis 2,00) – im Plan eingeplant“.
+- **Woche und Zuletzt gemacht:** Antippen der Woche öffnet das Wochenblatt. In der schmalen Leiste fehlt der Höhepunkt der
+  Woche, er steht im Wochenblatt. Ein Eintrag bei „Zuletzt gemacht“ klappt die letzte Einheit auf.
+- **Renninfos:** Distanzen und Fortschritt stehen im Tab Plan unter „Rennvorbereitung“.
 
 **Bewegung und Bedienung** (nach den Design-Skills in `.claude/skills`):
 
@@ -252,7 +262,7 @@ Daten“) zeigt beide Zeitstempel in Gerätezeit. Grundlage: `snapshotAt` in `js
 Datum hat und Schlaf oder Garmin-Bereitschaft enthält (`Freshness.garminToday`). Sonst bleiben Tagesvorschlag und
 Reise-Vorschlag ohne Anpassung, also auch keine „Gym-Pause“ wegen der Bereitschaft von gestern. Die Karte
 „Bereitschaft“ in „Heute“ zeigt den letzten Wert mit der grauen Markierung „gestern“ (oder „vom 05.12.“) statt der
-Stufe und dem Satz „Wert von gestern – passt den Plan heute nicht an“. Darunter steht die Zeile „Garmin jetzt holen“ (Schritte unter „Garmin“).
+Stufe, einen grauen Ring und den Satz „Wert von gestern – passt den Plan heute nicht an“. Darunter steht die Zeile „Garmin jetzt holen“ (Schritte unter „Garmin“).
 
 **Start fehlgeschlagen:** Kommt eine Datei nicht an (z. B. `js/strava-data.js`) oder bricht der Start ab, steht an
 derselben Stelle eine rote Meldung mit dem nächsten Schritt statt dauerhaft grauer Platzhalter. Das prüft

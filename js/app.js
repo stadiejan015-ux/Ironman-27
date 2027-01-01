@@ -391,24 +391,37 @@
 
   /* ---------- Hero / Countdown ---------- */
   // Kopf von „Heute“ (Datumszeile, großer Titel, schlanke Infozeile) und Renn-Karte in „Rennvorbereitung“
+  const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
+  // Tage bis zum Rennen und nächster Termin (season.events mit Datum, js/plan.js): Kopfzeile, Countdown-Karte und Renn-Karte
+  function raceCount(now) {
+    const left = window.RacePlan.countdown(D.race.date, ymdLocal(now)), over = left.state === "after", days = over ? 0 : left.days;
+    const nx = PL && PL.nextEvent ? PL.nextEvent(SEASON, now) : null, cp = currentPhase(now);
+    const name = D.race.name.replace(/\s*\d{4}$/, ""), city = name.replace(/^Ironman\s+/i, "");
+    const phase = FLEX.active ? `${FLEX.label} bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : "";
+    const other = nx && nx.event.type !== "main";
+    return {
+      left, over, days, nx, name,
+      // „Noch X Tage bis … · Y bis Frankfurt“, am Termin „Heute: …“
+      line: (nx && nx.today ? [`Heute: ${evShort(nx.event)}`, other ? `${tage(days)} bis ${city}` : ""]
+        : over ? [window.RacePlan.afterText(name, left.days)]
+        : other ? [`Noch ${tage(nx.days)} bis ${evShort(nx.event)}`, `${days} bis ${city}`]
+        : [`Noch ${tage(days)} bis ${city}`, phase]).filter(Boolean).join(" · "),
+      sub: over ? window.RacePlan.afterText(name, left.days) : nx && nx.today ? (other ? `Heute: ${evShort(nx.event)}` : "") : other ? `${tage(nx.days)} bis ${evShort(nx.event)}` : phase,
+    };
+  }
   function hero() {
-    const now = nowDate();
-    const left = window.RacePlan.countdown(D.race.date, ymdLocal(now)), over = left.state === "after";
-    const days = over ? 0 : left.days, weeks = over ? 0 : left.weeks;
+    const now = nowDate(), rc = raceCount(now);
+    const { left, over, days } = rc, weeks = over ? 0 : left.weeks;
     const cp = currentPhase(now);
     const totalDays = Math.round((race - commit) / DAY);
     const dayNo = Math.min(totalDays, Math.max(0, Math.floor((now - commit) / DAY) + 1));
     const pct = Math.round((dayNo / totalDays) * 100);
     $("#todayDate").textContent = fmtDate(now, { weekday: "long", day: "numeric", month: "short" });
-    const city = D.race.name.replace(/^Ironman\s+/i, "").replace(/\s*\d{4}$/, "");
-    // nächster Termin (season.events mit Datum, js/plan.js): „Noch X Tage bis … · Y bis Frankfurt“, am Termin „Heute: …“
-    const nx = PL && PL.nextEvent ? PL.nextEvent(SEASON, now) : null;
-    const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
-    $("#todayLine").textContent = (nx && nx.today ? [`Heute: ${evShort(nx.event)}`, nx.event.type === "main" ? "" : `${tage(days)} bis ${city}`]
-      : over ? [window.RacePlan.afterText(D.race.name.replace(/\s*\d{4}$/, ""), left.days)]
-      : nx && nx.event.type !== "main" ? [`Noch ${tage(nx.days)} bis ${evShort(nx.event)}`, `${days} bis ${city}`]
-      : [`Noch ${tage(days)} bis ${city}`,
-        FLEX.active ? `${FLEX.label} bis ${fmtDate(FLEX.until, { day: "numeric", month: "long" })}` : cp ? `Phase ${cp.short}` : ""]).filter(Boolean).join(" · ");
+    // Satz des Tages aus festen Regeln (js/headline.js), am Wettkampftag der Termin
+    const head = window.Headline.headline({ test: CLK.test, rd: readiness(), days: gDays, line: rc.line,
+      event: rc.nx && rc.nx.today && rc.nx.event.type !== "camp" ? evShort(rc.nx.event) : null });
+    $("#todayTitle").innerHTML = `${esc(head.strong)}${head.rest ? ` <span class="h1-light">${esc(head.rest)}</span>` : ""}`;
+    $("#todayLine").textContent = head.sub;
     const note = $("#todayNote");
     note.hidden = !(FLEX.active && FLEX.reentry);
     if (!note.hidden) note.textContent = reentryText(now);
@@ -787,13 +800,19 @@
   /* ---------- Ziel vs. Prognose ---------- */
   const fmtDelta = (d) => { const a = Math.abs(Math.round(d)); return (d > 0 ? "+" : d < 0 ? "−" : "±") + (a >= 3600 ? hms(a) : mmss(a)); };
   const CONF = { hoch: "good", mittel: "neutral", niedrig: "warn" };
+  const goalSec = () => ["swim", "t1", "bike", "t2", "run"].reduce((a, k) => a + toSec(D.goals[k]), 0);   // Zielzeit gesamt
   let PRED = null;
+  const asOf = TEST_DAY && TEST_DAY < S.snapshotDate ? TEST_DAY : S.snapshotDate;   // Testansicht in der Vergangenheit
+  // Prognose einmal rechnen: „Heute“ zeigt sie vor der großen Karte im Tab Plan
+  function prediction() {
+    if (PRED || typeof window.predictRace !== "function" || !window.TRAINING.prediction) return PRED;
+    return (PRED = window.predictRace({ strava: S, garmin: GARMIN, asOf }, window.TRAINING.prediction));
+  }
 
   function predictionCard() {
     const card = $("#predCard");
-    if (typeof window.predictRace !== "function" || !window.TRAINING.prediction) { card.hidden = true; return; }
-    const asOf = TEST_DAY && TEST_DAY < S.snapshotDate ? TEST_DAY : S.snapshotDate;   // Testansicht in der Vergangenheit
-    const p = PRED = window.predictRace({ strava: S, garmin: GARMIN, asOf }, window.TRAINING.prediction);
+    const p = prediction();
+    if (!p) { card.hidden = true; return; }
     const g = D.goals, swimM = D.race.swimKm * 1000, bikeKm = D.race.bikeKm, runKm = window.TRAINING.prediction.run.distanceKm;
     const legs = [
       { key: "swim", label: "Schwimmen", color: "var(--swim)", goal: toSec(g.swim), pred: p.swim, unit: (t) => `${mmss(t / (swimM / 100))} /100 m` },
@@ -899,7 +918,7 @@
   /* ---------- Prognose-Verlauf (data/prediction-history.json) ---------- */
   function predictionHistory() {
     const box = $("#predHistory");
-    const goalTotal = ["swim", "t1", "bike", "t2", "run"].reduce((a, k) => a + toSec(D.goals[k]), 0);
+    const goalTotal = goalSec();
     fetch(`data/prediction-history.json?v=${window.__v || Date.now()}`)
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((hist) => {
@@ -1909,20 +1928,29 @@
         detail: `<p>${esc(hoursText(cp))}.</p>${cp.focus && cp.focus.length ? `<ul class="due-focus">${cp.focus.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}` });
       main = `<div class="card today-main-card"><div class="mini-title" style="margin-top:0">Heute dran</div><ul class="ios-list ic due-list">${dueRows(rows)}${tomorrowRow(now)}</ul>${foodLine(now, sessions)}</div>`;
     }
-    // Erledigtes steht schon in „Heute dran“ und „Zuletzt gemacht“ – keine eigene Liste mehr (kein Wert doppelt)
-    const sinceCard = `<div class="card today-since"><div id="sinceBox"></div></div>`;
-    // Form heute: eine Zeile „Bereitschaft 88 · Bereit ›“; die Einzelwerte stehen im Erholung-Tab
+    // Bereitschaft: großer Ring, daneben HRV, Ruhepuls und Schlaf (neuester Wert, mit Tag, wenn er nicht von heute ist)
     const formSub = rd ? (isOld ? [`Wert ${rd.when === "gestern" ? "von gestern" : rd.when || "nicht von heute"} – passt den Plan heute nicht an`]
       : [rd.notes.length ? `Grund: ${rd.notes.join(", ")}` : "", ...(rd.hints || [])]).filter(Boolean).join(" · ") : "";
-    const formCard = CLK.test
-      ? `<div class="card today-form"><p class="muted" style="margin:0">Testansicht: ohne Garmin-Bereitschaft, Ist-Werte nur bis heute.</p></div>`
-      : rd
-      ? `<div class="card list-card today-form"><ul class="ios-list ic"><li><a class="ios-row" href="#erholung-readiness">${rowIcon("activity")}
-          <span class="row-main"><span class="row-title">Bereitschaft</span>${formSub ? `<span class="row-sub">${esc(formSub)}</span>` : ""}</span>
-          <span class="row-val"><b>${rd.R}</b></span><span class="badge ${lv.cls}">${lv.label}</span>${CHEV_R}</a></li>${isOld ? garminRow() : ""}</ul></div>`
-      : `<div class="card today-form"><p class="muted" style="margin:0">Noch keine Garmin-Daten. Sobald Garmin verbunden ist, passt sich der Vorschlag täglich an Schlaf, HRV, Body Battery &amp; Co. an.</p></div>`;
+    const formCard = `<div class="card t-ready">${!rd
+      ? `<div class="k-head"><span>Bereitschaft</span></div><p class="muted t-none">${CLK.test ? "Testansicht: ohne Garmin-Bereitschaft, Ist-Werte nur bis heute."
+        : "Noch keine Garmin-Daten. Sobald Garmin verbunden ist, passt sich der Vorschlag täglich an Schlaf, HRV, Body Battery &amp; Co. an."}</p>`
+      : `<div class="k-head"><span>Bereitschaft</span><span class="badge ${lv.cls}">${esc(lv.label)}</span></div>
+        <div class="t-ready-body">
+          <a class="t-ring" href="#erholung-readiness" aria-label="Bereitschaft ${rd.R} von 100, ${esc(lv.label)}. Verlauf öffnen">${C.rings({ size: 180, stroke: 12, items: [{ frac: rd.R / 100, color: isOld ? "var(--text-2)" : "var(--ready-ring)" }], aria: "" })}<b>${rd.R}</b></a>
+          <ul class="t-vals">${[["hrv", "HRV", "hrv", (v) => `${nf(v)} ms`], ["rhr", "Ruhepuls", "rhr", (v) => `${nf(v)} bpm`], ["sleep", "Schlaf", "sleepH", (v) => `${hm(v * 3600)} h`]].map(([key, l, field, show]) => {
+            const d = gLast(field), when = d ? dayLabel(d.date) : "";
+            return d ? `<li><a href="#${metricHash(MX.byKey[key])}"><span>${l}${when === "Heute" ? "" : ` <small>${when === "Gestern" ? "gestern" : when}</small>`}</span><b>${show(d[field])}</b></a></li>` : "";
+          }).join("")}</ul>
+        </div>
+        ${formSub ? `<p class="t-note">${esc(formSub)}</p>` : ""}${isOld ? `<ul class="ios-list ic t-garmin">${garminRow()}</ul>` : ""}`}</div>`;
+    const rc = raceCount(now), pr = prediction();
+    const numCard = (href, label, right, value, unit, sub) => `<a class="card t-num tile-link" href="${href}"><span class="k-head"><span>${label}</span><span>${right}</span></span>
+      <span class="t-big">${value}${unit ? `<small>${unit}</small>` : ""}</span>${sub ? `<span class="t-sub">${esc(sub)}</span>` : ""}</a>`;
+    const side = numCard("#plan-rennen", esc(rc.name), dmS(race), rc.over ? "vorbei" : rc.days || "Heute", rc.over || !rc.days ? "" : rc.days === 1 ? "Tag" : "Tage", rc.sub)
+      + (pr ? numCard("#rennen", "Prognose", `Ziel ${hm(goalSec())}`, hm(pr.total.realistic), "h", `Spanne ${hm(pr.total.optimistic)}–${hm(pr.total.conservative)}`) : "");
     const hintsOf = (strong) => hintCard(hintList.filter((h) => (h.level === "strong") === strong));
-    $("#today").innerHTML = `<div class="today-col">${hintsOf(true)}${main}${hintsOf(false)}${sinceCard}</div><div class="today-col"><a class="card week-card tile-link" id="weekCard" href="#heute-woche"></a>${formCard}</div>`;
+    $("#today").innerHTML = `${formCard}<div class="t-main">${hintsOf(true)}${main}${hintsOf(false)}</div><div class="t-side">${side}</div>
+      <div class="t-foot"><a class="card week-card tile-link" id="weekCard" href="#heute-woche"></a><div class="card today-since"><div id="sinceBox"></div></div></div>`;
     // Details auf-/zuklappen (ohne neu zu zeichnen)
     $("#today").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
       const key = b.dataset.open, open = todayOpen !== key;
@@ -2119,7 +2147,7 @@
     };
     box.innerHTML = `
       <div class="mini-title">Zuletzt gemacht</div>
-      <ul class="ios-list dots since-list">${items.map((x) => `<li>
+      <ul class="ios-list dots since-list" style="--n:${items.length}">${items.map((x) => `<li>
         <button type="button" class="ios-row since-row ${x.state}" data-since="${x.key}" aria-expanded="${sinceSel === x.key}"
           aria-label="${esc(`${x.label}: ${x.text} – ${SINCE_STATE[x.state]}`)}">
           <span class="row-dot dot ${SINCE_DOT[x.state]}" aria-hidden="true"></span>
@@ -2646,7 +2674,7 @@
     // kurzes Einblenden beim Wechsel (nicht beim Start, nicht bei „Bewegung reduzieren“)
     if (prev && panel.animate && !reduceMotion()) panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
     const h1 = panel.querySelector("h1");
-    if (navTitle) navTitle.textContent = h1 ? h1.textContent.trim() : "";
+    if (navTitle) navTitle.textContent = h1 ? h1.dataset.nav || h1.textContent.trim() : "";
     queueNavbar();
     if (prev) queueMicrotask(() => countVisible(panel));   // nach dem Wiederherstellen der Scroll-Position, vor dem Zeichnen
     return true;
