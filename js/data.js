@@ -300,7 +300,7 @@ window.TRAINING = {
     },
     splitKeywords: {
       Push: ["push"], Pull: ["pull"], Legs: ["leg day", "legday", "legs", "leg", "beine"],
-      Oberkörper: ["oberkörper", "oberkoerper", "upper body", "upper"],
+      Oberkörper: ["oberkörper", "oberkoerper", "upper body", "upperbody", "upper"],
     },
     // Karten im Tab Training; Klimmzüge bleiben erkannt und in der Detailansicht, aber ohne Karte
     lifts: ["Bankdrücken", "Beinpresse", "Beinstrecker"],

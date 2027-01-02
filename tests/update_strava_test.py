@@ -242,6 +242,8 @@ def t_gym_desc():
     # Oberkörper und Beinstrecker sind gym-relevant wie Push/Pull/Legs (Zeilen ohne Zahlen bleiben sonst weg)
     assert us.gym_desc("Oberkörper") == "Oberkörper"
     assert us.gym_desc("Upper body") == "Upper body"
+    for w in ("upper", "UPPER", "Upperbody", "UPPERBODY"):
+        assert us.gym_desc(w) == w, w
     assert us.gym_desc("Beinstrecker") == "Beinstrecker"
     assert us.gym_desc("Leg extension") == "Leg extension"
     assert us.gym_desc("Legs 4x10x200\nBeinstrecker 3x12x60 mit Max\nSchön war's") == "Legs 4x10x200 · Beinstrecker 3x12x60"
