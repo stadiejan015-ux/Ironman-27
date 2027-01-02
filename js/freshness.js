@@ -16,6 +16,7 @@
  *     (readiness) da sind. Nur dann passen sie Plan und Reise-Vorschlag an (day). shown = neuester Tag mit Schlaf oder
  *     Bereitschaft zum Anzeigen, when = „heute“, „gestern“ oder „vom 05.12.“ – ein Wert von gestern ändert nie den Plan.
  *   localTimes(utc, offsetMin) → Uhrzeiten der Strava-Updates (freshness.stravaRunsUtc) in der Zeit des Geräts
+ *   runsText(times) → „dreimal am Tag, etwa um 05:40, 14:40 und 21:40 Uhr (deine Ortszeit)“
  * Alle Zeiten werden in der lokalen Zeit des Geräts angezeigt.
  * Läuft im Browser (window.Freshness) und in Node (require("./js/freshness.js")).
  */
@@ -28,7 +29,7 @@
 
   const HOUR = 3600000, DAY = 86400000;
   const DEFAULTS = {
-    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft zweimal am Tag
+    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft dreimal am Tag: gelb erst, wenn zwei hintereinander ausfallen
     // Garmin: stündlich geplant, GitHub startet davon aber nur 1–4 Läufe am Tag; dazu läuft Garmin nach jedem
     // Strava-Update mit (push auf js/strava-data.js). Deshalb gelb erst ab 10 h.
     garminWarnH: 10, garminBadH: 24,
@@ -137,5 +138,12 @@
       .map((x) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
   }
 
-  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday, watchDays, localTimes };
+  const TIMES = ["", "einmal", "zweimal", "dreimal", "viermal", "fünfmal", "sechsmal"];
+  function runsText(times) {
+    const t = Array.isArray(times) ? times : [];
+    if (!t.length) return "mehrmals am Tag";
+    return `${TIMES[t.length] || `${t.length}-mal`} am Tag, etwa um ${t.length > 1 ? `${t.slice(0, -1).join(", ")} und ` : ""}${t[t.length - 1]} Uhr (deine Ortszeit)`;
+  }
+
+  return { DEFAULTS, freshness, stamp, daysBetween, isBeforeToday, garminToday, watchDays, localTimes, runsText };
 });

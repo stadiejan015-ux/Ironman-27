@@ -82,7 +82,7 @@ Der Besitzer ist Anfänger. Er nutzt die App am iPad, am iPhone und inzwischen v
 
 ## Daten-Updates
 
-- **Strava:** geplante Claude-Aufgabe, zweimal täglich, genau nach `scripts/UPDATE.md`. Sie committet nur
+- **Strava:** geplante Claude-Aufgabe, dreimal täglich (04:40, 13:40, 20:40 Weltzeit), genau nach `scripts/UPDATE.md`. Sie committet nur
   `js/strava-data.js`, `data/z2-metrics.json` und `data/prediction-history.json` direkt auf `main`.
 - **Garmin:** GitHub Action, läuft auch nach jedem Strava-Update. Die Anmeldung liegt nur verschlüsselt im
   Zwischenspeicher. In Garmin gelöschte Einheiten verschwinden im neu abgefragten Zeitraum (mehr als 5 auf einmal: nur

@@ -2866,7 +2866,7 @@
     ];
     const cb = $("#copyBox"), kb = $("#calBox"); if (cb) cb.innerHTML = copyRow(); if (kb) kb.innerHTML = calRow();
     const times = FR && FR.localTimes ? FR.localTimes((window.TRAINING.freshness || {}).stravaRunsUtc, -realNow().getTimezoneOffset()) : [];
-    $("#aboutWhen").textContent = `Neue Einheiten von Strava kommen zweimal am Tag${times.length ? `, etwa um ${times.join(" und ")} Uhr (deine Ortszeit)` : ""}. Garmin läuft danach und noch ein- bis viermal am Tag. Neu laden: ↻ neben „Heute“ oder in der App vom Home-Bildschirm nach unten ziehen.`;
+    $("#aboutWhen").textContent = `Neue Einheiten von Strava kommen ${FR && FR.runsText ? FR.runsText(times) : "mehrmals am Tag"}. Garmin läuft danach und noch ein- bis viermal am Tag. Neu laden: ↻ neben „Heute“ oder in der App vom Home-Bildschirm nach unten ziehen.`;
     $("#aboutStand").innerHTML = rows.map(([title, val, sub]) => irow({ title, sub, val: `<b>${esc(val)}</b>` })).join("") + garminRow();
   }
   $("#settingsBtn").addEventListener("click", (e) => { renderAbout(); openSheet("settingsSheet", e.currentTarget); });

@@ -1,6 +1,6 @@
 # Tägliches Strava-Update
 
-Diese Schritte führt die geplante Claude-Aufgabe zweimal täglich aus. Man kann
+Diese Schritte führt die geplante Claude-Aufgabe dreimal täglich aus. Man kann
 sie auch jederzeit von Hand in einer Claude-Session anstoßen.
 
 1. Zeitraum festlegen: **Start = heute − 14 Tage** (heute = Datum in Europe/Berlin, dasselbe wie `--date`).

@@ -69,7 +69,7 @@ Servers die gespeicherte Kopie), `js/pwa.js`; Icons erzeugt `node scripts/make_i
 
 ## Automatische Aktualisierung
 
-Die Strava-Daten liegen in [`js/strava-data.js`](js/strava-data.js) und werden zweimal am Tag
+Die Strava-Daten liegen in [`js/strava-data.js`](js/strava-data.js) und werden dreimal am Tag
 von einer geplanten Claude-Aufgabe aktualisiert (Ablauf: [`scripts/UPDATE.md`](scripts/UPDATE.md),
 Zusammenführen: [`scripts/update_strava.py`](scripts/update_strava.py)). Der Stand und die nächsten Uhrzeiten in
 deiner Ortszeit stehen im Einstellungen-Blatt unter „Über die Daten“. Die Seite kennt die Startzeiten aus
@@ -603,7 +603,7 @@ Ab der Einstiegswoche (11.01.2027) kommt „Heute dran“ aus deiner echten Trai
 - **Erledigt:** Ist heute schon eine Einheit derselben Sportart da (Strava oder Garmin), mindestens halb so lang
   wie geplant, steht bei der geplanten Einheit ein grüner Haken „erledigt“ statt des Vorschlags. Bei zwei
   Einheiten rückt die zweite nach oben. Neu erscheint das nach dem nächsten Daten-Update (Garmin 1–4× am Tag und
-  nach jedem Strava-Update, Strava zweimal am Tag).
+  nach jedem Strava-Update, Strava dreimal am Tag).
 - **Tage getauscht:** Machst du die Einheit von Donnerstag schon am Mittwoch, gilt sie am Donnerstag als erledigt
   („am Mi“), wenn sie mindestens 80 % der geplanten Dauer hatte (`dayRules.movedShare`) und am Mittwoch nicht ohnehin im
   Plan stand. Das gilt nur in derselben Woche, nie für Tests und Termine.
