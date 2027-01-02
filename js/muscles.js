@@ -27,7 +27,7 @@
   const KEYS = Object.keys(MUSCLES);
   const LEVELS = ["nicht beansprucht", "wenig", "mittel", "viel"];
   const LAST_DAYS = 60;
-  const NO_TITLE = "Krafteinheit ohne „Legs“ oder „Oberkörper“ im Titel";
+  const NO_TITLE = "Krafteinheit ohne „Legs“, „Upper“ oder „Oberkörper“ im Titel";
 
   const dayNo = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
   const conf = (cfg) => ({ routine: {}, exercises: {}, sports: {}, setPoints: 10, loadPerHour: {}, hardness: [1, 1], levels: { day: [5, 25, 60], week: [20, 100, 250] }, ...(cfg || {}) });

@@ -48,7 +48,7 @@
       Push: ["push"],
       Pull: ["pull"],
       Legs: ["leg day", "legday", "legs", "leg", "beine"],
-      Oberkörper: ["oberkörper", "oberkoerper", "upper body", "upper"],
+      Oberkörper: ["oberkörper", "oberkoerper", "upper body", "upperbody", "upper"],
     },
     // Split einer Übung, die keine Hauptübung ist: „Beinstrecker 3x12x60“ allein ist ein Leg Day, Ziel-Zeile beim Leg Day
     exerciseSplit: { "Beinstrecker": "Legs" },

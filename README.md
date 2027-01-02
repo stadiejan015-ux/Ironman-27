@@ -814,14 +814,14 @@ Fr Oberkörper). Gemessen wird der Fortschritt bei Bankdrücken (Oberkörper), B
 | Leg Day | `Legs 3x8x200 + Beinstrecker 3x12x60` | Beinpresse 3 Sätze × 8 Wdh. × 200 kg, Beinstrecker 3 × 12 × 60 kg |
 | Oberkörper | `Oberkörper 3x6x80` | Bankdrücken 3 Sätze × 6 Wdh. × 80 kg |
 | unterwegs | `Legs 3x8x200 @Hotel Gym` | mit Gym-Ort (unterwegs nötig; ohne @Ort gilt ab 28.12. Konstanz) |
-| ohne Zahlen | `Legs` oder `Oberkörper` | Einheit ohne Eintrag (zählt nur im Split) |
+| ohne Zahlen | `Legs`, `Oberkörper` oder `Upper` | Einheit ohne Eintrag (zählt nur im Split) |
 
 So liest der Tracker den Titel ([`js/gym.js`](js/gym.js), `Gym.parseGym`): Titel und Beschreibung werden an `+`,
 `;`, `|`, `·` und Zeilenumbrüchen geteilt, nicht am Komma (das ist ein Dezimalzeichen, z. B. `82,5`). Jeder Teil mit
 Zahlen ist ein Eintrag. Die Übung steht im Teil, sonst gilt die Hauptübung des Splits (Legs → Beinpresse,
 Oberkörper → Bankdrücken). Ein Teil mit einer anderen Übung (z. B. `Rudern 3x10x50`) wird unter diesem Namen
 gespeichert und zählt nie als Bankdrücken. `@Ort` gilt für die ganze Einheit, „kg“ ist optional, `x` und `×` gehen
-beide. Erkannt werden „Oberkörper“, „Oberkoerper“, „Upper body“ und „Upper“, für den Beinstrecker „Beinstrecker“,
+beide. Groß- und Kleinschreibung ist egal. Erkannt werden „Oberkörper“, „Oberkoerper“, „Upper“, „Upper Body“ und „Upperbody“, für den Beinstrecker „Beinstrecker“,
 „Beinstrecken“, „Leg extension(s)“ und „Leg ext.“. Ältere Titel gelten weiter: `Push 6x100`, `Pull 5x20`
 (Klimmzüge mit 20 kg Zusatz), `Pull · Latzug 8x90`, `Push 6x100 @Bali`; Push und Pull zählen zum Oberkörper.
 `scripts/update_garmin.py` speichert Titel und Beschreibung der Krafteinheiten, aus Strava-Beschreibungen übernimmt

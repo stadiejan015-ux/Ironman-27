@@ -289,6 +289,13 @@ test("Oberkörper: eigener Split mit Hauptübung Bankdrücken (oberkörper, ober
   assert.deepEqual(P("Oberkörper 4x6x80"), exp);
   assert.deepEqual(G.parseGymTitle("Oberkörper 4x6x80", "", dataCfg()), exp);
   for (const t of ["oberkoerper 4x6x80", "Upper body 4x6x80", "UPPER 4x6x80"]) assert.equal(P(t).split, "Oberkörper", t);
+  // „Upper“ statt „Oberkörper“, Groß- und Kleinschreibung egal, auch zusammengeschrieben und mit den echten Einstellungen
+  for (const w of ["Upper", "upper", "UPPER", "uPPer", "Upper Body", "upperbody", "Upperbody", "UPPERBODY", "Upper-Body", "Upper Day"]) {
+    for (const cfg of [undefined, dataCfg()]) {
+      assert.equal(G.parseGym(w, "", cfg).split, "Oberkörper", w);
+      assert.deepEqual(G.parseGym(`${w} 3x6x80`, "", cfg).entries, [{ exercise: "Bankdrücken", sets: 3, reps: 6, weight: 80 }], w);
+    }
+  }
   assert.deepEqual(P("Oberkörper"), { split: "Oberkörper", exercise: "Bankdrücken", sets: null, reps: null, weight: null, place: null, entry: false });
   assert.equal(G.parseGymTitle("Oberkörper", "", dataCfg()).split, "Oberkörper");
 });

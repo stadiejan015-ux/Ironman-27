@@ -115,7 +115,7 @@ test("Skitour, Klettern und Wandern zählen mit (Garmin-Namen auch)", () => {
 test("Ohne Titel wird nicht geraten: Krafteinheit ohne Split und Yoga stehen als „nicht eingefärbt“ da", () => {
   const r = day("2026-10-13", [st("2026-10-13T08:00", "Yoga", 30, "Yoga am Morgen")], [gym("2026-10-13T18:50", null)]);
   assert.ok(r.muscles.every((m) => m.level === 0 && m.points === 0));
-  assert.deepEqual(r.unknown, ["Yoga", "Krafteinheit ohne „Legs“ oder „Oberkörper“ im Titel"]);
+  assert.deepEqual(r.unknown, ["Yoga", "Krafteinheit ohne „Legs“, „Upper“ oder „Oberkörper“ im Titel"]);
   assert.equal(r.any, true);   // trainiert wurde, nur unbekannt was
 });
 

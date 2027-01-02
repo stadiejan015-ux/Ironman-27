@@ -1251,7 +1251,7 @@
     const R = { day: MU.load({ ...list, from: today, to: today }), week: MU.load({ ...list, from: ymdLocal(addDays(now, -6)), to: today }) };
     const last = MU.lastUsed({ ...list, today }), box = $("#muscles");
     const wd = (iso) => fmtDate(parse(iso), { weekday: "short", day: "2-digit", month: "2-digit" });
-    $("#muRoutine").innerHTML = `<b>Diese Übungen nimmt die App an</b>, auch wenn im Titel nur „Legs“ oder „Oberkörper“ steht: ${[["Leg Day", "Legs"], ["Oberkörper", "Oberkörper"]].map(([l, k]) => `${l}: ${((MUCFG.routine || {})[k] || []).map(([ex, n]) => `${esc(ex)} ${n}×`).join(", ")}`).join(". ")}. Ändert sich deine Liste, sag Claude Bescheid.`;
+    $("#muRoutine").innerHTML = `<b>Diese Übungen nimmt die App an</b>, auch wenn im Titel nur „Legs“, „Upper“ oder „Oberkörper“ steht: ${[["Leg Day", "Legs"], ["Oberkörper", "Oberkörper"]].map(([l, k]) => `${l}: ${((MUCFG.routine || {})[k] || []).map(([ex, n]) => `${esc(ex)} ${n}×`).join(", ")}`).join(". ")}. Ändert sich deine Liste, sag Claude Bescheid.`;
 
     const draw = (focus) => {
       const range = muRange || (R.day.muscles[0].level ? "day" : "week"), r = R[range];
