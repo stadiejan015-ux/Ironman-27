@@ -255,10 +255,10 @@ window.TRAINING = {
 
   // Warnung bei veralteten Daten (Banner oben): Alter in Stunden, ab dem gelb bzw. rot gewarnt wird
   freshness: {
-    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft zweimal am Tag
+    stravaWarnH: 20, stravaBadH: 48,   // Strava-Update läuft dreimal am Tag: gelb erst, wenn zwei hintereinander ausfallen
     garminWarnH: 10, garminBadH: 24,   // Garmin: GitHub startet nur 1–4 der stündlichen Läufe, dazu einer nach jedem Strava-Update
     fallbackWarnDays: 2,               // alte Strava-Daten ohne Uhrzeit: erst ab 2 Tagen warnen
-    stravaRunsUtc: ["04:40", "13:40"], // Startzeiten des Strava-Updates in Weltzeit (Einstellungen zeigen sie in deiner Ortszeit); mit der geplanten Aufgabe ändern
+    stravaRunsUtc: ["04:40", "13:40", "20:40"], // Startzeiten des Strava-Updates in Weltzeit (Einstellungen zeigen sie in deiner Ortszeit); mit der geplanten Aufgabe ändern
     watchDays: 2,                      // letzter Garmin-Tageswert älter als gestern → „Uhr nicht synchronisiert“; Schlaf → „Letzte Schlafdaten“
     actionsUrl: "https://github.com/stadiejan015-ux/Ironman-27/actions",
   },

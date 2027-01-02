@@ -207,4 +207,21 @@ test("localTimes: Uhrzeiten des Strava-Updates in der Zeit des Geräts", () => {
   assert.deepStrictEqual(F.localTimes(["abends"], 60), []);
 });
 
+test("runsText: Anzahl und Uhrzeiten der Strava-Updates als Satzteil", () => {
+  assert.equal(F.runsText(["05:40", "14:40", "21:40"]), "dreimal am Tag, etwa um 05:40, 14:40 und 21:40 Uhr (deine Ortszeit)");
+  assert.equal(F.runsText(["05:40", "14:40"]), "zweimal am Tag, etwa um 05:40 und 14:40 Uhr (deine Ortszeit)");
+  assert.equal(F.runsText(["05:40"]), "einmal am Tag, etwa um 05:40 Uhr (deine Ortszeit)");
+  assert.equal(F.runsText([]), "mehrmals am Tag");
+  assert.equal(F.runsText(), "mehrmals am Tag");
+});
+
+test("Strava kommt mindestens dreimal am Tag; fällt ein Lauf aus, warnt die Seite noch nicht, bei zwei schon", () => {
+  const c = require("./stand.js").training().freshness, h = c.stravaRunsUtc.map((t) => +t.slice(0, 2) + +t.slice(3) / 60).sort((a, b) => a - b);
+  assert.ok(h.length >= 3, c.stravaRunsUtc.join());
+  const gap = (k) => h.map((x, i) => (((h[(i + k) % h.length] - x) % 24) + 24) % 24 || 24);
+  assert.ok(Math.max(...gap(2)) < c.stravaWarnH, `ein Ausfall: ${gap(2)}`);
+  assert.ok(Math.min(...gap(3)) > c.stravaWarnH, `zwei Ausfälle: ${gap(3)}`);
+  assert.ok(Math.max(...gap(1)) < c.garminWarnH, `Garmin läuft danach mit, Abstand ${gap(1)}`);
+});
+
 console.log(`\n${n} Tests bestanden.`);

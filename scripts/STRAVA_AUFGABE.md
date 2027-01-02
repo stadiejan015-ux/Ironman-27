@@ -1,8 +1,8 @@
 # Geplante Aufgabe für das Strava-Update
 
 Garmin aktualisiert sich über GitHub Actions selbst (`.github/workflows/garmin.yml`). Strava hat keinen
-solchen Zugang und wird von einer **geplanten Claude-Aufgabe** aktualisiert (mittags und abends). Fällt sie
-aus, zeigt die Website nach 20 Stunden oben eine Warnung.
+solchen Zugang und wird von einer **geplanten Claude-Aufgabe** aktualisiert (dreimal täglich). Fällt sie
+zweimal hintereinander aus, zeigt die Website nach 20 Stunden oben eine Warnung.
 
 ## Aufgabe anlegen (unabhängig von einem bestimmten Chat)
 
@@ -11,7 +11,8 @@ Auf claude.ai bei Claude Code eine neue geplante Aufgabe anlegen:
 - **Repository:** `stadiejan015-ux/Ironman-27`
 - **Connector:** Strava einschalten (ohne Strava-Connector kann die Aufgabe nichts abrufen)
 - **Neue Sitzung bei jedem Lauf** (nicht an einen Chat gebunden)
-- **Zeitplan:** täglich 12:40 und 21:40 in deiner Zeitzone (in Bali `Asia/Makassar`, in Deutschland `Europe/Berlin`)
+- **Zeitplan:** täglich 04:40, 13:40 und 20:40 Weltzeit (UTC), in Deutschland 05:40, 14:40 und 21:40, im Sommer eine Stunde
+  später. Dieselben Zeiten stehen in `freshness.stravaRunsUtc` in `js/data.js`
 - Falls gefragt wird, wohin gepusht werden darf: direkt auf `main`
 - **Aufgabentext:** den Block unten komplett einfügen
 
